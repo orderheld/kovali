@@ -7,7 +7,7 @@ import "./globals.css";
 const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
 
 /**
- * Geist for the admin area and the monospaced example artefacts, defined like the geist package
+ * Geist (sans and mono) for the admin area, defined like the geist package
  * does but without preload: the public site uses Inter (site-chrome.tsx), so preloading Geist
  * would load about 140 KB on every public page for nothing. Without preload, the files load
  * only where a page uses them.

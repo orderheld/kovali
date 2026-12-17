@@ -3,7 +3,8 @@ import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Buttons of the public site: calm rounded pills in normal case, plus a text link with a chevron.
+ * Buttons of the public site: calm buttons with slightly rounded corners in normal case (v4,
+ * 2026-12; v3 used pills), plus a text link with a chevron.
  *
  * primary: Corporate Blue with white text, the one main action of a section.
  * secondary: light grey fill with blue text, for a second action next to primary.
@@ -14,18 +15,18 @@ type Variant = "primary" | "secondary" | "outline" | "link";
 type Size = "md" | "sm";
 
 const base =
-  "group inline-flex items-center justify-center gap-1.5 rounded-full text-center font-medium max-w-full whitespace-normal sm:whitespace-nowrap transition-[color,background-color,border-color] duration-200 disabled:pointer-events-none disabled:opacity-60";
+  "group inline-flex items-center justify-center gap-1.5 rounded-lg text-center font-medium max-w-full whitespace-normal sm:whitespace-nowrap transition-[color,background-color,border-color] duration-200 disabled:pointer-events-none disabled:opacity-60";
 
 const variants: Record<Variant, string> = {
   primary: "bg-blue text-white hover:bg-blue-700",
-  secondary: "bg-canvas text-blue hover:bg-[#e8e8ed]",
-  outline: "border border-hairline text-graphite hover:border-graphite/40",
+  secondary: "bg-canvas text-blue hover:bg-canvas-hover",
+  outline: "border border-hairline bg-white text-graphite hover:border-graphite/40",
   link: "text-blue hover:text-blue-700 hover:underline hover:underline-offset-4",
 };
 
 const sizes: Record<Size, string> = {
   // Minimum heights: a long label may wrap below 640 px instead of overflowing the screen.
-  md: "min-h-12 px-6 py-3 text-[1.0625rem]",
+  md: "min-h-12 px-6 py-3 text-[1rem]",
   sm: "min-h-10 px-4 py-2 text-[0.9375rem]",
 };
 

@@ -22,16 +22,16 @@
   --color-ink: #0b1733;
 
   /*
-   * Public site (calm, light): white and a neutral light grey (canvas) as surfaces, near-black
-   * text, a neutral grey for secondary text (4.9:1 on canvas, 5.4:1 on white), hairlines in
-   * light grey. Corporate Blue stays the one accent, for links and the primary button.
-   * canvas-hover is the hover state of a canvas card; muted keeps 4.6:1 even there.
+   * Public site (calm, light; v4 since 2026-12): white and a cool light grey (canvas) as
+   * surfaces, a deep blue-black for text and headings (close to the logo's navy), a cool grey
+   * for secondary text (5.4:1 on canvas, 5.9:1 on white, 5.1:1 on canvas-hover), hairlines in
+   * light grey. Corporate Blue stays the one accent, for links, numbers and the primary button.
    */
-  --color-canvas: #f5f5f7;
-  --color-canvas-hover: #ededf0;
-  --color-graphite: #1d1d1f;
-  --color-muted: #6a6a6f;
-  --color-hairline: #d2d2d7;
+  --color-canvas: #f4f6f8;
+  --color-canvas-hover: #eceff3;
+  --color-graphite: #0f172a;
+  --color-muted: #5b6575;
+  --color-hairline: #d9dee5;
 
   /* Admin only (warm surfaces of the previous site design). The public site does not use them. */
   --color-paper: #f7f5f0;
@@ -59,21 +59,25 @@
    *   h1        page headers
    *   title     service page headers (long names)
    *   h2        section headings
+   *   h2s       section headings in a narrow column (FAQ, long titles beside text)
    *   h3        card and row titles
    *   lead      intro text under headings
    */
-  --text-hero: clamp(2.25rem, 1.6rem + 3.4vw, 4.5rem);
-  --text-hero--line-height: 1.04;
-  --text-hero--letter-spacing: -0.035em;
-  --text-h1: clamp(2.5rem, 1.8rem + 2.8vw, 4rem);
-  --text-h1--line-height: 1.06;
-  --text-h1--letter-spacing: -0.032em;
-  --text-title: clamp(2.25rem, 1.6rem + 2.2vw, 3.25rem);
+  --text-hero: clamp(2.375rem, 1.75rem + 2.6vw, 3.875rem);
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.034em;
+  --text-h1: clamp(2.25rem, 1.7rem + 2.2vw, 3.5rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.03em;
+  --text-title: clamp(2.125rem, 1.6rem + 1.9vw, 3rem);
   --text-title--line-height: 1.1;
-  --text-title--letter-spacing: -0.03em;
-  --text-h2: clamp(2rem, 1.5rem + 2vw, 3rem);
-  --text-h2--line-height: 1.1;
-  --text-h2--letter-spacing: -0.028em;
+  --text-title--letter-spacing: -0.028em;
+  --text-h2: clamp(1.875rem, 1.45rem + 1.7vw, 2.75rem);
+  --text-h2--line-height: 1.12;
+  --text-h2--letter-spacing: -0.026em;
+  --text-h2s: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+  --text-h2s--line-height: 1.15;
+  --text-h2s--letter-spacing: -0.024em;
   --text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
   --text-h3--line-height: 1.25;
   --text-h3--letter-spacing: -0.018em;
@@ -161,6 +165,20 @@
     line-height: 1.4;
     font-weight: 600;
     letter-spacing: -0.01em;
+    color: var(--color-blue);
+  }
+
+  /*
+   * Public site: the number of a step or list row ("01"), small, semibold, tabular, Corporate
+   * Blue. Decorative: the list itself carries the order for screen readers.
+   */
+  .index-number {
+    display: inline-block;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
     color: var(--color-blue);
   }
 

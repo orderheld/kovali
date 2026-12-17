@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { site } from "@/config/site";
-import { mobileNav } from "@/content/navigation";
+import { mainNav, type MainNavItem, primaryCta } from "@/content/navigation";
 import { cn } from "@/lib/utils";
 
 /**
@@ -68,7 +68,7 @@ export function MobileNav() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
-        className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-graphite hover:bg-canvas"
+        className="-mr-2 inline-flex size-11 items-center justify-center rounded-lg text-graphite hover:bg-canvas"
       >
         <span className="sr-only">{open ? "Menü schliessen" : "Menü öffnen"}</span>
         {open ? <X aria-hidden className="size-6" strokeWidth={1.5} /> : <Menu aria-hidden className="size-6" strokeWidth={1.5} />}
@@ -80,18 +80,38 @@ export function MobileNav() {
       >
         <nav aria-label="Hauptnavigation mobil" className="px-5 pb-12 pt-6 sm:px-8">
           <ul>
-            {mobileNav.map((item) => {
+            {[...mainNav, primaryCta].map((item: MainNavItem) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const children = item.children;
               return (
                 <li key={item.href} className="border-b border-hairline/70">
                   <Link
                     href={item.href}
                     onClick={close}
-                    aria-current={active ? "page" : undefined}
-                    className={cn("flex py-4 text-[1.75rem] font-semibold tracking-[-0.025em]", active ? "text-blue" : "text-graphite")}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    className={cn("flex py-4 text-[1.625rem] font-semibold tracking-[-0.025em]", active ? "text-blue" : "text-graphite")}
                   >
                     {item.label}
                   </Link>
+                  {children?.length ? (
+                    <ul className="-mt-1 pb-4">
+                      {children.map((child) => (
+                        <li key={child.href}>
+                          <Link
+                            href={child.href}
+                            onClick={close}
+                            aria-current={pathname === child.href ? "page" : undefined}
+                            className={cn(
+                              "flex min-h-11 items-center border-l-2 py-1.5 pl-4 text-[1.0625rem]",
+                              pathname === child.href ? "border-blue text-blue" : "border-hairline text-graphite/80",
+                            )}
+                          >
+                            {child.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </li>
               );
             })}

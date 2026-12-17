@@ -21,7 +21,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     <div className={cn(inter.variable, "site contents")}>
       <a
         href="#inhalt"
-        className="sr-only z-[60] rounded-full bg-blue px-4 py-3 font-medium text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:px-4 focus:py-3"
+        className="sr-only z-[60] rounded-lg bg-blue px-4 py-3 font-medium text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:px-4 focus:py-3"
       >
         Zum Inhalt springen
       </a>

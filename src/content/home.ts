@@ -1,7 +1,10 @@
 import { responseClause, site } from "@/config/site";
+import { listJoin } from "@/lib/utils";
+import { certifications } from "./company";
 
 /**
- * Copy for the home page (design v3, Ferhat Demir 26.11.2026: calm, plain, to the point, with
+ * Copy for the home page (structure v4, Ferhat Demir 17.12.2026: structure of an established
+ * consultancy, no use-case title images; design v3 26.11.2026: calm, plain, to the point, with
  * the focus on Requirements Engineering, Business Analysis and Testmanagement and the tools of
  * the trade). No prices on the site (Ferhat Demir, 14.10.2026). The team is named by roles
  * only, never by person.
@@ -14,48 +17,40 @@ export const home = {
   hero: {
     kicker: "IT Consulting in der Schweiz",
     /** H1 of the hero. */
-    title: "Requirements Engineering, Business Analysis und Testmanagement",
+    title: "Requirements Engineering und Test für Ihre IT\u2011Projekte",
     lead: "Wir klären mit Ihren Fachbereichen, was eine Software leisten muss, schreiben prüfbare Anforderungen und testen vor dem Go-live, ob sie erfüllt sind.",
     primary: { label: "Projekt besprechen", href: "/kontakt" },
     secondary: { label: "Leistungen ansehen", href: "/leistungen" },
   },
-  /** The four core activities of Requirements Engineering, with typical results. */
-  requirements: {
-    kicker: "Requirements Engineering",
-    title: "Klare Anforderungen für Entwicklung und Test",
-    text: "Requirements Engineering ist der Kern unserer Arbeit. Wir übernehmen alle vier Tätigkeiten, vom Ermitteln bis zum Anforderungsmanagement, einzeln oder zusammen.",
-    activities: [
-      {
-        title: "Ermitteln",
-        text: "In Interviews und Workshops mit Fachbereichen und Stakeholdern erheben wir Ziele, Abläufe und Rahmenbedingungen.",
-        results: ["Stakeholder-Übersicht", "Ist-Analyse"],
-      },
-      {
-        title: "Dokumentieren",
-        text: "Wir schreiben User Stories mit Akzeptanzkriterien, modellieren Abläufe in BPMN und beschreiben Schnittstellen bis auf Feldebene.",
-        results: ["User Stories", "BPMN-Modelle", "Schnittstellen"],
-      },
-      {
-        title: "Prüfen und Abstimmen",
-        text: "In Reviews mit Fachbereich, Entwicklung und Test finden wir Lücken und Widersprüche vor der Umsetzung.",
-        results: ["Reviews", "Abgestimmte Anforderungen"],
-      },
-      {
-        title: "Verwalten",
-        text: "Im Anforderungsmanagement priorisieren wir den Bestand, führen Änderungen über Change Requests und verknüpfen jede Anforderung mit ihren Testfällen.",
-        results: ["Priorisiertes Backlog", "Nachverfolgbarkeit"],
-      },
+  /**
+   * "Auf einen Blick" panel next to the hero: plain facts instead of a picture (Ferhat Demir,
+   * 17.12.2026: no use-case title images). The certificates are his own and labelled as such.
+   */
+  facts: {
+    title: "Auf einen Blick",
+    items: [
+      { label: "Schwerpunkte", value: "Requirements Engineering, Business Analysis, Testmanagement" },
+      { label: "Einsatz", value: "Vor Ort, remote oder hybrid in der ganzen Schweiz" },
+      { label: "Sprachen", value: listJoin(site.languages) },
+      { label: "Beauftragung", value: "Direktmandat oder als Subunternehmen im Kundenmandat" },
+      { label: "Zertifikate des Geschäftsführers", value: certifications.map((c) => c.short).join(", ") },
     ],
-    link: { label: "Mehr zu Requirements Engineering", href: "/leistungen/business-analysis" },
   },
   services: {
     kicker: "Leistungen",
     title: "Was wir in Ihrem Projekt übernehmen",
+    text: "Sie beauftragen eine einzelne Leistung oder mehrere im selben Mandat.",
     link: { label: "Alle Leistungen", href: "/leistungen" },
   },
-  /** Three strengths ("Arbeitsweise"). */
+  /** The service map: which service has its focus in which project phase. */
+  map: {
+    kicker: "Leistungsmodell",
+    title: "Von der Anforderung bis in den Betrieb",
+    text: "Wir übernehmen eine einzelne Phase oder begleiten Ihr Vorhaben durchgehend. Analyse und Test liegen bei uns im selben Team.",
+  },
+  /** Three strengths. */
   strengths: {
-    kicker: "Arbeitsweise",
+    kicker: "Grundsätze",
     title: "Worauf Sie sich verlassen können",
     items: [
       {
@@ -71,6 +66,12 @@ export const home = {
         text: "Vom ersten Gespräch bis zur Übergabe sprechen Sie mit derselben Person. Sie erklären Ihr Vorhaben nur einmal.",
       },
     ],
+  },
+  collaboration: {
+    kicker: "Zusammenarbeit",
+    title: "Direkt oder über Ihren Dienstleister",
+    text: "Unternehmen und öffentliche Organisationen beauftragen uns direkt. Beratungen und IT-Dienstleister holen uns als Subunternehmen in ihr Kundenmandat.",
+    link: { label: "Ablauf und Rahmenbedingungen", href: "/zusammenarbeit" },
   },
   tools: {
     kicker: "Werkzeuge",

@@ -51,7 +51,7 @@ export default function KontaktPage() {
         lead="Für Beratungen, IT-Dienstleister und Unternehmen mit einem IT‑Projekt."
       />
 
-      <Section labelledBy="kontakt-title" className="pt-0 md:pt-0">
+      <Section labelledBy="kontakt-title">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
             <p className="kicker">Direkter Kontakt</p>
@@ -85,13 +85,13 @@ export default function KontaktPage() {
 
           <div className="lg:col-span-7">
             {formActive ? (
-              <div className="rounded-3xl bg-canvas p-6 sm:p-10">
+              <div className="rounded-2xl border border-hairline bg-canvas p-6 sm:p-10">
                 <Suspense fallback={<ContactForm fallbackEmail={email} testMode={serverEnv.dryRun} />}>
                   <PreselectedContactForm fallbackEmail={email} testMode={serverEnv.dryRun} />
                 </Suspense>
               </div>
             ) : (
-              <div className="rounded-3xl bg-canvas p-7 sm:p-10">
+              <div className="rounded-2xl border border-hairline bg-canvas p-7 sm:p-10">
                 <Mail aria-hidden strokeWidth={1.25} className="size-10 text-blue" />
                 <h3 className="mt-8 text-h3 text-graphite">Anfrage per E-Mail</h3>
                 <p className="mt-4 text-muted">

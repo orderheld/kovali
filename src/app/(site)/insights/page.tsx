@@ -17,21 +17,21 @@ export const metadata = pageMetadata({
 });
 
 /**
- * The newest article as a large teaser on a canvas panel: category, title, excerpt, date and
+ * The newest article as a large teaser on an outlined white panel: category, title, excerpt, date and
  * reading time. As with the cards, the whole panel is the link (through the title).
  */
 function FeaturedArticle({ article }: { article: PublishedArticle }) {
   return (
     <article
       className={cn(
-        "group relative grid gap-8 rounded-[2rem] bg-canvas p-8 transition-colors duration-200 hover:bg-canvas-hover sm:p-12 lg:grid-cols-12 lg:gap-16 lg:p-16",
+        "group relative grid gap-8 rounded-2xl border border-hairline bg-white p-8 transition-colors duration-200 hover:border-blue/50 sm:p-12 lg:grid-cols-12 lg:gap-16 lg:p-14",
         cardFocus,
       )}
     >
       <div className="lg:col-span-7">
         <p className="text-[0.9375rem] font-semibold text-blue">{article.category}</p>
         <h2 className="mt-4 text-h2 text-graphite">
-          <Link href={articleHref(article.slug)} className="after:absolute after:inset-0 after:rounded-[2rem]">
+          <Link href={articleHref(article.slug)} className="transition-colors after:absolute after:inset-0 after:rounded-2xl group-hover:text-blue">
             {article.title}
           </Link>
         </h2>
@@ -71,13 +71,13 @@ export default function InsightsPage() {
       />
 
       {featured ? (
-        <Section className="pt-0 md:pt-0">
+        <Section className="pb-0 md:pb-0">
           <FeaturedArticle article={featured} />
         </Section>
       ) : null}
 
       {rest.length ? (
-        <Section labelledBy="weitere-title" className="pt-0 md:pt-0" space="loose">
+        <Section labelledBy="weitere-title" space="loose" className="pt-16 md:pt-20">
           <SectionHeader id="weitere-title" kicker="Fachartikel" title="Weitere Artikel" />
           <ul className={cn("mt-12 grid gap-4 md:grid-cols-2", rest.length > 2 && "lg:grid-cols-3")}>
             {rest.map((a) => (

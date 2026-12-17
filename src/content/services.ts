@@ -1,4 +1,15 @@
-import type { Service, ServiceSlug } from "./types";
+import type { ProjectPhase, Service, ServiceSlug } from "./types";
+
+/**
+ * Phases of an IT project, in project order: the columns of the service map on the home page
+ * and on /leistungen. Each service names the phases of its focus (`focus`).
+ */
+export const projectPhases: readonly { id: ProjectPhase; name: string }[] = [
+  { id: "analyse", name: "Analyse und Konzept" },
+  { id: "umsetzung", name: "Umsetzung" },
+  { id: "test", name: "Test und Abnahme" },
+  { id: "betrieb", name: "Betrieb" },
+];
 
 /**
  * The four disciplines of IT Consulting, in the order shown everywhere (lists,
@@ -13,6 +24,28 @@ export const services: Service[] = [
     name: "Requirements Engineering & Business Analysis",
     summary:
       "Wenn noch offen ist, was genau gebaut werden soll, oder wenn viele Stellen mitreden. Wir klären Ziele und Abläufe mit Ihren Fachbereichen und schreiben Anforderungen, mit denen Entwicklung und Test arbeiten können.",
+    teaser: "Anforderungen klären und prüfbar beschreiben",
+    focus: ["analyse", "umsetzung"],
+    role: "Business Analyst, Requirements Engineer",
+    methods: "IREB CPRE, BPMN\u00a02.0, UML, User Stories",
+    approach: [
+      {
+        title: "Ermitteln",
+        text: "In Interviews und Workshops mit Fachbereichen und Stakeholdern erheben wir Ziele, Abläufe und Rahmenbedingungen.",
+      },
+      {
+        title: "Dokumentieren",
+        text: "Wir schreiben User Stories mit Akzeptanzkriterien, modellieren Abläufe in BPMN und beschreiben Schnittstellen bis auf Feldebene.",
+      },
+      {
+        title: "Prüfen und abstimmen",
+        text: "In Reviews mit Fachbereich, Entwicklung und Test finden wir Lücken und Widersprüche vor der Umsetzung.",
+      },
+      {
+        title: "Verwalten",
+        text: "Wir priorisieren den Bestand, führen Änderungen über Change Requests und verknüpfen jede Anforderung mit ihren Testfällen.",
+      },
+    ],
     h1: "Business Analyst und Requirements Engineer für IT-Projekte in der Schweiz",
     metaTitle: "Business Analyst & Requirements Engineer Schweiz",
     metaDescription:
@@ -72,7 +105,7 @@ export const services: Service[] = [
       {
         question: "Ist eine Beauftragung über einen IT-Dienstleister möglich?",
         answer:
-          "Ja. Neben Direktmandaten arbeiten wir als Subunternehmen für Beratungen und IT-Dienstleister. Personalverleih und Stellenvermittlung bieten wir nicht an. Details zur Zusammenarbeit finden Sie unter [Über uns](/unternehmen#zusammenarbeit).",
+          "Ja. Neben Direktmandaten arbeiten wir als Subunternehmen für Beratungen und IT-Dienstleister. Personalverleih und Stellenvermittlung bieten wir nicht an. Mehr dazu unter [Zusammenarbeit](/zusammenarbeit).",
       },
     ],
     ctaTitle: "Brauchen Sie einen Requirements Engineer?",
@@ -83,6 +116,28 @@ export const services: Service[] = [
     name: "Testmanagement",
     summary:
       "Wenn ein Go-live ansteht oder mehrere Lieferanten beteiligt sind. Wir legen fest, was wann getestet wird, und führen den Fehlerprozess bis zur Abnahme.",
+    teaser: "Tests planen und bis zur Abnahme steuern",
+    focus: ["umsetzung", "test"],
+    role: "Test Manager",
+    methods: "ISTQB, risikobasiertes Testen",
+    approach: [
+      {
+        title: "Testkonzept",
+        text: "Wir legen fest, was in welchen Umgebungen getestet wird. Das Testkonzept bestimmt auch, welcher Fehler ein Release stoppt.",
+      },
+      {
+        title: "Testplanung",
+        text: "Wir planen Testphasen, Termine und Zuständigkeiten mit dem Fachbereich und den Entwicklungspartnern.",
+      },
+      {
+        title: "Steuerung",
+        text: "Während der Tests koordinieren wir die Beteiligten, führen den Fehlerprozess und berichten den Teststand.",
+      },
+      {
+        title: "Abnahme",
+        text: "Wir begleiten die fachliche Abnahme. Der Testbericht ist die Grundlage für Ihre Freigabe.",
+      },
+    ],
     h1: "Test Manager für IT‑Projekte in der Schweiz",
     metaTitle: "Test Manager Schweiz – Testmanagement für IT-Projekte",
     metaDescription:
@@ -136,6 +191,28 @@ export const services: Service[] = [
     name: "Test Engineering",
     summary:
       "Wenn Ihrem Team Testkapazität fehlt. Unsere Test Engineers leiten Testfälle aus den Anforderungen ab und führen sie durch. Jeder gefundene Fehler lässt sich anhand des Fehlerberichts nachstellen.",
+    teaser: "Testfälle ableiten und durchführen",
+    focus: ["test", "test"],
+    role: "Test Engineer",
+    methods: "ISTQB, Testfalldesign, SQL",
+    approach: [
+      {
+        title: "Testfälle ableiten",
+        text: "Aus Anforderungen und Akzeptanzkriterien leiten wir Testfälle ab und legen die Testabdeckung fest.",
+      },
+      {
+        title: "Testdaten vorbereiten",
+        text: "Wir bereiten Testdaten und Testumgebungen vor. Daten in der Datenbank prüfen wir bei Bedarf direkt per SQL.",
+      },
+      {
+        title: "Durchführen",
+        text: "Wir führen System-, Integrations- und End-to-End-Tests durch und protokollieren jedes Ergebnis.",
+      },
+      {
+        title: "Nachtesten",
+        text: "Nach jeder Korrektur testen wir nach und halten die Regressionstests aktuell.",
+      },
+    ],
     h1: "Test Engineering für zuverlässige IT-Systeme",
     metaTitle: "Test Engineering Schweiz – System- und Regressionstests",
     metaDescription:
@@ -188,6 +265,28 @@ export const services: Service[] = [
     name: "Application Management",
     summary:
       "Wenn eine Applikation im Betrieb laufend Änderungen braucht. Wir bewerten Change Requests und stimmen Releases mit Entwicklung und Betrieb ab.",
+    teaser: "Applikationen im Betrieb fachlich betreuen",
+    focus: ["betrieb", "betrieb"],
+    role: "Fachlicher Application Manager",
+    methods: "Change- und Release-Management",
+    approach: [
+      {
+        title: "Aufnehmen",
+        text: "Wir nehmen Change Requests und Meldungen aus den Fachbereichen auf und klären sie fachlich.",
+      },
+      {
+        title: "Bewerten",
+        text: "Wir schätzen Nutzen, Dringlichkeit und Aufwand ab und legen die Reihenfolge mit Product Owner und Fachbereichen fest.",
+      },
+      {
+        title: "Releases begleiten",
+        text: "Wir stimmen Releases und Hotfixes mit Entwicklung und Betrieb ab und testen die Änderungen fachlich.",
+      },
+      {
+        title: "Dokumentieren",
+        text: "Wir halten die Applikations- und Prozessdokumentation aktuell, damit das Wissen nicht an einzelnen Personen hängt.",
+      },
+    ],
     h1: "Fachliches Application Management für Business-Applikationen",
     metaTitle: "Application Management Schweiz – fachliche Betreuung",
     metaDescription:
@@ -238,6 +337,12 @@ export const services: Service[] = [
 
 export function getService(slug: string): Service | undefined {
   return services.find((s) => s.slug === slug);
+}
+
+/** "Analyse und Konzept bis Umsetzung", or one phase name if the focus is a single phase. */
+export function focusLabel(service: Service): string {
+  const [from, to] = service.focus.map((id) => projectPhases.find((p) => p.id === id)?.name ?? id);
+  return from === to ? from : `${from} bis ${to}`;
 }
 
 export function serviceHref(slug: ServiceSlug): string {

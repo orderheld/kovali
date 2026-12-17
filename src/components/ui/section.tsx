@@ -61,15 +61,22 @@ export function Section({
 }
 
 /**
- * Heading block of a section: optional short label (`.kicker`, e.g. "Requirements Engineering"),
- * H2 and lead text. Left-aligned by default; `align="center"` only for the few calm, centred
- * statements (home hero area, closing panel), never for a heading above a row of icon columns.
+ * Heading block of a section: optional short label (`.kicker`, e.g. "Leistungen"), H2 and lead
+ * text. Left-aligned by default.
+ *
+ * - `split`: from lg the heading takes the left half and the text (plus an optional `action`,
+ *   e.g. a text link) the right half, aligned to the bottom of the heading. The editorial
+ *   layout of v4 for section openers.
+ * - `align="center"` only for the few calm, centred statements, never for a heading above a
+ *   row of icon columns.
  */
 export function SectionHeader({
   id,
   kicker,
   title,
   text,
+  action,
+  split = false,
   className,
   titleClassName,
   as: Heading = "h2",
@@ -80,14 +87,17 @@ export function SectionHeader({
   kicker?: string;
   title: React.ReactNode;
   text?: React.ReactNode;
+  /** A link or button below the text (split layout) or below the heading block. */
+  action?: React.ReactNode;
+  split?: boolean;
   className?: string;
   titleClassName?: string;
   as?: "h1" | "h2";
   align?: "start" | "center";
 }) {
   const center = align === "center";
-  return (
-    <div className={cn("max-w-3xl", center && "mx-auto text-center", className)}>
+  const heading = (
+    <>
       {kicker ? <p className="kicker">{kicker}</p> : null}
       <Heading
         id={id}
@@ -95,7 +105,28 @@ export function SectionHeader({
       >
         {title}
       </Heading>
+    </>
+  );
+
+  if (split) {
+    return (
+      <div className={cn("grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end", className)}>
+        <div className="lg:col-span-6">{heading}</div>
+        {text || action ? (
+          <div className="lg:col-span-6 lg:pb-1.5">
+            {text ? <div className="max-w-xl text-lead text-muted">{text}</div> : null}
+            {action ? <div className={cn(text && "mt-4")}>{action}</div> : null}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn("max-w-3xl", center && "mx-auto text-center", className)}>
+      {heading}
       {text ? <div className={cn("mt-5 text-lead text-muted", center && "mx-auto max-w-2xl")}>{text}</div> : null}
+      {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );
 }

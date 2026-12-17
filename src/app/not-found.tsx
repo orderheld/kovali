@@ -31,12 +31,12 @@ export default function NotFound() {
         <h2 id="weiter-titel" className="text-h2 text-graphite">
           Hier geht es weiter
         </h2>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {links.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="group flex h-full items-center justify-between gap-6 rounded-3xl bg-white p-7 transition-colors duration-200 hover:text-blue"
+                className="group flex h-full items-center justify-between gap-6 rounded-2xl border border-hairline bg-white p-7 transition-colors duration-200 hover:text-blue"
               >
                 <span className="text-h3 font-semibold text-graphite group-hover:text-blue">{item.label}</span>
                 <ChevronRight aria-hidden strokeWidth={2} className="size-5 shrink-0 text-blue" />
