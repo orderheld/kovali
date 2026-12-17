@@ -40,9 +40,9 @@ describe("contact form schema", () => {
   });
 
   it("accepts a single checkbox value and no selection", () => {
-    const one = contactSchema.parse({ ...valid, services: "test-engineering" });
-    expect(one.services).toEqual(["test-engineering"]);
-    expect(one.service).toBe("test-engineering");
+    const one = contactSchema.parse({ ...valid, services: "requirements-engineering" });
+    expect(one.services).toEqual(["requirements-engineering"]);
+    expect(one.service).toBe("requirements-engineering");
     const none = contactSchema.parse({ ...valid, services: [] });
     expect(none.service).toBe("offen");
   });
@@ -56,9 +56,9 @@ describe("contact form schema", () => {
   it("derives the stored service value", () => {
     expect(storedService([])).toBe("offen");
     expect(storedService(["offen"])).toBe("offen");
-    expect(storedService(["application-management"])).toBe("application-management");
-    expect(storedService(["application-management", "offen"])).toBe("application-management");
-    expect(storedService(["business-analysis", "test-engineering"])).toBe("mehrere");
+    expect(storedService(["test-management"])).toBe("test-management");
+    expect(storedService(["test-management", "offen"])).toBe("test-management");
+    expect(storedService(["business-analysis", "requirements-engineering"])).toBe("mehrere");
   });
 });
 
@@ -70,12 +70,12 @@ describe("stored copy (contact_requests, store.ts)", () => {
     expect(stored.company).toBe("Beispiel Consulting AG");
     expect(stored.projectDescription).toBe(input.projectDescription);
     expect(stored.message).toBe(
-      "Leistungen: Requirements Engineering & Business Analysis, Testmanagement\nLaufzeit: 7 bis 12 Monate\nPensum: 80 bis 100\u00a0%\n\nVoraussetzungen:\nIREB CPRE, Jira, Deutsch und Französisch\n\nNachricht:\nBitte um Rückruf.",
+      "Leistungen: Business Analysis, Testmanagement und Test Engineering\nLaufzeit: 7 bis 12 Monate\nPensum: 80 bis 100\u00a0%\n\nVoraussetzungen:\nIREB CPRE, Jira, Deutsch und Französisch\n\nNachricht:\nBitte um Rückruf.",
     );
   });
 
   it("leaves the message alone when there is nothing to add", () => {
-    const input = contactSchema.parse({ ...valid, services: ["test-engineering"], duration: "", workload: "", requirements: "", message: "Hallo" });
+    const input = contactSchema.parse({ ...valid, services: ["requirements-engineering"], duration: "", workload: "", requirements: "", message: "Hallo" });
     expect(storageCopy(input)).toBe(input);
   });
 });
@@ -84,14 +84,20 @@ describe("contact e-mail", () => {
   it("lists every selected service and the new fields", () => {
     const input = contactSchema.parse(valid);
     const text = renderText(input, "KOV-20261014-TEST");
-    expect(text).toContain("Leistungen: Requirements Engineering & Business Analysis, Testmanagement");
+    expect(text).toContain("Leistungen: Business Analysis, Testmanagement und Test Engineering");
     expect(text).toContain("Unternehmen: Beispiel Consulting AG");
     expect(text).toContain("Laufzeit: 7 bis 12 Monate");
     expect(text).toContain("Pensum: 80 bis 100 %");
     expect(text).toContain("Voraussetzungen:\nIREB CPRE, Jira, Deutsch und Französisch");
     const html = renderHtml(input, "KOV-20261014-TEST");
-    expect(html).toContain("Requirements Engineering &amp; Business Analysis, Testmanagement");
+    expect(html).toContain("Business Analysis, Testmanagement und Test Engineering");
     expect(html).toContain("Voraussetzungen");
+  });
+
+  it("escapes HTML in the e-mail body", () => {
+    const html = renderHtml(contactSchema.parse({ ...valid, company: "Muster & <Partner> AG" }), "KOV-20261014-TEST");
+    expect(html).toContain("Muster &amp; &lt;Partner&gt; AG");
+    expect(html).not.toContain("<Partner>");
   });
 });
 

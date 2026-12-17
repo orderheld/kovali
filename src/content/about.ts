@@ -2,17 +2,18 @@ import { site } from "@/config/site";
 import { listJoin } from "@/lib/utils";
 
 /**
- * Copy of the company page "Über uns" (/unternehmen). It replaces the former pages
- * "Für Unternehmen", "Warum KOVALI" and "Branchen" (redesign 2026-11, Ferhat Demir: clean,
- * reduced, targeted). The forms of engagement moved to /zusammenarbeit in December 2026
- * (src/content/collaboration.ts). The team is named by roles only; the only person named is Ferhat Demir
- * as Geschäftsführer. No prices, no team size, no team certificates. The brand comes only
- * from `site.brand`.
+ * Copy of the company page "Über uns" (/unternehmen). Since 17.12.2026 its scope follows
+ * montevia-solutions.ch (Ferhat Demir: "wirklich beschränken auf das was montevia macht"): who
+ * we are with the meaning of the name, how we work in four steps, the contact person, the
+ * closing band. The former page /zusammenarbeit redirects here; its one essential point (direct
+ * or as a subcontractor, no staff leasing) is in the intro. The team is named by roles only;
+ * the only person named is Ferhat Demir as Geschäftsführer. No prices, no team size, no team
+ * certificates. The brand comes only from `site.brand`.
  */
 export const about = {
   meta: {
-    title: "Über uns – Team, Arbeitsweise und Zusammenarbeit",
-    description: `${site.brand} ist ein Beratungsunternehmen für IT-Projekte in der Schweiz. Lernen Sie unser Team, unsere Arbeitsweise und die Formen der Zusammenarbeit kennen.`,
+    title: "Über uns – Beratung für IT-Projekte",
+    description: `${site.brand} ist ein Beratungsunternehmen für IT-Projekte in der Schweiz. Wer wir sind, wie wir arbeiten und wer Ihr Ansprechpartner ist.`,
   },
 
   banner: {
@@ -24,35 +25,11 @@ export const about = {
     kicker: "Unternehmen",
     title: "Wer wir sind",
     paragraphs: [
-      `${site.brand} ist ein Beratungsunternehmen für IT-Projekte in der Schweiz. Wir übernehmen Requirements Engineering, Business Analysis, Testmanagement, Test Engineering und fachliches Application Management. Wir arbeiten vor Ort, remote oder hybrid in der ganzen Schweiz.`,
-      `Wir arbeiten direkt für Unternehmen und öffentliche Organisationen. Für Beratungen und IT-Dienstleister arbeiten wir als Subunternehmen in deren Kundenmandat. Unsere Arbeitssprachen sind ${listJoin(site.languages)}.`,
+      `${site.brand} ist ein Beratungsunternehmen für IT-Projekte in der Schweiz. Zum Team gehören Business Analysts, Requirements Engineers, Test Manager und Test Engineers. Wir arbeiten vor Ort, remote oder hybrid.`,
+      `Unternehmen und öffentliche Organisationen beauftragen uns direkt. Für Beratungen und IT-Dienstleister arbeiten wir als Subunternehmen in deren Kundenmandat. Personalverleih und Stellenvermittlung bieten wir nicht an. Unsere Arbeitssprachen sind ${listJoin(site.languages)}.`,
     ],
     /** Label of the name meaning below the paragraphs; shown only while `site.nameMeaning` is set. */
     nameMeaningLabel: "Wofür unser Name steht",
-  },
-
-  /** Roles only, never names, no numbers. Ferhat Demir has his own block below. Icons are chosen in the page. */
-  team: {
-    kicker: "Team",
-    title: "Unser Team",
-    text: "Analyse und Test liegen bei uns in einem Team. Wer im Mandat arbeitet, steht mit Namen in der Offerte.",
-    roles: [
-      {
-        id: "business-analysts",
-        title: "Business Analysts und Requirements Engineers",
-        text: "Business Analysts und Requirements Engineers klären mit Ihren Fachbereichen, was die Software leisten muss. Daraus entstehen die Anforderungen, mit denen Entwicklung und Test arbeiten.",
-      },
-      {
-        id: "test-manager",
-        title: "Test Manager",
-        text: "Test Manager legen fest, was wann getestet wird, und führen den Fehlerprozess bis zur Abnahme.",
-      },
-      {
-        id: "test-engineers",
-        title: "Test Engineers",
-        text: "Test Engineers leiten Testfälle aus den Anforderungen ab und führen sie durch. Jeder gefundene Fehler lässt sich anhand ihres Berichts nachstellen.",
-      },
-    ],
   },
 
   approach: {
@@ -78,20 +55,13 @@ export const about = {
     ],
   },
 
-  /** Short pointer to /zusammenarbeit. */
-  collaboration: {
-    kicker: "Zusammenarbeit",
-    title: "Direkt oder als Subunternehmen",
-    text: "Unternehmen und öffentliche Organisationen beauftragen uns direkt. Beratungen und IT-Dienstleister holen uns als Subunternehmen in ihr Kundenmandat.",
-    link: { label: "Mandatsformen und Ablauf", href: "/zusammenarbeit" },
-  },
-
   contact: {
-    kicker: "Geschäftsführung",
+    kicker: "Ihr Ansprechpartner",
+    /** Shown below his name: who works in a mandate is named in the offer, never on the site. */
+    text: "Er begleitet Ihr Vorhaben vom ersten Gespräch bis zur Übergabe. Wer im Mandat arbeitet, steht mit Namen in der Offerte.",
     /**
      * Sectors from Ferhat Demir's own practice, at sector level only (no employers, projects or
-     * periods), always attributed to him. Shown on the site until PR #20 (2026-11) as
-     * "Branchen aus der Praxis von Ferhat Demir".
+     * periods), always attributed to him.
      */
     sectors: ["Öffentliche Verwaltung", "Logistik und Transport", "Detailhandel und Zahlungsverkehr"],
     /** Id of the H2, the anchor of the Person JSON-LD (/unternehmen#ferhat-demir). */

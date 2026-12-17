@@ -1,26 +1,23 @@
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageBanner } from "@/components/sections/page-banner";
-import { ServiceIndex } from "@/components/sections/service-index";
-import { ServiceMap } from "@/components/sections/service-map";
-import { ToolsGrid } from "@/components/sections/tools-grid";
-import { Section, SectionHeader } from "@/components/ui/section";
+import { ServiceIcon } from "@/components/sections/service-icon";
+import { JsonLd } from "@/components/seo/json-ld";
+import { Section } from "@/components/ui/section";
 import { site } from "@/config/site";
-import { home } from "@/content/home";
-import { pageMetadata } from "@/lib/seo";
+import { serviceHref, services } from "@/content/services";
+import { pageMetadata, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Leistungen – Requirements Engineering und Test",
-  description: `IT Consulting von ${site.brand}: Requirements Engineering, Business Analysis, Testmanagement, Test Engineering und Application Management in der ganzen Schweiz.`,
+  title: "Leistungen – Business Analysis, Requirements Engineering und Test",
+  description: `IT Consulting von ${site.brand}: Business Analysis, Requirements Engineering, Testmanagement und Test Engineering für IT-Projekte in der Schweiz.`,
   path: "/leistungen",
 });
 
-/** How many tasks of each service the overview lists (the most important come first). */
-const TASKS_SHOWN = 6;
-
 /**
- * Overview of the four services (structure v4): page header, the services as an index with
- * their main tasks, the service map along the project phases (analysis and test in one team),
- * the tools, closing band.
+ * The three services on one page, scope like montevia-solutions.ch (17.12.2026): page header,
+ * then one row per service with the name on the left and the intro and tasks on the right,
+ * separated by hairlines, closing band. Each row has the slug as its anchor
+ * (/leistungen#business-analysis); the old service pages redirect there.
  */
 export default function LeistungenPage() {
   return (
@@ -31,24 +28,42 @@ export default function LeistungenPage() {
           { name: "Leistungen", path: "/leistungen" },
         ]}
         title="Leistungen"
-        lead="Wir übernehmen in Ihrem IT-Projekt eine klar umrissene Aufgabe, auf Wunsch auch Analyse und Test im selben Mandat."
+        lead="Wir übernehmen in Ihrem IT-Projekt eine klar umrissene Aufgabe. Sie beauftragen eine Leistung oder mehrere im selben Mandat."
       />
 
-      <Section space="loose">
-        <ServiceIndex tasks={TASKS_SHOWN} headingLevel="h2" />
-      </Section>
-
-      <Section tone="canvas" labelledBy="modell-title" space="loose">
-        <SectionHeader id="modell-title" kicker={home.map.kicker} title={home.map.title} text={home.map.text} split />
-        <ServiceMap className="mt-14" />
-      </Section>
-
-      <Section labelledBy="werkzeuge-title" space="loose">
-        <SectionHeader id="werkzeuge-title" kicker={home.tools.kicker} title={home.tools.title} text={home.tools.text} split />
-        <ToolsGrid className="mt-14" />
+      <Section space="tight">
+        <div className="border-b border-hairline">
+          {services.map((s) => (
+            <section
+              key={s.slug}
+              id={s.slug}
+              aria-labelledby={`${s.slug}-title`}
+              className="grid gap-x-12 gap-y-8 border-t border-hairline py-12 first:border-t-0 md:py-16 lg:grid-cols-12"
+            >
+              <div className="lg:col-span-5">
+                <ServiceIcon slug={s.slug} />
+                <h2 id={`${s.slug}-title`} className="mt-6 max-w-md text-h2s text-graphite">
+                  {s.name}
+                </h2>
+              </div>
+              <div className="lg:col-span-7">
+                <p className="max-w-2xl text-lead text-muted">{s.intro}</p>
+                <ul className="mt-8 grid gap-x-8 border-t border-hairline sm:grid-cols-2">
+                  {s.tasks.map((task) => (
+                    <li key={task} className="flex gap-3 border-b border-hairline py-3.5 text-graphite">
+                      <span aria-hidden className="mt-[0.65em] size-1.5 shrink-0 rounded-full bg-blue" />
+                      {task}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          ))}
+        </div>
       </Section>
 
       <CtaBand title="Welche Aufgabe ist in Ihrem Projekt offen?" />
+      <JsonLd data={services.map((s) => serviceJsonLd(s, serviceHref(s.slug)))} />
     </>
   );
 }

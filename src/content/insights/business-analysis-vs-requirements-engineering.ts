@@ -11,7 +11,7 @@ export const article: Article = {
   publishedAt: "2026-10-13",
   excerpt:
     "Business Analysis und Requirements Engineering werden oft gleichgesetzt, setzen aber unterschiedliche Schwerpunkte. Der Beitrag vergleicht beide Disziplinen und zeigt, was das für die Planung von Projekten bedeutet.",
-  relatedServices: ["business-analysis", "test-management"],
+  relatedServices: ["business-analysis", "requirements-engineering", "test-management"],
   blocks: [
     { type: "h2", id: "gemeinsamer-kern", text: "Zwei Disziplinen mit gemeinsamem Kern" },
     {
@@ -117,7 +117,7 @@ export const article: Article = {
     { type: "h2", id: "unterstuetzung", text: "Unterstützung in beiden Disziplinen" },
     {
       type: "p",
-      text: "Viele Vorhaben brauchen beide Perspektiven, oft in wechselnder Gewichtung über die Projektlaufzeit. Wir bieten beides als eine Leistung an: [Requirements Engineering & Business Analysis](/leistungen/business-analysis). Der Beitrag [Was macht ein Business Analyst?](/insights/was-macht-ein-business-analyst) beschreibt, welche Aufgaben die Rolle im Alltag umfasst. Für eine Einschätzung Ihres Vorhabens erreichen Sie uns über die [Kontaktseite](/kontakt).",
+      text: "Viele Vorhaben brauchen beide Perspektiven, oft in wechselnder Gewichtung über die Projektlaufzeit. Wir übernehmen beides: [Business Analysis](/leistungen#business-analysis) und [Requirements Engineering](/leistungen#requirements-engineering). Der Beitrag [Was macht ein Business Analyst?](/insights/was-macht-ein-business-analyst) beschreibt, welche Aufgaben die Rolle im Alltag umfasst. Für eine Einschätzung Ihres Vorhabens erreichen Sie uns über die [Kontaktseite](/kontakt).",
     },
   ],
 };

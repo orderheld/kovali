@@ -1,4 +1,3 @@
-import { ContactPerson } from "@/components/sections/contact-person";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { site } from "@/config/site";
@@ -21,9 +20,9 @@ interface CtaBandProps {
 }
 
 /**
- * Closing call to action before the footer (v4): a light grey band across the page with the
- * heading, text and button on the left and the contact person with the e-mail address on the
- * right from lg. No image. Pick the tone that differs from the section above.
+ * Closing call to action before the footer: heading, one sentence, the contact button and the
+ * e-mail address. No image, no person card (lean like montevia-solutions.ch, 17.12.2026).
+ * Pick the tone that differs from the section above.
  */
 export function CtaBand({
   title = contactCta.title,
@@ -39,30 +38,19 @@ export function CtaBand({
       className={cn("border-t border-hairline/70 py-20 md:py-24", tone === "canvas" ? "bg-canvas" : "bg-white")}
     >
       <Container>
-        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7">
-            <p className="kicker">Kontakt</p>
-            <h2 id={headingId} className="mt-3 max-w-2xl text-h2 text-graphite">
-              {title}
-            </h2>
-            {text ? <div className="mt-5 max-w-xl text-lead text-muted">{text}</div> : null}
-            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <ButtonLink href={primary.href}>{primary.label}</ButtonLink>
-              <a
-                href={`mailto:${email}`}
-                className="inline-flex min-h-10 items-center text-[1.0625rem] text-blue transition-colors hover:text-blue-700 hover:underline hover:underline-offset-4"
-              >
-                {email}
-              </a>
-            </div>
-          </div>
-          <div className="lg:col-span-5">
-            <div className={cn("rounded-2xl border border-hairline p-6 sm:p-8", tone === "canvas" ? "bg-white" : "bg-canvas")}>
-              <ContactPerson />
-              <p className="mt-6 border-t border-hairline pt-6 text-[0.9375rem] leading-relaxed text-muted">
-                Sie besprechen Ihr Vorhaben direkt mit dem Geschäftsführer. Er bleibt Ihre Ansprechperson bis zur Übergabe.
-              </p>
-            </div>
+        <div className="max-w-3xl">
+          <h2 id={headingId} className="text-h2 text-graphite">
+            {title}
+          </h2>
+          {text ? <div className="mt-5 max-w-xl text-lead text-muted">{text}</div> : null}
+          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <ButtonLink href={primary.href}>{primary.label}</ButtonLink>
+            <a
+              href={`mailto:${email}`}
+              className="inline-flex min-h-10 items-center text-[1.0625rem] text-blue transition-colors hover:text-blue-700 hover:underline hover:underline-offset-4"
+            >
+              {email}
+            </a>
           </div>
         </div>
       </Container>

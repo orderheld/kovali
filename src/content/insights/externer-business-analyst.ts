@@ -12,7 +12,7 @@ export const article: Article = {
   publishedAt: "2026-10-13",
   excerpt:
     "Ein externer Business Analyst bringt freie Kapazität und einen neutralen Blick in ein Vorhaben. Der Beitrag zeigt, wann sich das lohnt und wie Sie das Mandat vorbereiten.",
-  relatedServices: ["business-analysis", "test-management"],
+  relatedServices: ["business-analysis", "requirements-engineering", "test-management"],
   blocks: [
     { type: "h2", id: "wann-sinnvoll", text: "Wann ein externer Business Analyst sinnvoll ist" },
     {
@@ -121,7 +121,7 @@ export const article: Article = {
     { type: "h2", id: "unterstuetzung", text: `Unterstützung durch ${site.brand}` },
     {
       type: "p",
-      text: "Wir übernehmen Mandate in [Business Analysis](/leistungen/business-analysis) und begleiten Vorhaben auf Wunsch bis ins [Testmanagement](/leistungen/test-management), damit die fachlichen Anforderungen auch in der Abnahme geprüft werden. Wenn Sie ein Vorhaben planen, können Sie uns Ihr Briefing über die [Kontaktseite](/kontakt) zustellen oder ein erstes Gespräch vereinbaren.",
+      text: "Wir übernehmen Mandate in [Business Analysis](/leistungen#business-analysis) und [Requirements Engineering](/leistungen#requirements-engineering) und begleiten Vorhaben auf Wunsch bis ins [Testmanagement](/leistungen#test-management), damit die fachlichen Anforderungen auch in der Abnahme geprüft werden. Wenn Sie ein Vorhaben planen, können Sie uns Ihr Briefing über die [Kontaktseite](/kontakt) zustellen oder ein erstes Gespräch vereinbaren.",
     },
   ],
 };
