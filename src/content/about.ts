@@ -1,14 +1,11 @@
 import { site } from "@/config/site";
-
-/** "Deutsch, Französisch und Englisch" from `site.languages`. */
-function listJoin(items: readonly string[]): string {
-  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} und ${items[items.length - 1]}`;
-}
+import { listJoin } from "@/lib/utils";
 
 /**
  * Copy of the company page "Über uns" (/unternehmen). It replaces the former pages
  * "Für Unternehmen", "Warum KOVALI" and "Branchen" (redesign 2026-11, Ferhat Demir: clean,
- * reduced, targeted). The team is named by roles only; the only person named is Ferhat Demir
+ * reduced, targeted). The forms of engagement moved to /zusammenarbeit in December 2026
+ * (src/content/collaboration.ts). The team is named by roles only; the only person named is Ferhat Demir
  * as Geschäftsführer. No prices, no team size, no team certificates. The brand comes only
  * from `site.brand`.
  */
@@ -20,6 +17,7 @@ export const about = {
 
   banner: {
     title: "Über uns",
+    lead: "Ein Beratungsunternehmen für IT-Projekte in der Schweiz, mit Analyse und Test in einem Team.",
   },
 
   intro: {
@@ -80,36 +78,22 @@ export const about = {
     ],
   },
 
-  /** Target of the links /unternehmen#zusammenarbeit. Icons are chosen in the page. */
+  /** Short pointer to /zusammenarbeit. */
   collaboration: {
-    id: "zusammenarbeit",
-    kicker: "Mandate",
-    title: "Zusammenarbeit",
-    models: [
-      {
-        title: "Direktmandat",
-        text: "Sie beauftragen uns direkt. Das passt für Unternehmen und öffentliche Organisationen mit eigenem Projekt.",
-      },
-      {
-        title: "Subunternehmen im Kundenmandat",
-        text: "Sie sind eine Beratung oder ein IT-Dienstleister und bleiben Vertragspartner Ihres Kunden. Wir arbeiten in Ihrem Auftrag im Mandat mit.",
-      },
-      {
-        title: "Abgegrenztes Teilmandat",
-        text: "Sie beauftragen uns direkt mit einem festgelegten Ergebnis. Das kann eine Ist-Analyse, ein Fachkonzept, eine Teststrategie oder ein Abnahmetest sein.",
-      },
-    ],
-    /** Heading of the terms below the three models. */
-    termsTitle: "Vertrag und Abrechnung",
-    /** No amounts: the hourly rate is named in the written offer only (Ferhat Demir, 14.10.2026). */
-    terms: [
-      "Aufgaben, Ergebnisse und Verantwortlichkeiten halten wir vor dem Start schriftlich fest. Wir rechnen monatlich nach Aufwand ab. Den Stundensatz nennen wir in der schriftlichen Offerte.",
-      "Wir erbringen Leistungen in eigener Verantwortung, als Auftrag oder als Werkvertrag. Personalverleih und Stellenvermittlung bieten wir nicht an.",
-    ],
+    kicker: "Zusammenarbeit",
+    title: "Direkt oder als Subunternehmen",
+    text: "Unternehmen und öffentliche Organisationen beauftragen uns direkt. Beratungen und IT-Dienstleister holen uns als Subunternehmen in ihr Kundenmandat.",
+    link: { label: "Mandatsformen und Ablauf", href: "/zusammenarbeit" },
   },
 
   contact: {
-    kicker: "Ihr Ansprechpartner",
+    kicker: "Geschäftsführung",
+    /**
+     * Sectors from Ferhat Demir's own practice, at sector level only (no employers, projects or
+     * periods), always attributed to him. Shown on the site until PR #20 (2026-11) as
+     * "Branchen aus der Praxis von Ferhat Demir".
+     */
+    sectors: ["Öffentliche Verwaltung", "Logistik und Transport", "Detailhandel und Zahlungsverkehr"],
     /** Id of the H2, the anchor of the Person JSON-LD (/unternehmen#ferhat-demir). */
     headingId: "ferhat-demir",
   },

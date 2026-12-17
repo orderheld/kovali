@@ -86,7 +86,7 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
           }
         />
 
-        <Container className="grid gap-12 pb-16 md:pb-24 lg:grid-cols-12 lg:gap-8">
+        <Container className="grid gap-12 py-16 md:py-24 lg:grid-cols-12 lg:gap-8">
           {toc.length > 1 ? (
             <nav aria-labelledby="toc-title" className="hidden self-start lg:sticky lg:top-28 lg:col-span-3 lg:block">
               <p id="toc-title" className="text-[0.9375rem] font-semibold text-graphite">
@@ -120,14 +120,14 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
                     <li
                       key={s.slug}
                       className={cn(
-                        "group relative flex items-center gap-4 rounded-2xl bg-canvas p-5 transition-colors duration-200 hover:bg-canvas-hover",
+                        "group relative flex items-center gap-4 rounded-xl border border-hairline bg-white p-5 transition-colors duration-200 hover:border-blue/50",
                         cardFocus,
                       )}
                     >
                       <ServiceIcon slug={s.slug} className="size-8 shrink-0" />
                       <Link
                         href={serviceHref(s.slug)}
-                        className="min-w-0 flex-1 font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl"
+                        className="min-w-0 flex-1 font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-xl"
                       >
                         {s.name}
                       </Link>
@@ -152,14 +152,14 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
           <ul className={cn("mt-12 grid gap-4 md:grid-cols-2", more.length > 2 && "lg:grid-cols-3")}>
             {more.map((a) => (
               <li key={a.slug}>
-                <ArticleCard article={a} tone="white" />
+                <ArticleCard article={a} />
               </li>
             ))}
           </ul>
         </Section>
       ) : null}
 
-      <CtaBand afterCanvas />
+      <CtaBand tone="white" />
       <JsonLd data={articleJsonLd(article, path)} />
     </>
   );

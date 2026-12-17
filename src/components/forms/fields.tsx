@@ -211,7 +211,7 @@ export function ChoiceTiles({ options, defaultValue, ...group }: ChoiceProps) {
  * the system Highlight colours.
  */
 const chipClass = cn(
-  "inline-flex min-h-11 cursor-pointer items-center rounded-full border bg-white px-5 py-2 text-left text-[0.9375rem] leading-snug text-graphite transition-colors hover:border-muted",
+  "inline-flex min-h-11 cursor-pointer items-center rounded-lg border bg-white px-5 py-2 text-left text-[0.9375rem] leading-snug text-graphite transition-colors hover:border-muted",
   "has-checked:border-blue has-checked:bg-blue has-checked:text-white",
   focusWithin,
   "forced-colors:has-checked:forced-color-adjust-none forced-colors:has-checked:border-[color:Highlight] forced-colors:has-checked:bg-[color:Highlight] forced-colors:has-checked:text-[color:HighlightText]",

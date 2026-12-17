@@ -3,7 +3,7 @@ import { methods, toolGroups, toolLogos, toolsNotice, type ToolGroup } from "@/c
 import { cn } from "@/lib/utils";
 
 /**
- * The tools we work in, as canvas cards per task. A tool shows its official logo where the
+ * The tools we work in, as light grey (or outlined white) panels per task. A tool shows its official logo where the
  * owner allows it (unmodified, full colour on white) and its name in text everywhere else.
  * The trademark notice always sits below the grid. Two groups per row from lg; an odd last
  * group spans the row and lays its tools out in one line.
@@ -28,7 +28,7 @@ export function ToolsGrid({
           return (
             <div
               key={group.title}
-              className={cn("rounded-3xl p-7 sm:p-8", tone === "canvas" ? "bg-canvas" : "bg-white", wide && "lg:col-span-2")}
+              className={cn("rounded-2xl p-6 sm:p-7", tone === "canvas" ? "bg-canvas" : "border border-hairline bg-white", wide && "lg:col-span-2")}
             >
               <h3 className="text-[0.9375rem] font-semibold text-graphite">{group.title}</h3>
               <ul className={cn("mt-5 grid gap-3 sm:grid-cols-2", wide && "lg:grid-cols-4")}>
@@ -38,8 +38,8 @@ export function ToolsGrid({
                     <li
                       key={tool.name}
                       className={cn(
-                        "flex min-h-[5.5rem] flex-col justify-start rounded-2xl px-5 py-4",
-                        tone === "canvas" ? "bg-white" : "bg-canvas",
+                        "flex min-h-[5.5rem] flex-col justify-start rounded-xl px-5 py-4",
+                        tone === "canvas" ? "border border-hairline/70 bg-white" : "bg-canvas",
                       )}
                     >
                       {logo ? (
@@ -72,7 +72,7 @@ export function ToolsGrid({
           <p className="text-[0.9375rem] font-semibold text-graphite">Methoden</p>
           <ul className="flex flex-wrap gap-2">
             {methods.map((m) => (
-              <li key={m} className="rounded-full border border-hairline px-3.5 py-1 text-[0.875rem] text-graphite">
+              <li key={m} className="rounded-md border border-hairline bg-white px-3 py-1 text-[0.875rem] text-graphite">
                 {m}
               </li>
             ))}

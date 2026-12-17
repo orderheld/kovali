@@ -5,31 +5,27 @@ import type { PublishedArticle } from "@/content/types";
 import { cardFocus, cn, formatDate } from "@/lib/utils";
 
 /**
- * Article teaser on a light grey card, without an image: category, title, excerpt, then date
+ * Article teaser on an outlined white card, without an image: category, title, excerpt, then date
  * and reading time. The whole card is the link.
  */
 export function ArticleCard({
   article,
   headingLevel = "h3",
-  tone = "canvas",
 }: {
   article: PublishedArticle;
   headingLevel?: "h2" | "h3";
-  /** Card colour: canvas on white sections, white on canvas sections. */
-  tone?: "canvas" | "white";
 }) {
   const Heading = headingLevel;
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col rounded-3xl p-7 transition-colors duration-200 sm:p-8",
-        tone === "canvas" ? "bg-canvas hover:bg-canvas-hover" : "bg-white hover:bg-white/70",
+        "group relative flex h-full flex-col rounded-2xl border border-hairline bg-white p-7 transition-colors duration-200 hover:border-blue/50 sm:p-8",
         cardFocus,
       )}
     >
       <p className="text-[0.875rem] font-semibold text-blue">{article.category}</p>
       <Heading className="mt-3 text-h3 text-graphite">
-        <Link href={articleHref(article.slug)} className="after:absolute after:inset-0 after:rounded-3xl">
+        <Link href={articleHref(article.slug)} className="transition-colors after:absolute after:inset-0 after:rounded-2xl group-hover:text-blue">
           {article.title}
         </Link>
       </Heading>

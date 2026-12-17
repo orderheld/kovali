@@ -7,7 +7,7 @@ import { extendTailwindMerge } from "tailwind-merge";
  */
 const twMerge = extendTailwindMerge({
   extend: {
-    theme: { text: ["hero", "h1", "title", "h2", "h3", "lead", "body"] },
+    theme: { text: ["hero", "h1", "title", "h2", "h2s", "h3", "lead", "body"] },
   },
 });
 
@@ -20,6 +20,11 @@ export const cardFocus =
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
+}
+
+/** Joins a list in German: "Deutsch, Französisch und Englisch". */
+export function listJoin(items: readonly string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} und ${items[items.length - 1]}`;
 }
 
 /** Formats an ISO date (YYYY-MM-DD) as Swiss German date, e.g. 13. Oktober 2026. */

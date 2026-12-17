@@ -27,7 +27,7 @@ export function LegalPage({
   return (
     <>
       <PageBanner crumbs={crumbs} title={heading ?? title} />
-      <Section tone="white" className="pt-0 md:pt-0">
+      <Section tone="white">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
           <p className="text-[0.875rem] text-muted lg:col-span-3">Stand: {updated}</p>
           <div className="prose-kovali min-w-0 lg:col-span-8 lg:col-start-5">{children}</div>

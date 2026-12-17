@@ -17,7 +17,7 @@ const square: Record<Exclude<PortraitSize, "lg">, { box: string; sizes: string }
  * Ferhat Demir's portrait: the cutout (white shirt, transparent background) on a calm light
  * grey tile with a soft vertical gradient, so the white shirt still stands out. No decoration.
  *
- * - lg: 4:5 tile with rounded-3xl corners (company page). Names the person in its alt text.
+ * - lg: 4:5 tile with rounded-2xl corners (company page). Names the person in its alt text.
  * - md: round avatar of 4.5 rem (contact page).
  * - avatar: round avatar of 2.75 rem (bylines).
  *
@@ -64,7 +64,7 @@ export function Portrait({
   return (
     <figure className={cn("w-full max-w-[24rem]", className)}>
       {/* Light behind the head, a little darker towards the bottom so the white shirt keeps its edge. */}
-      <div className="relative isolate aspect-[4/5] overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#f1f2f5_0%,#e3e6eb_55%,#d3d8df_100%)]">
+      <div className="relative isolate aspect-[4/5] overflow-hidden rounded-2xl bg-[linear-gradient(180deg,#f1f2f5_0%,#e3e6eb_55%,#d3d8df_100%)]">
         <Image
           src={founder.portrait}
           alt={PHOTO_ALT}

@@ -14,9 +14,9 @@ Business Analysis, Requirements Engineering, Application Management, Test Manage
 | Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
 | Rendering | Alle Seiten der Website statisch vorgerendert: `cacheComponents` und `ensureStatic = "navigation"` im Layout der Routengruppe `(site)`. Eine Änderung, die eine Seite dynamisch machen würde, lässt den Build fehlschlagen. |
 | Styling | Tailwind CSS 4 mit Design-Tokens in `src/app/globals.css` |
-| Komponenten | Eigene Komponenten im shadcn/ui-Stil (`cn`, Varianten). Die Website braucht keine komplexen Primitive wie Dialoge oder Menüs, deshalb wurde auf die shadcn-CLI verzichtet. |
+| Komponenten | Eigene Komponenten im shadcn/ui-Stil (`cn`, Varianten). Das Leistungs-Menü im Kopf und das Handy-Menü sind kleine eigene Disclosure-Komponenten (Escape, Klick ausserhalb, Fokus verlassen), deshalb keine shadcn-CLI. |
 | Icons | Lucide |
-| Schrift | Geist Sans und Geist Mono, selbst gehostet über das Paket `geist` |
+| Schrift | Inter auf der Website (`next/font`), Geist Sans und Geist Mono im Admin-Bereich |
 | Animation | Nur CSS (Hero-Linien, Hover). Keine Motion-Bibliothek, um JavaScript zu sparen. `prefers-reduced-motion` wird respektiert. |
 | Formular | Server Action mit Zod-Validierung, Resend für den Versand, Neon optional |
 | Hosting | Vercel (Region Frankfurt), Domain und DNS bei cyon |
@@ -49,7 +49,7 @@ src/
     api/cron/retention/   Täglicher Lösch-Job für gespeicherte Anfragen (nur mit Neon)
   components/             Layout, Abschnitte, UI-Bausteine, Logo
   config/site.ts          Firmen-, Kontakt- und Rechtsangaben, aktive Logo-Richtung
-  content/                Alle Texte: Startseite, Leistungen, Unternehmen, Insights
+  content/                Alle Texte: Startseite, Leistungen, Zusammenarbeit, Unternehmen, Insights
   lib/                    SEO und strukturierte Daten, Kontaktformular, Hilfsfunktionen
 brand/                    Logo-Generator und alle drei Logo-Richtungen als SVG
 docs/                     Go-live-Anleitung, Redaktionsplan
@@ -59,8 +59,9 @@ docs/                     Go-live-Anleitung, Redaktionsplan
 
 - **Firmendaten** (Name, Rechtsform, UID, MWST-Nummer, Adresse, E-Mail, Telefon, Domain): nur in `src/config/site.ts`. Impressum, Footer, Kontaktseite und strukturierte Daten lesen von dort. Werte mit `confirmed: false` meldet `npm run check:launch`.
 - **Markenname**: nur `site.brand` in `src/config/site.ts`. Seiten, Metadaten und strukturierte Daten lesen ihn von dort. Logo-Dateien, Favicon und Teilen-Bild (`public/opengraph-image.jpg`) zeigen den Namen als Grafik und müssen bei einem neuen Namen neu erzeugt werden (siehe `brand/README.md`).
-- **Leistungen**: `src/content/services.ts`. Jede Leistung hat H1, Meta-Titel, Beschreibung, Aufgaben, Ergebnisse und FAQ.
-- **Startseite und Über uns**: `src/content/home.ts` und `src/content/about.ts`.
+- **Leistungen**: `src/content/services.ts`. Jede Leistung hat H1, Meta-Titel, Beschreibung, Kurztext fürs Menü (`teaser`), Schwerpunkt-Phasen (`focus`, für das Leistungsmodell), Rolle und Methoden (Kasten «Auf einen Blick»), vier Schritte (`approach`), Aufgaben, Ergebnisse und FAQ.
+- **Startseite, Zusammenarbeit und Über uns**: `src/content/home.ts`, `src/content/collaboration.ts` und `src/content/about.ts`.
+- **Bilder**: Keine Beispiel- oder Use-Case-Bilder als Titelbilder (Ferhat Demir, 17.12.2026). Neben Seitentiteln steht ein Faktenkasten (`FactPanel`), sonst Text, Leistungsmodell und das Porträt des Geschäftsführers.
 - **Insights**: neue Datei in `src/content/insights/` nach dem Muster der bestehenden Artikel anlegen und in `src/content/insights/index.ts` eintragen. Sitemap, Übersicht und strukturierte Daten folgen automatisch.
 - **Links im Text**: `[Linktext](/pfad)`.
 - **Sprache**: Schweizer Hochdeutsch, immer «ss» statt «ß».

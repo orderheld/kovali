@@ -15,12 +15,30 @@ export interface FaqItem {
   answer: string;
 }
 
+/** One step of a numbered sequence (way of working, process). */
+export interface Step {
+  title: string;
+  text: string;
+}
+
+/** The phases of an IT project as shown in the service map, in project order. */
+export type ProjectPhase = "analyse" | "umsetzung" | "test" | "betrieb";
+
 export interface Service {
   slug: ServiceSlug;
   /** Visible name of the discipline, e.g. "Testmanagement" (one word in visible copy). */
   name: string;
   /** Short line for lists and navigation: when the discipline helps and what we do. */
   summary: string;
+  /** A few words for the services menu in the header, e.g. "Tests planen und steuern". */
+  teaser: string;
+  /** First and last project phase in which the discipline has its focus (service map). */
+  focus: readonly [ProjectPhase, ProjectPhase];
+  /** "Auf einen Blick" panel of the discipline page: the role in the project and the methods. */
+  role: string;
+  methods: string;
+  /** How we proceed in this discipline: four numbered steps. */
+  approach: readonly Step[];
   /** H1 of the discipline page, in the page header (SEO phrasing, keep stable). */
   h1: string;
   metaTitle: string;
