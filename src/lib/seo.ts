@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { absoluteUrl, site } from "@/config/site";
 import { company } from "@/content/company-ref";
-import type { Article, FaqItem, Service } from "@/content/types";
+import type { Article, Service } from "@/content/types";
 
 interface PageMetaInput {
   /** Title without the " | <site.brand>" suffix (the layout template adds it). */
@@ -152,23 +152,11 @@ export function serviceJsonLd(service: Service, path: string) {
     "@type": "Service",
     name: service.name,
     serviceType: service.name,
-    description: service.metaDescription,
+    description: service.summary,
     url: absoluteUrl(path),
     provider: { "@id": ORG_ID },
     areaServed: site.areaServed.map((name) => ({ "@type": "Country", name })),
     availableLanguage: ["de", "fr", "en"],
-  };
-}
-
-export function faqJsonLd(faq: FaqItem[]) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faq.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: { "@type": "Answer", text: stripLinks(f.answer) },
-    })),
   };
 }
 
@@ -190,9 +178,4 @@ export function articleJsonLd(article: Article, path: string) {
     publisher: { "@id": ORG_ID },
     image: absoluteUrl(shareImage.url),
   };
-}
-
-/** "[Label](/pfad)" → "Label" for plain-text contexts. */
-export function stripLinks(text: string): string {
-  return text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 }

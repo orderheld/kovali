@@ -83,7 +83,7 @@ export function SectionHeader({
   align = "start",
 }: {
   id?: string;
-  /** Short label above the heading, sentence case, e.g. "Werkzeuge". */
+  /** Short label above the heading, sentence case, e.g. "Leistungen". */
   kicker?: string;
   title: React.ReactNode;
   text?: React.ReactNode;

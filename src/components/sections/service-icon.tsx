@@ -1,12 +1,11 @@
-import { FlaskConical, ListChecks, type LucideIcon, RefreshCcw, Workflow } from "lucide-react";
+import { FileText, ListChecks, type LucideIcon, Workflow } from "lucide-react";
 import type { ServiceSlug } from "@/content/types";
 import { cn } from "@/lib/utils";
 
 const icons: Record<ServiceSlug, LucideIcon> = {
   "business-analysis": Workflow,
+  "requirements-engineering": FileText,
   "test-management": ListChecks,
-  "test-engineering": FlaskConical,
-  "application-management": RefreshCcw,
 };
 
 /** Thin line icon of a discipline (decorative). */

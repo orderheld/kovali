@@ -1,10 +1,8 @@
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageBanner } from "@/components/sections/page-banner";
 import { Portrait } from "@/components/sections/portrait";
-import { RoleIcon } from "@/components/sections/role-icon";
 import { Steps } from "@/components/sections/steps";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ButtonLink } from "@/components/ui/button";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { site } from "@/config/site";
 import { about } from "@/content/about";
@@ -21,12 +19,12 @@ export const metadata = pageMetadata({
 const certificateNames = certifications.map((c) => c.short).join(" und ");
 
 /**
- * Company page "Über uns" (structure v4): who we are with the meaning of the name, the team by
- * roles, how we work, the management (anchor #ferhat-demir), a pointer to /zusammenarbeit and
- * the closing band. The forms of engagement have their own page since December 2026.
+ * Company page "Über uns", scope like montevia-solutions.ch (17.12.2026): who we are with the
+ * meaning of the name, how we work in four steps, the contact person (anchor #ferhat-demir) and
+ * the closing band.
  */
 export default function UnternehmenPage() {
-  const { intro, team, approach, collaboration, contact } = about;
+  const { intro, approach, contact } = about;
 
   return (
     <>
@@ -70,25 +68,12 @@ export default function UnternehmenPage() {
         </div>
       </Section>
 
-      <Section tone="canvas" labelledBy="team-title" space="loose">
-        <SectionHeader id="team-title" kicker={team.kicker} title={team.title} text={team.text} split />
-        <ul className="mt-14 grid gap-4 lg:grid-cols-3">
-          {team.roles.map((role, i) => (
-            <li key={role.id} className="rounded-2xl border border-hairline bg-white p-7 sm:p-8">
-              <RoleIcon index={i} />
-              <h3 className="mt-6 text-h3 text-graphite">{role.title}</h3>
-              <p className="mt-3 text-muted">{role.text}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section labelledBy="arbeitsweise-title" space="loose">
+      <Section tone="canvas" labelledBy="arbeitsweise-title" space="loose">
         <SectionHeader id="arbeitsweise-title" kicker={approach.kicker} title={approach.title} split />
         <Steps steps={approach.steps} className="mt-14" />
       </Section>
 
-      <Section tone="canvas" labelledBy={contact.headingId} space="loose">
+      <Section labelledBy={contact.headingId} space="loose">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <Portrait size="lg" caption={false} sizes="(min-width: 640px) 24rem, 90vw" />
@@ -100,8 +85,8 @@ export default function UnternehmenPage() {
             </h2>
             <p className="mt-2 text-lead text-muted">{site.contact.title}</p>
             <p className="mt-6 max-w-xl text-muted">
-              Er begleitet Ihr Vorhaben vom ersten Gespräch bis zur Übergabe. {founder.name} arbeitet{" "}
-              {founder.experienceLine}. Er ist nach {certificateNames} zertifiziert.
+              {founder.name} arbeitet {founder.experienceLine}. Er ist nach {certificateNames} zertifiziert.{" "}
+              {contact.text}
             </p>
             <dl className="mt-10 max-w-xl border-b border-hairline">
               {certifications.map((c) => (
@@ -123,21 +108,6 @@ export default function UnternehmenPage() {
             </dl>
           </div>
         </div>
-      </Section>
-
-      <Section labelledBy="zusammenarbeit-title" space="loose">
-        <SectionHeader
-          id="zusammenarbeit-title"
-          kicker={collaboration.kicker}
-          title={collaboration.title}
-          text={collaboration.text}
-          action={
-            <ButtonLink href={collaboration.link.href} variant="link">
-              {collaboration.link.label}
-            </ButtonLink>
-          }
-          split
-        />
       </Section>
 
       <CtaBand />

@@ -89,8 +89,7 @@ export default function ImpressumPage() {
       <p>
         Texte, Logo, Grafiken und weitere Inhalte dieser Website sind urheberrechtlich geschützt. Jede Verwendung
         ausserhalb der Grenzen des Urheberrechts bedarf der vorgängigen schriftlichen Zustimmung von{" "}
-        {legalEntityName()}. Ausgenommen sind Marken und Logos Dritter, etwa von Jira und Confluence; die Rechte daran
-        liegen bei ihren jeweiligen Inhabern.
+        {legalEntityName()}.
       </p>
 
       <h2>{section("Datenschutz")}</h2>

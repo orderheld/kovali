@@ -73,10 +73,18 @@ const nextConfig: NextConfig = {
       { source: "/warum-wir", destination: "/unternehmen", permanent: true },
       { source: "/warum-kovali", destination: "/unternehmen", permanent: true },
       { source: "/branchen", destination: "/unternehmen", permanent: true },
-      // Requirements Engineering is part of the combined service Business Analysis & Requirements Engineering.
-      { source: "/leistungen/requirements-engineering", destination: "/leistungen/business-analysis", permanent: true },
-      // /leistungen is the IT Consulting page: a short URL for cards and LinkedIn, and the
-      // reserved slug below it, so it never reaches the [slug] route as a 404.
+      // Since 17.12.2026 (scope like montevia-solutions.ch): three services on one page, no service
+      // pages. Each old service URL points to its section. Test Engineering is part of
+      // Testmanagement; Application Management is no longer offered. /zusammenarbeit (Dec 2026)
+      // is folded into "Über uns".
+      { source: "/leistungen/business-analysis", destination: "/leistungen#business-analysis", permanent: true },
+      { source: "/leistungen/requirements-engineering", destination: "/leistungen#requirements-engineering", permanent: true },
+      { source: "/leistungen/test-management", destination: "/leistungen#test-management", permanent: true },
+      { source: "/leistungen/test-engineering", destination: "/leistungen#test-management", permanent: true },
+      { source: "/leistungen/application-management", destination: "/leistungen", permanent: true },
+      { source: "/zusammenarbeit", destination: "/unternehmen", permanent: true },
+      // /leistungen is the IT Consulting page: a short URL for cards and LinkedIn, and the old
+      // umbrella slug below it.
       { source: "/it-consulting", destination: "/leistungen", permanent: true },
       { source: "/leistungen/it-consulting", destination: "/leistungen", permanent: true },
       // No prices on the site (Ferhat Demir, 14.10.2026). Temporary, in case a price page returns.

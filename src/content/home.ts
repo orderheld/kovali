@@ -1,57 +1,31 @@
 import { responseClause, site } from "@/config/site";
-import { listJoin } from "@/lib/utils";
-import { certifications } from "./company";
 
 /**
- * Copy for the home page (structure v4, Ferhat Demir 17.12.2026: structure of an established
- * consultancy, no use-case title images; design v3 26.11.2026: calm, plain, to the point, with
- * the focus on Requirements Engineering, Business Analysis and Testmanagement and the tools of
- * the trade). No prices on the site (Ferhat Demir, 14.10.2026). The team is named by roles
- * only, never by person.
+ * Copy for the home page. Since 17.12.2026 its scope follows montevia-solutions.ch (Ferhat
+ * Demir: "inhalte wie montevia aufbauen", "unnötige sachen raus"): hero, who we are with three
+ * principles, the three services as tiles, the latest articles, the closing band. Structure
+ * only, no copied text, KOVALI's own light design. No prices, no tools, no figures, no
+ * use-case images. The team is named by roles only, never by person.
  */
 export const home = {
   meta: {
-    title: `${site.brand} | Requirements Engineering und Test in der Schweiz`,
-    description: `IT Consulting in der Schweiz: ${site.brand} übernimmt Requirements Engineering, Business Analysis, Testmanagement und Test Engineering in IT-Projekten.`,
+    title: `${site.brand} | Business Analysis, Requirements Engineering und Test`,
+    description: `IT Consulting in der Schweiz: ${site.brand} übernimmt Business Analysis, Requirements Engineering, Testmanagement und Test Engineering in IT-Projekten.`,
   },
   hero: {
     kicker: "IT Consulting in der Schweiz",
     /** H1 of the hero. */
-    title: "Requirements Engineering und Test für Ihre IT\u2011Projekte",
+    title: "Analyse, Anforderungen und Test für Ihre IT\u2011Projekte",
     lead: "Wir klären mit Ihren Fachbereichen, was eine Software leisten muss, schreiben prüfbare Anforderungen und testen vor dem Go-live, ob sie erfüllt sind.",
     primary: { label: "Projekt besprechen", href: "/kontakt" },
     secondary: { label: "Leistungen ansehen", href: "/leistungen" },
   },
-  /**
-   * "Auf einen Blick" panel next to the hero: plain facts instead of a picture (Ferhat Demir,
-   * 17.12.2026: no use-case title images). The certificates are his own and labelled as such.
-   */
-  facts: {
-    title: "Auf einen Blick",
-    items: [
-      { label: "Schwerpunkte", value: "Requirements Engineering, Business Analysis, Testmanagement" },
-      { label: "Einsatz", value: "Vor Ort, remote oder hybrid in der ganzen Schweiz" },
-      { label: "Sprachen", value: listJoin(site.languages) },
-      { label: "Beauftragung", value: "Direktmandat oder als Subunternehmen im Kundenmandat" },
-      { label: "Zertifikate des Geschäftsführers", value: certifications.map((c) => c.short).join(", ") },
-    ],
-  },
-  services: {
-    kicker: "Leistungen",
-    title: "Was wir in Ihrem Projekt übernehmen",
-    text: "Sie beauftragen eine einzelne Leistung oder mehrere im selben Mandat.",
-    link: { label: "Alle Leistungen", href: "/leistungen" },
-  },
-  /** The service map: which service has its focus in which project phase. */
-  map: {
-    kicker: "Leistungsmodell",
-    title: "Von der Anforderung bis in den Betrieb",
-    text: "Wir übernehmen eine einzelne Phase oder begleiten Ihr Vorhaben durchgehend. Analyse und Test liegen bei uns im selben Team.",
-  },
-  /** Three strengths. */
-  strengths: {
-    kicker: "Grundsätze",
-    title: "Worauf Sie sich verlassen können",
+  /** Short introduction with three principles and the link to "Über uns". */
+  intro: {
+    kicker: "Über uns",
+    title: "Wer wir sind",
+    text: `${site.brand} ist ein Beratungsunternehmen für IT-Projekte in der Schweiz. Wir arbeiten direkt für Unternehmen und öffentliche Organisationen oder als Subunternehmen von Beratungen und IT-Dienstleistern.`,
+    link: { label: "Mehr über uns", href: "/unternehmen" },
     items: [
       {
         title: "Prüfbare Anforderungen",
@@ -67,24 +41,14 @@ export const home = {
       },
     ],
   },
-  collaboration: {
-    kicker: "Zusammenarbeit",
-    title: "Direkt oder über Ihren Dienstleister",
-    text: "Unternehmen und öffentliche Organisationen beauftragen uns direkt. Beratungen und IT-Dienstleister holen uns als Subunternehmen in ihr Kundenmandat.",
-    link: { label: "Ablauf und Rahmenbedingungen", href: "/zusammenarbeit" },
-  },
-  tools: {
-    kicker: "Werkzeuge",
-    title: "Wir arbeiten in den Werkzeugen Ihres Projekts",
-    text: "Anforderungen, Modelle und Tests führen wir dort, wo Ihr Team bereits arbeitet. Eine Auswahl:",
-  },
-  team: {
-    link: { label: "Mehr über uns", href: "/unternehmen" },
+  services: {
+    kicker: "Leistungen",
+    title: "Was wir in Ihrem Projekt übernehmen",
+    link: { label: "Alle Leistungen", href: "/leistungen" },
   },
   insights: {
     kicker: "Insights",
     title: "Fachartikel",
-    text: "Was Business Analysis und Requirements Engineering leisten und wann sich externe Unterstützung lohnt.",
     link: { label: "Alle Artikel", href: "/insights" },
   },
 } as const;

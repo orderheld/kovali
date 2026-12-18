@@ -1,7 +1,7 @@
 # KOVALI Website
 
 Website von **KOVALI – Business & Technology Consulting** (*From Requirements to Value.*).
-Business Analysis, Requirements Engineering, Application Management, Test Management und Test Engineering für IT-Projekte in der Schweiz.
+Business Analysis, Requirements Engineering, Testmanagement und Test Engineering für IT-Projekte in der Schweiz.
 
 - Go-live: [docs/GO-LIVE.md](docs/GO-LIVE.md)
 - Redaktionsplan Insights: [docs/REDAKTIONSPLAN.md](docs/REDAKTIONSPLAN.md)
@@ -49,7 +49,7 @@ src/
     api/cron/retention/   Täglicher Lösch-Job für gespeicherte Anfragen (nur mit Neon)
   components/             Layout, Abschnitte, UI-Bausteine, Logo
   config/site.ts          Firmen-, Kontakt- und Rechtsangaben, aktive Logo-Richtung
-  content/                Alle Texte: Startseite, Leistungen, Zusammenarbeit, Unternehmen, Insights
+  content/                Alle Texte: Startseite, Leistungen, Unternehmen, Insights
   lib/                    SEO und strukturierte Daten, Kontaktformular, Hilfsfunktionen
 brand/                    Logo-Generator und alle drei Logo-Richtungen als SVG
 docs/                     Go-live-Anleitung, Redaktionsplan
@@ -59,9 +59,10 @@ docs/                     Go-live-Anleitung, Redaktionsplan
 
 - **Firmendaten** (Name, Rechtsform, UID, MWST-Nummer, Adresse, E-Mail, Telefon, Domain): nur in `src/config/site.ts`. Impressum, Footer, Kontaktseite und strukturierte Daten lesen von dort. Werte mit `confirmed: false` meldet `npm run check:launch`.
 - **Markenname**: nur `site.brand` in `src/config/site.ts`. Seiten, Metadaten und strukturierte Daten lesen ihn von dort. Logo-Dateien, Favicon und Teilen-Bild (`public/opengraph-image.jpg`) zeigen den Namen als Grafik und müssen bei einem neuen Namen neu erzeugt werden (siehe `brand/README.md`).
-- **Leistungen**: `src/content/services.ts`. Jede Leistung hat H1, Meta-Titel, Beschreibung, Kurztext fürs Menü (`teaser`), Schwerpunkt-Phasen (`focus`, für das Leistungsmodell), Rolle und Methoden (Kasten «Auf einen Blick»), vier Schritte (`approach`), Aufgaben, Ergebnisse und FAQ.
-- **Startseite, Zusammenarbeit und Über uns**: `src/content/home.ts`, `src/content/collaboration.ts` und `src/content/about.ts`.
-- **Bilder**: Keine Beispiel- oder Use-Case-Bilder als Titelbilder (Ferhat Demir, 17.12.2026). Neben Seitentiteln steht ein Faktenkasten (`FactPanel`), sonst Text, Leistungsmodell und das Porträt des Geschäftsführers.
+- **Umfang** (Ferhat Demir, 17.12.2026): Inhalte wie montevia-solutions.ch aufgebaut, nur deren Gliederung, kein Text und kein Design übernommen. Seiten: Start, Leistungen, Über uns, Insights, Kontakt, Impressum, Datenschutz. Keine Leistungsseiten, keine Seite «Zusammenarbeit», kein Menü mit Unterpunkten, keine Werkzeuge oder Tool-Logos.
+- **Leistungen**: `src/content/services.ts`, genau drei: Business Analysis, Requirements Engineering, Testmanagement und Test Engineering. Jede hat Name, einen Satz für die Kachel auf der Startseite (`summary`), eine Einleitung und höchstens sechs Aufgaben für `/leistungen`. Jede Leistung ist dort ein Abschnitt mit dem Slug als Anker (`/leistungen#business-analysis`); die alten Adressen `/leistungen/<slug>` leiten dorthin weiter.
+- **Startseite und Über uns**: `src/content/home.ts` und `src/content/about.ts`.
+- **Bilder**: Keine Beispiel- oder Use-Case-Bilder als Titelbilder (Ferhat Demir, 17.12.2026). Ausser dem Porträt des Geschäftsführers nur Text und Linien-Icons.
 - **Insights**: neue Datei in `src/content/insights/` nach dem Muster der bestehenden Artikel anlegen und in `src/content/insights/index.ts` eintragen. Sitemap, Übersicht und strukturierte Daten folgen automatisch.
 - **Links im Text**: `[Linktext](/pfad)`.
 - **Sprache**: Schweizer Hochdeutsch, immer «ss» statt «ß».

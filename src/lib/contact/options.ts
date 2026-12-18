@@ -13,13 +13,12 @@ export const requestTypes = [
 
 // Service names are repeated here (instead of importing all service content) to keep the client bundle small.
 const serviceNames = [
-  { value: "business-analysis", label: "Requirements Engineering & Business Analysis" },
-  { value: "test-management", label: "Testmanagement" },
-  { value: "test-engineering", label: "Test Engineering" },
-  { value: "application-management", label: "Application Management" },
+  { value: "business-analysis", label: "Business Analysis" },
+  { value: "requirements-engineering", label: "Requirements Engineering" },
+  { value: "test-management", label: "Testmanagement und Test Engineering" },
 ] as const satisfies readonly { value: ServiceSlug; label: string }[];
 
-/** Choices of the multi-select "Gewünschte Leistungen": the four disciplines and "Noch offen". */
+/** Choices of the multi-select "Gewünschte Leistungen": the three services and "Noch offen". */
 export const serviceChoices = [...serviceNames, { value: "offen", label: "Noch offen" }] as const;
 
 /**

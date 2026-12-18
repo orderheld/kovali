@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/config/site";
 import { articleHref, articles } from "@/content/insights";
-import { serviceHref, services } from "@/content/services";
 
 /**
  * Fixed modification date of the static pages. Update it when page content changes
@@ -19,8 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     page("/", 1),
     page("/leistungen", 0.9),
-    ...services.map((s) => page(serviceHref(s.slug), 0.9)),
-    page("/zusammenarbeit", 0.8),
     page("/unternehmen", 0.8),
     page("/kontakt", 0.8),
     page("/insights", 0.6),

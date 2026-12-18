@@ -4,63 +4,33 @@
  */
 
 export type ServiceSlug =
-  /** Requirements Engineering & Business Analysis (one service; /leistungen/requirements-engineering redirects here). */
+  /** Each slug is the anchor of its section on /leistungen (/leistungen#business-analysis). */
   | "business-analysis"
-  | "application-management"
-  | "test-management"
-  | "test-engineering";
+  | "requirements-engineering"
+  /** Testmanagement und Test Engineering (one service since 2026-12). */
+  | "test-management";
 
-export interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-/** One step of a numbered sequence (way of working, process). */
+/** One step of a numbered sequence (way of working). */
 export interface Step {
   title: string;
   text: string;
 }
 
-/** The phases of an IT project as shown in the service map, in project order. */
-export type ProjectPhase = "analyse" | "umsetzung" | "test" | "betrieb";
-
+/**
+ * One service as shown on /leistungen (name on the left, intro and tasks on the right) and as a
+ * tile on the home page. Since 17.12.2026 the services have no pages of their own (structure
+ * like Montevia: one services page, no FAQ, no methods panel).
+ */
 export interface Service {
   slug: ServiceSlug;
-  /** Visible name of the discipline, e.g. "Testmanagement" (one word in visible copy). */
+  /** Visible name of the service, e.g. "Business Analysis". */
   name: string;
-  /** Short line for lists and navigation: when the discipline helps and what we do. */
+  /** One sentence for the tile on the home page and the Service JSON-LD. */
   summary: string;
-  /** A few words for the services menu in the header, e.g. "Tests planen und steuern". */
-  teaser: string;
-  /** First and last project phase in which the discipline has its focus (service map). */
-  focus: readonly [ProjectPhase, ProjectPhase];
-  /** "Auf einen Blick" panel of the discipline page: the role in the project and the methods. */
-  role: string;
-  methods: string;
-  /** How we proceed in this discipline: four numbered steps. */
-  approach: readonly Step[];
-  /** H1 of the discipline page, in the page header (SEO phrasing, keep stable). */
-  h1: string;
-  metaTitle: string;
-  metaDescription: string;
-  /** Main keyword this page is optimised for (see concept, keyword mapping). */
-  keyword: string;
-  /** Intro paragraph of the discipline page. */
+  /** Intro on /leistungen: what the discipline does and what we do, two or three sentences. */
   intro: string;
-  /** H2 of the task list, hand-written per discipline (no template strings). */
-  tasksTitle: string;
-  /** At most ten, most important first: /leistungen lists the first six. */
+  /** The tasks we take on, listed on /leistungen. Six at most. */
   tasks: string[];
-  /** Listed under "Ergebnisse" on the discipline page. */
-  deliverables: string[];
-  /** H2 of the FAQ section, hand-written per discipline. */
-  faqTitle: string;
-  /** Discipline-specific questions (visible FAQ and FAQPage JSON-LD). */
-  faq: FaqItem[];
-  /** H2 of the closing call to action, hand-written per discipline. */
-  ctaTitle: string;
-  /** Label of the contextual call to action. */
-  cta: string;
 }
 
 export type ArticleBlock =

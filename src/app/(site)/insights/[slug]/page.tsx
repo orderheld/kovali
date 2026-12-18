@@ -115,7 +115,7 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
                 <h2 id="passend-title" className="text-h3 text-graphite">
                   Passende Leistungen
                 </h2>
-                <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+                <ul className="mt-6 grid gap-3">
                   {related.map((s) => (
                     <li
                       key={s.slug}
