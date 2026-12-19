@@ -144,7 +144,7 @@ export default function DatenschutzPage() {
       </ul>
       <p>
         Für die Ausübung dieser Rechte genügt eine E-Mail an <a href={`mailto:${email}`}>{email}</a>. Die Auskunft ist
-        kostenlos und erfolgt innerhalb von 30 Tagen, auf Wunsch auch in einem maschinenlesbaren Format. Zur Prüfung
+        kostenlos und erfolgt innerhalb von 30&nbsp;Tagen, auf Wunsch auch in einem maschinenlesbaren Format. Zur Prüfung
         Ihrer Identität kann ein Nachweis verlangt werden. Eine erteilte Einwilligung können Sie jederzeit widerrufen.
         Sie haben zudem das Recht, sich beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) zu
         beschweren.

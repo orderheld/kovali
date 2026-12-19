@@ -25,7 +25,7 @@ export function SiteFooter() {
               <Wordmark />
               <span className="sr-only">, zur Startseite</span>
             </Link>
-            <p className="mt-5 max-w-xs text-[0.9375rem] leading-relaxed text-muted">
+            <p className="mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-muted">
               Business Analysis, Requirements Engineering und Test für IT-Projekte.
             </p>
           </div>

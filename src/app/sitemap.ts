@@ -6,7 +6,7 @@ import { articleHref, articles } from "@/content/insights";
  * Fixed modification date of the static pages. Update it when page content changes
  * (a fixed value keeps the sitemap static and the dates honest).
  */
-const SITE_UPDATED = "2026-12-17";
+const SITE_UPDATED = "2026-12-19";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const page = (path: string, priority: number, lastModified = SITE_UPDATED) => ({

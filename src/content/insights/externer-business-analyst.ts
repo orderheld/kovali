@@ -10,6 +10,7 @@ export const article: Article = {
   keyword: "Externer Business Analyst",
   category: "Praxis",
   publishedAt: "2026-10-13",
+  updatedAt: "2026-12-19",
   excerpt:
     "Ein externer Business Analyst bringt freie Kapazität und einen neutralen Blick in ein Vorhaben. Der Beitrag zeigt, wann sich das lohnt und wie Sie das Mandat vorbereiten.",
   relatedServices: ["business-analysis", "requirements-engineering", "test-management"],
@@ -17,7 +18,7 @@ export const article: Article = {
     { type: "h2", id: "wann-sinnvoll", text: "Wann ein externer Business Analyst sinnvoll ist" },
     {
       type: "p",
-      text: "Viele Unternehmen haben interne Mitarbeitende, die Prozesse und Systeme gut kennen. Für die Analysearbeit in einem Projekt fehlt ihnen aber oft die Zeit, weil das Tagesgeschäft weiterläuft. Ein externer Business Analyst kann diese Lücke für eine begrenzte Dauer schliessen. Welche Aufgaben die Rolle umfasst, beschreibt der Beitrag [Was macht ein Business Analyst?](/insights/was-macht-ein-business-analyst).",
+      text: "Viele Unternehmen haben interne Mitarbeitende, die Prozesse und Systeme gut kennen. Für die Analysearbeit in einem Projekt fehlt ihnen aber oft die Zeit, weil das Tagesgeschäft weiterläuft. Ein externer Business Analyst kann diese Lücke für eine begrenzte Dauer schliessen. Der Beitrag «[Was macht ein Business Analyst?](/insights/was-macht-ein-business-analyst)» beschreibt, welche Aufgaben die Rolle umfasst.",
     },
     { type: "p", text: "Typische Situationen sind:" },
     {
@@ -27,7 +28,7 @@ export const article: Article = {
         "Die Ausgangslage ist fachlich oder organisatorisch umstritten, und eine neutrale Moderation ist gefragt.",
         "Für eine Systemablösung, eine Ausschreibung oder die Evaluation einer Standardsoftware braucht es eine belastbare Anforderungsbasis.",
         "Es fehlt Methodenwissen, etwa in Prozessmodellierung, Anforderungsmanagement oder agiler Backlog-Arbeit.",
-        "Ein laufendes Projekt stockt, weil Anforderungen unklar sind oder sich laufend ändern.",
+        "Ein laufendes Projekt stockt, weil Anforderungen unklar sind oder sich ständig ändern.",
       ],
     },
     { type: "h2", id: "vorteile", text: "Vorteile für das Unternehmen" },
@@ -54,7 +55,7 @@ export const article: Article = {
     { type: "h2", id: "grenzen", text: "Grenzen und worauf Sie achten sollten" },
     {
       type: "p",
-      text: "Ein externer Business Analyst ersetzt weder das Fachwissen der Mitarbeitenden noch die Entscheidungen des Auftraggebers. Damit ein Mandat gelingt, sollten Sie folgende Punkte von Anfang an regeln.",
+      text: "Ein externer Business Analyst ersetzt weder das Fachwissen der Mitarbeitenden noch die Entscheidungen des Auftraggebers. Damit ein Mandat gelingt, sollten Sie folgende Punkte von Anfang an regeln:",
     },
     {
       type: "ul",
@@ -68,7 +69,7 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Legen Sie das Mandat zudem so an, dass Ihr Unternehmen am Ende selbstständig weiterarbeiten kann. Dazu gehört, dass interne Mitarbeitende an Workshops teilnehmen und Zwischenergebnisse gemeinsam geprüft werden, statt nur ein fertiges Dokument zu übernehmen.",
+      text: "Legen Sie das Mandat zudem so an, dass Ihr Unternehmen am Ende selbstständig weiterarbeiten kann. Dazu gehört, dass interne Mitarbeitende an Workshops teilnehmen und Zwischenergebnisse mitprüfen, statt am Ende nur ein fertiges Dokument zu übernehmen.",
     },
     { type: "h2", id: "checkliste-briefing", text: "Checkliste für das Briefing" },
     {
@@ -82,7 +83,7 @@ export const article: Article = {
         "Ziele und erwartete Ergebnisse, zum Beispiel Prozessmodell, Anforderungsspezifikation oder priorisiertes Backlog",
         "Umfang und Abgrenzung: betroffene Prozesse, Organisationseinheiten und Systeme",
         "Wichtige Stakeholder und ihre Verfügbarkeit",
-        "Vorgehensmodell und Werkzeuge, etwa Scrum, SAFe oder ein Phasenmodell, Jira oder Confluence",
+        "Vorgehensmodell, etwa Scrum, SAFe oder ein Phasenmodell, und die eingesetzten Werkzeuge",
         "Zeitrahmen, Pensum und Arbeitsort, inklusive Anteil vor Ort und remote",
         "Ansprechperson auf Ihrer Seite und Entscheidungswege",
         "Erforderliche Branchenkenntnisse und Sprachen, etwa Deutsch und Französisch",

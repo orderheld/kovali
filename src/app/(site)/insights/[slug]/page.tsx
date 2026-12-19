@@ -120,14 +120,14 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
                     <li
                       key={s.slug}
                       className={cn(
-                        "group relative flex items-center gap-4 rounded-xl border border-hairline bg-white p-5 transition-colors duration-200 hover:border-blue/50",
+                        "group relative flex items-center gap-4 rounded-2xl border border-hairline bg-white p-5 transition-colors duration-200 hover:border-blue/50",
                         cardFocus,
                       )}
                     >
                       <ServiceIcon slug={s.slug} className="size-8 shrink-0" />
                       <Link
                         href={serviceHref(s.slug)}
-                        className="min-w-0 flex-1 font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-xl"
+                        className="min-w-0 flex-1 text-balance font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl"
                       >
                         {s.name}
                       </Link>

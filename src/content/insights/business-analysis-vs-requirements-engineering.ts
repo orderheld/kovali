@@ -9,6 +9,7 @@ export const article: Article = {
   keyword: "Unterschied Business Analysis Requirements Engineering",
   category: "Grundlagen",
   publishedAt: "2026-10-13",
+  updatedAt: "2026-12-19",
   excerpt:
     "Business Analysis und Requirements Engineering werden oft gleichgesetzt, setzen aber unterschiedliche Schwerpunkte. Der Beitrag vergleicht beide Disziplinen und zeigt, was das für die Planung von Projekten bedeutet.",
   relatedServices: ["business-analysis", "requirements-engineering", "test-management"],
@@ -29,7 +30,7 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Zu den typischen Tätigkeiten gehören die Analyse der Ausgangslage, Stakeholder- und Prozessanalysen, die Bewertung von Lösungsoptionen und Entscheidungsgrundlagen wie ein Business Case. Der BABOK Guide gliedert das Fachgebiet unter anderem in die Wissensgebiete Strategieanalyse, Anforderungsanalyse und Designdefinition sowie Lösungsbewertung. Business Analysis reicht damit von der Strategie bis zur Frage, ob eine eingeführte Lösung den erwarteten Nutzen bringt. Ihre Ergebnisse richten sich an Auftraggeber und Management ebenso wie an das Projektteam.",
+      text: "Zu den typischen Tätigkeiten gehören die Analyse der Ausgangslage, Stakeholder- und Prozessanalysen, die Bewertung von Lösungsoptionen und das Erarbeiten von Entscheidungsgrundlagen wie einem Business Case. Der BABOK Guide gliedert das Fachgebiet unter anderem in die Wissensgebiete Strategieanalyse, Anforderungsanalyse und Designdefinition sowie Lösungsbewertung. Business Analysis reicht damit von der Strategie bis zur Frage, ob eine eingeführte Lösung den erwarteten Nutzen bringt. Ihre Ergebnisse richten sich an Auftraggeber und Management ebenso wie an das Projektteam.",
     },
     {
       type: "h2",
@@ -106,7 +107,7 @@ export const article: Article = {
         "Ausschreibungen, Systemablösungen und regulierte Umfelder profitieren besonders von sauberem Requirements Engineering.",
         "In agilen Teams übernehmen Business Analysts oft beides: Sie klären den Bedarf mit dem Product Owner und formulieren Backlog Items samt Akzeptanzkriterien.",
         "Bei grösseren Vorhaben kann eine Aufteilung sinnvoll sein: eine Person mit Blick auf Ziele und Prozesse, eine weitere mit Fokus auf Spezifikation und Nachverfolgbarkeit.",
-        "Im Betrieb einer Anwendung, etwa im Application Management, werden beide Perspektiven bei jeder grösseren Änderung erneut gebraucht.",
+        "Auch im Betrieb einer Anwendung werden beide Perspektiven bei jeder grösseren Änderung erneut gebraucht.",
       ],
     },
     {
@@ -117,7 +118,7 @@ export const article: Article = {
     { type: "h2", id: "unterstuetzung", text: "Unterstützung in beiden Disziplinen" },
     {
       type: "p",
-      text: "Viele Vorhaben brauchen beide Perspektiven, oft in wechselnder Gewichtung über die Projektlaufzeit. Wir übernehmen beides: [Business Analysis](/leistungen#business-analysis) und [Requirements Engineering](/leistungen#requirements-engineering). Der Beitrag [Was macht ein Business Analyst?](/insights/was-macht-ein-business-analyst) beschreibt, welche Aufgaben die Rolle im Alltag umfasst. Für eine Einschätzung Ihres Vorhabens erreichen Sie uns über die [Kontaktseite](/kontakt).",
+      text: "Viele Vorhaben brauchen beide Perspektiven, oft in wechselnder Gewichtung über die Projektlaufzeit. Wir übernehmen beides: [Business Analysis](/leistungen#business-analysis) und [Requirements Engineering](/leistungen#requirements-engineering). Der Beitrag «[Was macht ein Business Analyst?](/insights/was-macht-ein-business-analyst)» beschreibt, welche Aufgaben die Rolle im Alltag umfasst. Für eine Einschätzung Ihres Vorhabens erreichen Sie uns über die [Kontaktseite](/kontakt).",
     },
   ],
 };
