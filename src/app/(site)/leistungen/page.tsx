@@ -9,7 +9,7 @@ import { pageMetadata, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Leistungen – Business Analysis, Requirements Engineering und Test",
-  description: `IT Consulting von ${site.brand}: Business Analysis, Requirements Engineering, Testmanagement und Test Engineering für IT-Projekte in der Schweiz.`,
+  description: `IT-Consulting von ${site.brand}: Business Analysis, Requirements Engineering, Testmanagement und Test Engineering für IT-Projekte in der Schweiz.`,
   path: "/leistungen",
 });
 
@@ -32,7 +32,7 @@ export default function LeistungenPage() {
       />
 
       <Section space="tight">
-        <div className="border-b border-hairline">
+        <div>
           {services.map((s) => (
             <section
               key={s.slug}
@@ -50,7 +50,7 @@ export default function LeistungenPage() {
                 <p className="max-w-2xl text-lead text-muted">{s.intro}</p>
                 <ul className="mt-8 grid gap-x-8 border-t border-hairline sm:grid-cols-2">
                   {s.tasks.map((task) => (
-                    <li key={task} className="flex gap-3 border-b border-hairline py-3.5 text-graphite">
+                    <li key={task} className="flex gap-3 border-b border-hairline py-3.5 text-graphite max-sm:last:border-b-0">
                       <span aria-hidden className="mt-[0.65em] size-1.5 shrink-0 rounded-full bg-blue" />
                       {task}
                     </li>

@@ -15,7 +15,7 @@ export default function ImpressumPage() {
   const isCompany = legal.form === "gmbh";
   const section = sectionCounter();
   return (
-    <LegalPage title="Impressum" path="/impressum" updated="November 2026">
+    <LegalPage title="Impressum" path="/impressum" updated="Dezember 2026">
       <h2>{section("Anbieter")}</h2>
       <p>
         {site.brand} ist ein Angebot von:
@@ -70,7 +70,7 @@ export default function ImpressumPage() {
       <p>
         Die Inhalte dieser Website wurden mit grösster Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und
         Aktualität der Inhalte wird jedoch keine Gewähr übernommen. Haftungsansprüche wegen Schäden materieller oder
-        immaterieller Art, die aus dem Zugriff auf, der Nutzung oder Nichtnutzung der veröffentlichten Informationen
+        immaterieller Art, die aus dem Zugriff auf die veröffentlichten Informationen oder aus deren Nutzung oder Nichtnutzung
         entstanden sind, werden ausgeschlossen, soweit gesetzlich zulässig.
       </p>
       <p>

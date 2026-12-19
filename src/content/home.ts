@@ -10,10 +10,10 @@ import { responseClause, site } from "@/config/site";
 export const home = {
   meta: {
     title: `${site.brand} | Business Analysis, Requirements Engineering und Test`,
-    description: `IT Consulting in der Schweiz: ${site.brand} übernimmt Business Analysis, Requirements Engineering, Testmanagement und Test Engineering in IT-Projekten.`,
+    description: `IT-Consulting in der Schweiz: ${site.brand} übernimmt Business Analysis, Requirements Engineering, Testmanagement und Test Engineering in IT-Projekten.`,
   },
   hero: {
-    kicker: "IT Consulting in der Schweiz",
+    kicker: "IT-Consulting in der Schweiz",
     /** H1 of the hero. */
     title: "Analyse, Anforderungen und Test für Ihre IT\u2011Projekte",
     lead: "Wir klären mit Ihren Fachbereichen, was eine Software leisten muss, schreiben prüfbare Anforderungen und testen vor dem Go-live, ob sie erfüllt sind.",

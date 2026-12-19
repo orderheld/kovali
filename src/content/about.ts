@@ -25,7 +25,7 @@ export const about = {
     kicker: "Unternehmen",
     title: "Wer wir sind",
     paragraphs: [
-      `${site.brand} ist ein Beratungsunternehmen für IT-Projekte in der Schweiz. Zum Team gehören Business Analysts, Requirements Engineers, Test Manager und Test Engineers. Wir arbeiten vor Ort, remote oder hybrid.`,
+      `Zum Team von ${site.brand} gehören Business Analysts, Test Manager und Test Engineers. Wir arbeiten vor Ort, remote oder hybrid.`,
       `Unternehmen und öffentliche Organisationen beauftragen uns direkt. Für Beratungen und IT-Dienstleister arbeiten wir als Subunternehmen in deren Kundenmandat. Personalverleih und Stellenvermittlung bieten wir nicht an. Unsere Arbeitssprachen sind ${listJoin(site.languages)}.`,
     ],
     /** Label of the name meaning below the paragraphs; shown only while `site.nameMeaning` is set. */
@@ -50,7 +50,7 @@ export const about = {
       },
       {
         title: "Übergeben",
-        text: "Wir übergeben Unterlagen, Anforderungs- und Teststand und offene Punkte so, dass Ihr Team ohne uns weiterarbeiten kann.",
+        text: "Wir übergeben Unterlagen, den Anforderungs- und Teststand sowie offene Punkte so, dass Ihr Team ohne uns weiterarbeiten kann.",
       },
     ],
   },

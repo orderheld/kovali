@@ -45,7 +45,7 @@ export const site = {
   /** Second line of the wordmark in header and footer, e.g. "KOVALI" over "Consulting". */
   descriptor: "Consulting",
   tagline: "Business & Technology Consulting",
-  description: `${brand} bietet IT Consulting in der Schweiz: Business Analysis, Requirements Engineering, Testmanagement und Test Engineering für IT-Projekte.`,
+  description: `${brand} bietet IT-Consulting in der Schweiz: Business Analysis, Requirements Engineering, Testmanagement und Test Engineering für IT-Projekte.`,
   /**
    * What the letters of the name stand for, shown on the company page ("Wofür unser Name
    * steht"). Set to null when the name changes and the letters no longer fit.
@@ -53,7 +53,7 @@ export const site = {
   nameMeaning: [
     { letters: "KO", word: "Konzeption", text: "Klären, was gebaut wird." },
     { letters: "VA", word: "Value Analysis", text: "Nutzen und Aufwand abwägen." },
-    { letters: "LI", word: "Lösungsintegration", text: "Testen und in den Betrieb begleiten." },
+    { letters: "LI", word: "Lösungsintegration", text: "Die Lösung testen und in den Betrieb begleiten." },
   ] as readonly { letters: string; word: string; text: string }[] | null,
   locale: "de-CH",
 

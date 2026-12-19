@@ -10,6 +10,7 @@ export const article: Article = {
   keyword: "Business Analyst Aufgaben",
   category: "Grundlagen",
   publishedAt: "2026-10-13",
+  updatedAt: "2026-12-19",
   excerpt:
     "Ein Business Analyst klärt, welches Problem ein Vorhaben lösen soll und welche Lösung dem Unternehmen tatsächlich nützt. Der Beitrag beschreibt Aufgaben, Ergebnisse und Abgrenzungen der Rolle.",
   relatedServices: ["business-analysis", "requirements-engineering", "test-management"],
@@ -94,7 +95,7 @@ export const article: Article = {
       items: [
         "Projektleitung: verantwortet Termine, Kosten, Ressourcen und Risiken. Der Business Analyst liefert ihr die fachliche Grundlage.",
         "Product Owner: verantwortet in Scrum den Wert des Produkts und die Reihenfolge im Product Backlog. Der Business Analyst unterstützt mit Analyse, Refinement und Akzeptanzkriterien, die Entscheidung bleibt beim Product Owner.",
-        "Requirements Engineer: konzentriert sich auf das systematische Ermitteln, Dokumentieren, Prüfen und Verwalten von Anforderungen an ein System. Die Unterschiede beschreibt der Beitrag [Business Analysis vs. Requirements Engineering](/insights/business-analysis-vs-requirements-engineering).",
+        "Requirements Engineer: konzentriert sich auf das systematische Ermitteln, Dokumentieren, Prüfen und Verwalten von Anforderungen an ein System. Die Unterschiede beschreibt der Beitrag «[Business Analysis vs. Requirements Engineering](/insights/business-analysis-vs-requirements-engineering)».",
         "Lösungsarchitektur: entscheidet über die technische Umsetzung. Der Business Analyst beschreibt, was die Lösung fachlich leisten muss.",
       ],
     },
@@ -119,7 +120,7 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Als Nachweis der Methodenkompetenz gelten die Zertifizierungen des IIBA (ECBA, CCBA, CBAP) sowie für das Anforderungshandwerk der IREB CPRE. Ein Zertifikat ersetzt keine Projekterfahrung, schafft aber ein gemeinsames Vokabular im Team.",
+      text: "Als Nachweis der Methodenkompetenz gelten die Zertifizierungen des IIBA (ECBA, CCBA, CBAP) und im Requirements Engineering die Zertifizierung IREB CPRE. Ein Zertifikat ersetzt keine Projekterfahrung, schafft aber ein gemeinsames Vokabular im Team.",
     },
     { type: "h2", id: "unterstuetzung", text: `Business Analysis mit ${site.brand}` },
     {

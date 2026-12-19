@@ -113,7 +113,7 @@ export function SectionHeader({
       <div className={cn("grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end", className)}>
         <div className="lg:col-span-6">{heading}</div>
         {text || action ? (
-          <div className="lg:col-span-6 lg:pb-1.5">
+          <div className={cn("lg:col-span-6 lg:pb-1.5", !text && "lg:justify-self-end")}>
             {text ? <div className="max-w-xl text-lead text-muted">{text}</div> : null}
             {action ? <div className={cn(text && "mt-4")}>{action}</div> : null}
           </div>
