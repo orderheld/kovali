@@ -212,7 +212,7 @@ export const article: Article = {
     { type: "h2", id: "unterstuetzung", text: `Testkonzept mit ${site.brand}` },
     {
       type: "p",
-      text: `${site.brand} unterstützt Sie beim Erstellen eines Testkonzepts und übernimmt auf Wunsch auch die Testplanung, die Testkoordination und die Begleitung der Abnahme. Einen Überblick gibt die Seite [Testmanagement und Test Engineering](/leistungen/test-management). Für eine Anfrage schreiben Sie uns eine E-Mail an die Adresse unter [Kontakt](/kontakt) und nennen darin Aufgabe, Start, Dauer, Pensum und Ort.`,
+      text: `${site.brand} unterstützt Sie beim Erstellen eines Testkonzepts und übernimmt auf Wunsch auch die Testplanung, die Testkoordination und die Begleitung der Abnahme. Einen Überblick gibt die Seite [Testmanagement und Test Engineering](/leistungen/test-management). Ihre Anfrage senden Sie über die [Kontaktseite](/kontakt). Nennen Sie darin Aufgabe, Start, Dauer, Pensum und Ort.`,
     },
   ],
 };

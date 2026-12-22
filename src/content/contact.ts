@@ -1,11 +1,12 @@
 import { site } from "@/config/site";
+import type { ServiceSlug } from "@/content/types";
 import { splitAddress, type EmailParts } from "@/lib/email-address";
 
 /**
- * Inquiries come by e-mail only (Ferhat Demir, 22.12.2026: no contact form any more because
- * of spam). The contact page, the closing band and every service page lead to an e-mail to
- * `site.contact.email`. These are the details a first assessment needs, in the order of the
- * e-mail template.
+ * Inquiries come through the contact form on /kontakt when it is switched on
+ * (isContactFormActive in src/lib/env.ts), otherwise by e-mail to `site.contact.email`; the
+ * e-mail address is offered next to the form in any case. These are the details a first
+ * assessment needs, in the order of the e-mail template.
  */
 export const inquiryDetails = [
   { label: "Aufgabe", hint: "Welche Leistung Sie brauchen und worum es im Projekt geht." },
@@ -34,4 +35,9 @@ export const inquiryBody = ["Guten Tag", "", ...inquiryDetails.map((d) => `${d.l
 /** The public address in two parts, for the client components (never render it in one piece). */
 export function publicEmail(): EmailParts {
   return splitAddress(site.contact.email.value);
+}
+
+/** Link to the contact form, with the service preselected (read by preselected-form.tsx). */
+export function contactFormHref(service?: ServiceSlug): string {
+  return service ? `/kontakt?leistung=${service}#formular` : "/kontakt#formular";
 }

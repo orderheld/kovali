@@ -49,8 +49,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      // The admin area uploads files of up to 4 MB (DOCUMENT_MAX_BYTES). 4.5 MB is also the
-      // request body limit of Vercel Functions, so a larger value would not help.
+      // The contact form and the admin upload files of up to 4 MB (ATTACHMENT_MAX_BYTES,
+      // DOCUMENT_MAX_BYTES). 4.5 MB is also the request body limit of Vercel Functions,
+      // so a larger value would not help.
       bodySizeLimit: "4.5mb",
     },
   },

@@ -17,7 +17,7 @@ export const home = {
     /** H1 of the hero. */
     title: "Analyse, Anforderungen und Test für Ihre IT\u2011Projekte",
     lead: "Wir klären mit Ihren Fachbereichen, was eine Software leisten muss, schreiben prüfbare Anforderungen und testen vor dem Go-live, ob sie erfüllt sind.",
-    primary: { label: "Anfrage per E-Mail", href: "/kontakt" },
+    primary: { label: "Projekt besprechen", href: "/kontakt" },
     secondary: { label: "Leistungen ansehen", href: "/leistungen" },
   },
   /** Short introduction with three principles and the link to "Über uns". */
@@ -54,9 +54,9 @@ export const home = {
 } as const;
 
 /**
- * Default closing call to action of `CtaBand` (home and every page without its own copy). Since
- * 22.12.2026 it leads straight to an e-mail. The response time appears only once
- * `site.offer.responseWorkingDays` is confirmed.
+ * Default closing call to action of `CtaBand` (home and every page without its own copy). It
+ * leads to the contact form, or straight to an e-mail while the form is switched off. The
+ * response time appears only once `site.offer.responseWorkingDays` is confirmed.
  */
 export const contactCta = {
   title: "Sprechen wir über Ihr Vorhaben",

@@ -193,7 +193,7 @@ export const article: Article = {
     { type: "h2", id: "unterstuetzung", text: `Fachkonzept mit ${site.brand}` },
     {
       type: "p",
-      text: `${site.brand} übernimmt die [Business Analysis](/leistungen/business-analysis) für Ihr Vorhaben ganz oder in Teilen, von der Klärung der Ziele bis zum freigegebenen Fachkonzept. Die Ergebnisse legen wir so ab, dass Ihr Team das Fachkonzept danach selbst nachführen kann. Für eine Anfrage schreiben Sie uns eine E-Mail an die Adresse unter [Kontakt](/kontakt) und nennen darin Aufgabe, Start, Dauer, Pensum und Ort.`,
+      text: `${site.brand} übernimmt die [Business Analysis](/leistungen/business-analysis) für Ihr Vorhaben ganz oder in Teilen, von der Klärung der Ziele bis zum freigegebenen Fachkonzept. Die Ergebnisse legen wir so ab, dass Ihr Team das Fachkonzept danach selbst nachführen kann. Ihre Anfrage senden Sie über die [Kontaktseite](/kontakt). Nennen Sie darin Aufgabe, Start, Dauer, Pensum und Ort.`,
     },
   ],
 };

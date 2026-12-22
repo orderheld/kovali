@@ -11,7 +11,7 @@ import { pageMetadata, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Leistungen: Business Analyse, Requirements, Test",
-  description: `IT-Consulting von ${site.brand} in der Schweiz: Business Analyse, Requirements Engineering, Testmanagement und Test Engineering für Ihr IT-Projekt. Anfrage per E-Mail.`,
+  description: `IT-Consulting von ${site.brand} in der Schweiz: Business Analyse, Requirements Engineering, Testmanagement und Test Engineering für Ihr IT-Projekt.`,
   path: "/leistungen",
 });
 

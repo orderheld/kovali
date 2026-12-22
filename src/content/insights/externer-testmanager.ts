@@ -196,7 +196,7 @@ export const article: Article = {
     { type: "h2", id: "unterstuetzung", text: `Testmanagement mit ${site.brand}` },
     {
       type: "p",
-      text: `${site.brand} übernimmt Mandate im [Testmanagement und Test Engineering](/leistungen/test-management) für Unternehmen und öffentliche Organisationen in der Schweiz, auch als Subunternehmen einer Beratung oder eines IT-Dienstleisters. Für eine Anfrage schreiben Sie uns eine E-Mail mit Aufgabe, Start, Dauer, Pensum und Ort. Die Adresse finden Sie unter [Kontakt](/kontakt).`,
+      text: `${site.brand} übernimmt Mandate im [Testmanagement und Test Engineering](/leistungen/test-management) für Unternehmen und öffentliche Organisationen in der Schweiz, auch als Subunternehmen einer Beratung oder eines IT-Dienstleisters. Ihre Anfrage mit Aufgabe, Start, Dauer, Pensum und Ort senden Sie über die [Kontaktseite](/kontakt).`,
     },
   ],
 };
