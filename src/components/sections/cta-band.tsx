@@ -48,7 +48,7 @@ export function CtaBand({
           {text ? <div className="mt-5 max-w-xl text-lead text-muted">{text}</div> : null}
           <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
             {isContactFormActive() ? (
-              <ButtonLink href={contactFormHref(service)}>Anfrage senden</ButtonLink>
+              <ButtonLink href={contactFormHref(service)}>Anfrage stellen</ButtonLink>
             ) : (
               <EmailLink parts={email} subject={subject} body={inquiryBody} className={buttonClasses()}>
                 E-Mail schreiben

@@ -142,6 +142,7 @@ describe("form switch (CONTACT_FORM_ENABLED)", () => {
       "VERCEL_ENV",
       "CONTACT_DRY_RUN",
       "CONTACT_FORM_ENABLED",
+      "CONTACT_IP_SALT",
       "RESEND_API_KEY",
       "CONTACT_TO_EMAIL",
       "CONTACT_FROM_EMAIL",
@@ -153,12 +154,18 @@ describe("form switch (CONTACT_FORM_ENABLED)", () => {
     return isContactFormActive();
   }
 
-  const resend = { RESEND_API_KEY: "re_test", CONTACT_TO_EMAIL: "info@kovali.ch", CONTACT_FROM_EMAIL: "KOVALI Website <website@kovali.ch>" };
+  const resend = {
+    RESEND_API_KEY: "re_test",
+    CONTACT_TO_EMAIL: "info@kovali.ch",
+    CONTACT_FROM_EMAIL: "KOVALI Website <website@kovali.ch>",
+    CONTACT_IP_SALT: "test-salt",
+  };
 
-  it("shows the form in production only when switched on and Resend is configured", async () => {
+  it("shows the form in production only when switched on and Resend and the salt are configured", async () => {
     expect(await activeWith({ VERCEL_ENV: "production", ...resend })).toBe(false);
     expect(await activeWith({ VERCEL_ENV: "production", CONTACT_FORM_ENABLED: "true" })).toBe(false);
     expect(await activeWith({ VERCEL_ENV: "production", CONTACT_FORM_ENABLED: "1", ...resend })).toBe(false);
+    expect(await activeWith({ VERCEL_ENV: "production", CONTACT_FORM_ENABLED: "true", ...resend, CONTACT_IP_SALT: "" })).toBe(false);
     expect(await activeWith({ VERCEL_ENV: "production", CONTACT_FORM_ENABLED: "true", ...resend })).toBe(true);
   });
 
@@ -171,6 +178,7 @@ describe("form switch (CONTACT_FORM_ENABLED)", () => {
     await activeWith({ VERCEL_ENV: "production", ...resend });
     const { submitContact } = await import("@/app/(site)/kontakt/actions");
     const result = await submitContact({ status: "idle" }, new FormData());
-    expect(result.status).toBe("error");
+    // Only the switch gives this message; a missing token would give "nicht geprüft werden".
+    expect(result).toMatchObject({ status: "error", message: expect.stringContaining("nicht verfügbar") });
   });
 });

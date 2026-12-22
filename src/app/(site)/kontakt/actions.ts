@@ -1,7 +1,6 @@
 "use server";
 
 import { headers } from "next/headers";
-import { site } from "@/config/site";
 import { checkAttachment } from "@/lib/contact/attachment";
 import { sendContactEmail } from "@/lib/contact/email";
 import { checkFormToken, claimToken, issueFormToken } from "@/lib/contact/form-token";
@@ -67,13 +66,14 @@ export async function requestFormToken(): Promise<string> {
 
 export async function submitContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
   const values = readValues(formData);
-  const fallback = site.contact.email.value;
+  // Messages never contain the e-mail address: SubmitError shows it right below, protected
+  // against collectors (src/lib/email-address.ts), also in the response to a post without JavaScript.
 
   // 0. The form is switched off (CONTACT_FORM_ENABLED, see lib/env.ts): the page shows no form,
   //    so nothing that posts here comes from a visitor of the current page.
   if (!isContactFormActive()) {
     log("contact.disabled", {});
-    return { status: "error", message: `Das Kontaktformular ist zurzeit nicht verfügbar. Bitte schreiben Sie an ${fallback}.`, values };
+    return { status: "error", message: "Das Kontaktformular ist zurzeit nicht verfügbar. Bitte schreiben Sie uns eine E-Mail.", values };
   }
 
   // 1. Spam protection: hidden field, people never see it. Bots that fill it get a success
@@ -101,7 +101,7 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
       message:
         token.reason === "expired"
           ? "Die Seite war längere Zeit geöffnet. Bitte senden Sie die Anfrage noch einmal."
-          : `Die Anfrage konnte nicht geprüft werden. Bitte senden Sie sie noch einmal. Klappt es wieder nicht, laden Sie die Seite neu oder schreiben Sie direkt an ${fallback}.`,
+          : "Die Anfrage konnte nicht geprüft werden. Bitte senden Sie sie noch einmal. Klappt es wieder nicht, laden Sie die Seite neu oder schreiben Sie uns eine E-Mail.",
       values,
       newToken: true,
     };
@@ -115,7 +115,7 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
   }
   let delivered: string | undefined;
   try {
-    const state = await validateAndDeliver(formData, values, fallback);
+    const state = await validateAndDeliver(formData, values);
     if (state.status === "success") delivered = state.reference;
     return state;
   } finally {
@@ -123,7 +123,7 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
   }
 }
 
-async function validateAndDeliver(formData: FormData, values: ContactValues, fallback: string): Promise<ContactState> {
+async function validateAndDeliver(formData: FormData, values: ContactValues): Promise<ContactState> {
   // 3. Server-side validation of the text fields and the optional file, reported together.
   const parsed = contactSchema.safeParse({ ...Object.fromEntries(formData), services: formData.getAll("services") });
   const file = await checkAttachment(formData.get("attachment"));
@@ -145,7 +145,7 @@ async function validateAndDeliver(formData: FormData, values: ContactValues, fal
     log("contact.spam", { reason: "content", score: spam.score, signals: spam.reasons });
     return {
       status: "error",
-      message: `Ihre Anfrage enthält Merkmale, die oft in Spam vorkommen, zum Beispiel mehrere Links. Sie wurde deshalb nicht gesendet. Bitte schreiben Sie direkt an ${fallback}.`,
+      message: "Ihre Anfrage enthält Merkmale, die oft in Spam vorkommen, zum Beispiel mehrere Links. Sie wurde deshalb nicht gesendet. Bitte schreiben Sie uns direkt eine E-Mail.",
       values,
     };
   }
@@ -166,7 +166,7 @@ async function validateAndDeliver(formData: FormData, values: ContactValues, fal
     log("contact.rate_limited", {});
     return {
       status: "error",
-      message: `Es wurden in kurzer Zeit zu viele Anfragen gesendet. Bitte versuchen Sie es später erneut oder schreiben Sie direkt an ${fallback}.`,
+      message: "Es wurden in kurzer Zeit zu viele Anfragen gesendet. Bitte versuchen Sie es später erneut oder schreiben Sie uns direkt eine E-Mail.",
       values,
     };
   }
@@ -199,7 +199,7 @@ async function validateAndDeliver(formData: FormData, values: ContactValues, fal
   if (!email.ok) {
     return {
       status: "error",
-      message: `Ihre Anfrage konnte leider nicht zugestellt werden. Bitte senden Sie sie direkt an ${fallback} und geben Sie die Referenz an.`,
+      message: "Ihre Anfrage konnte leider nicht zugestellt werden. Bitte senden Sie sie uns per E-Mail und geben Sie die Referenz an.",
       reference,
       values,
     };

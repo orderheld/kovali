@@ -70,7 +70,7 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
       >
         <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
           {formActive ? (
-            <ButtonLink href={contactFormHref(service.slug)}>Anfrage senden</ButtonLink>
+            <ButtonLink href={contactFormHref(service.slug)}>Anfrage stellen</ButtonLink>
           ) : (
             <EmailLink parts={email} subject={subject} body={inquiryBody} className={buttonClasses()}>
               Anfrage per E-Mail

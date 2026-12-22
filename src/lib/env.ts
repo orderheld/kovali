@@ -51,10 +51,11 @@ export function isEmailConfigured(): boolean {
 }
 
 /**
- * Whether the public site shows the contact form: e-mail delivery configured and switched on,
+ * Whether the public site shows the contact form: e-mail delivery and the IP salt configured
+ * (the salt keeps the stored copy and the database rate limit on, see store.ts) and switched on,
  * or a dry run (local tests, previews without Resend). Otherwise /kontakt and every contact
  * button offer the e-mail address instead.
  */
 export function isContactFormActive(): boolean {
-  return (emailVars && serverEnv.formEnabled) || serverEnv.dryRun;
+  return (emailVars && Boolean(serverEnv.ipSalt) && serverEnv.formEnabled) || serverEnv.dryRun;
 }

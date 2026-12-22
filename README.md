@@ -82,7 +82,7 @@ docs/                     Go-live-Anleitung, Redaktionsplan
 
 Anfragen kommen über das Kontaktformular auf `/kontakt` oder per E-Mail an die Adresse aus `site.contact.email` in `src/config/site.ts`.
 
-- **Formular**: erscheint nur, wenn `CONTACT_FORM_ENABLED=true` und die Resend-Werte gesetzt sind (`isContactFormActive()` in `src/lib/env.ts`), oder im Testmodus mit `CONTACT_DRY_RUN=true`. Sonst zeigen Kontaktseite, Schlussband und Leistungsseiten nur die E-Mail-Adresse. Einrichtung in `docs/GO-LIVE.md`, Abschnitt 4.
+- **Formular**: erscheint nur, wenn `CONTACT_FORM_ENABLED=true` und die Resend-Werte sowie `CONTACT_IP_SALT` gesetzt sind (`isContactFormActive()` in `src/lib/env.ts`), oder im Testmodus mit `CONTACT_DRY_RUN=true`. Sonst zeigen Kontaktseite, Schlussband und Leistungsseiten nur die E-Mail-Adresse. Einrichtung in `docs/GO-LIVE.md`, Abschnitt 4.
 - Server Action `src/app/(site)/kontakt/actions.ts`, Logik in `src/lib/contact/` (Validierung, Spamschutz, Mengenbegrenzung, Versand, Ablage). Spamschutz: Honeypot, signiertes Formular-Token mit Mindestzeit, Inhaltsprüfung, Begrenzung pro Absender und insgesamt. Kein Captcha, keine Cookies.
 - Leistungsseiten verlinken auf `/kontakt?leistung=<slug>#formular`, das Formular wählt die Leistung vor.
 - `src/components/contact/email.tsx`: `EmailLink`, `EmailText` und `CopyButton`. Der Server gibt die Adresse nur in zwei Teilen weiter (`publicEmail()` in `src/content/contact.ts`). Im HTML steht sie deshalb nie am Stück, und der `mailto:`-Link entsteht erst im Browser.

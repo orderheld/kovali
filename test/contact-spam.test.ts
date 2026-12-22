@@ -174,6 +174,7 @@ describe("contact action with spam protection", () => {
     vi.stubEnv("RESEND_API_KEY", "re_test");
     vi.stubEnv("CONTACT_TO_EMAIL", "info@kovali.ch");
     vi.stubEnv("CONTACT_FROM_EMAIL", "KOVALI Website <website@kovali.ch>");
+    vi.stubEnv("CONTACT_IP_SALT", "test-salt");
     vi.stubEnv("CONTACT_FORM_ENABLED", "true");
     vi.stubEnv("CONTACT_DRY_RUN", "");
     vi.stubEnv("VERCEL_ENV", "");
@@ -243,7 +244,9 @@ describe("contact action with spam protection", () => {
       }),
     );
     expect(state.status).toBe("error");
-    expect(state.status === "error" && state.message).toContain("info@kovali.ch");
+    // The address is shown below the message by SubmitError, protected; never inside the message.
+    expect(state.status === "error" && state.message).toContain("E-Mail");
+    expect(state.status === "error" && state.message).not.toContain("@");
     expect(sendContactEmail).not.toHaveBeenCalled();
   });
 

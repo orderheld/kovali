@@ -1,15 +1,15 @@
 # Go-live-Anleitung KOVALI
 
 Diese Anleitung führt Schritt für Schritt von diesem Repository zur öffentlichen Website unter `www.kovali.ch`.
-Reihenfolge einhalten: Zuerst die offenen Angaben klären, dann Vercel, Domain und zum Schluss Search Console.
+Reihenfolge einhalten: Zuerst die offenen Angaben klären, dann Vercel, Domain, Kontaktformular und zum Schluss Search Console.
 
 | Schritt | Wo | Dauer |
 | --- | --- | --- |
 | 1. Offene Angaben bestätigen | `src/config/site.ts` | kurz |
 | 2. Vercel-Projekt anlegen | vercel.com | kurz |
 | 3. Domain bei cyon verbinden | my.cyon.ch + Vercel | DNS braucht bis zu einigen Stunden |
-| 4. E-Mail-Empfang prüfen | cyon | kurz |
-| 5. Neon (für den Admin-Bereich) | neon.tech | kurz |
+| 4. Kontaktformular (Resend) | resend.com + my.cyon.ch + Vercel | DNS-Prüfung kann einige Stunden dauern |
+| 5. Neon (Datenbank) | neon.tech | kurz |
 | 6. Google Search Console | search.google.com/search-console | kurz |
 | 7. Rechtliche Schlusskontrolle | Checkliste unten | |
 | 8. Abnahmetest nach Go-live | Browser | kurz |
@@ -76,7 +76,7 @@ Beim Wechsel zur GmbH: `legal.form` auf `"gmbh"` setzen, Firmenname, UID, MWST-N
 
 Das Formular auf `/kontakt` sendet jede Anfrage über [Resend](https://resend.com) an `info@kovali.ch`. Antworten gehen direkt an die Absenderin oder den Absender (Reply-To). Neben dem Formular steht immer auch die E-Mail-Adresse.
 
-Das Formular erscheint erst, wenn `CONTACT_FORM_ENABLED=true` und die vier Resend-Werte gesetzt sind. Solange das nicht der Fall ist, zeigen alle Seiten nur die E-Mail-Adresse. So geht keine Anfrage verloren, während Resend die Domain noch nicht bestätigt hat.
+Das Formular erscheint erst, wenn `CONTACT_FORM_ENABLED=true` und `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` sowie `CONTACT_IP_SALT` gesetzt sind. Solange das nicht der Fall ist, zeigen alle Seiten nur die E-Mail-Adresse. So geht keine Anfrage verloren, während Resend die Domain noch nicht bestätigt hat.
 
 1. In Resend unter **Domains** die Domain `kovali.ch` öffnen (Region EU, Irland). Resend zeigt die nötigen DNS-Einträge: einen TXT-Eintrag auf `resend._domainkey` (DKIM) sowie einen MX- und einen TXT-Eintrag auf `send` (Rücklauf und SPF).
 2. Diese Einträge exakt so im cyon-DNS-Editor ([my.cyon.ch](https://my.cyon.ch)) anlegen. Sie liegen auf eigenen Namen und berühren MX und SPF der Hauptdomain nicht. Die bestehenden Einträge für `info@kovali.ch` bleiben unverändert.
@@ -128,8 +128,9 @@ Eingerichtet sind die Domain-Property `kovali.ch` (TXT-Eintrag `google-site-veri
 
 - [ ] `https://kovali.ch` leitet auf `https://www.kovali.ch` um, Schloss-Symbol im Browser.
 - [ ] Alle Seiten in der Hauptnavigation und im Footer öffnen, auch auf dem Smartphone.
-- [ ] Kontaktseite: «E-Mail schreiben» öffnet das Mailprogramm mit Betreff und Vorlage, «Adresse kopieren» kopiert `info@kovali.ch`. Eine Test-E-Mail von einer fremden Adresse kommt an.
-- [ ] Eine Leistungsseite öffnen: Der E-Mail-Knopf setzt den Betreff mit dem Namen der Leistung.
+- [ ] Kontaktseite: «Adresse kopieren» kopiert `info@kovali.ch`, der Link auf die Adresse öffnet das Mailprogramm mit Betreff und Vorlage. Eine Test-E-Mail von einer fremden Adresse kommt an.
+- [ ] Ohne Formular (`CONTACT_FORM_ENABLED` nicht gesetzt): «E-Mail schreiben» auf der Kontaktseite öffnet das Mailprogramm, der E-Mail-Knopf einer Leistungsseite setzt den Betreff mit dem Namen der Leistung.
+- [ ] Mit Formular: leer absenden (Hinweise erscheinen), dann vollständig ausfüllen und senden. Die E-Mail mit allen Angaben und der Referenz kommt bei `info@kovali.ch` an, «Antworten» geht an die eingegebene Adresse (Spam-Ordner prüfen). Auf einer Leistungsseite öffnet «Anfrage stellen» das Formular mit vorgewählter Leistung.
 - [ ] `/partner`, `/fachleute`, `/ueber-uns`, `/warum-wir`, `/warum-kovali` und `/branchen` leiten direkt auf `/unternehmen` um, `/it-consulting` auf `/leistungen`.
 - [ ] `https://www.kovali.ch/sitemap.xml` und `/robots.txt` sind erreichbar.
 - [ ] Vorschau beim Teilen prüfen, z. B. mit dem [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/).
