@@ -290,9 +290,9 @@ export const EARNINGS_FIELDS: readonly EarningsField[] = [
       { value: "effektiv", label: "Effektiv (mit Vorsteuerabzug)" },
       { value: "saldo", label: "Saldosteuersatz" },
     ],
-    hint: "Wie bei der ESTV angemeldet.",
+    hint: "Wie bei der ESTV angemeldet. Wechseln geht nur auf Beginn eines Jahres.",
   },
-  pct("vatSaldoRate", "mwst", "Saldosteuersatz", 20, "Nur mit Saldosteuersatz. In % vom Umsatz inkl. MWST."),
+  pct("vatSaldoRate", "mwst", "Saldosteuersatz", 20, "Nur mit Saldosteuersatz, in % vom Umsatz inkl. MWST. Informatik und Beratung: 6.2 %."),
 
   { key: "age", section: "lohn", label: "Dein Alter", type: "number", suffix: "Jahre", min: 16, max: 75, integer: true, hint: "Bestimmt die BVG-Altersgutschrift." },
   pct("providerFeePercent", "lohn", "Gebühr des Anbieters", 30, "Nur beim Kostensatz, wenn sie noch nicht abgezogen ist (typisch 1–5 %)."),
@@ -518,11 +518,12 @@ export const EARNINGS_SOURCES: readonly EarningsSource[] = [
   {
     keys: ["vatMethod", "vatSaldoRate"],
     label:
-      "Saldosteuersatz: An die ESTV geht ein fester Prozentsatz vom Umsatz inkl. MWST, ohne Vorsteuerabzug. Für Informatik und Beratung 6.2 %. Die Methode gilt mindestens 3 Jahre und wird bei der Anmeldung innert 60 Tagen beantragt",
+      "Saldosteuersatz: An die ESTV geht ein fester Prozentsatz vom Umsatz inkl. MWST, ohne Vorsteuerabzug. Auf der Rechnung stehen weiterhin 8.1 %. Informatik-Dienstleistungen, Unternehmensberatung, Grafik und Webdesign: 6.2 % (seit 1.1.2025). Wahl innert 60 Tagen nach der Anmeldung, danach mindestens ein Jahr gültig. Wer zur effektiven Methode wechselt, kann frühestens nach 3 Jahren zurück",
     kind: "amtlich",
     confidence: "mittel",
-    source: "ESTV, MWST-Info 12 Saldosteuersätze; Art. 37 MWSTG; Art. 77–96 MWSTV",
-    url: "https://www.estv.admin.ch/de/saldosteuersatz",
+    source: "Verordnung der ESTV über die Höhe der Saldosteuersätze (SR 641.202.62); MWST-Info 12; Art. 37 MWSTG; Art. 77–96 MWSTV",
+    url: "https://www.estv.admin.ch/de/mwst-saldosteuersatzmethode-2025",
+    note: "Mit der Bewilligung der ESTV bestätigen. Die effektive Methode lohnt sich erst, wenn deine Vorsteuern mehr als rund 1.4 % vom Umsatz ohne MWST ausmachen.",
   },
   {
     keys: ["age"],
@@ -1265,6 +1266,46 @@ export function modelLabel(billing: string, rateBasis?: string | null): string {
   if (billing === "gemischt") return "Lohn und Rechnung";
   if (billing !== "lohn") return "Rechnung";
   return rateBasis === "kostensatz" ? "Lohn, Kostensatz" : "Lohn, brutto";
+}
+
+/** The rate fields of a stored assignment, as the pages show them. */
+export interface RateFields {
+  billing: string;
+  rateBasis: string;
+  rateAmount: number | null;
+  rateUnit: string;
+  wageAmount?: number | null;
+  wageUnit?: string | null;
+}
+
+/**
+ * The two parts of a "gemischt" rate: ["Rechnung CHF 50 / h", "Lohn CHF 400 / Tag"] ("Kostensatz
+ * CHF 480 / Tag" with the cost-rate basis). A missing part is left out; empty for the other models.
+ */
+export function rateParts(a: RateFields): string[] {
+  if (a.billing !== "gemischt") return [];
+  return [
+    a.rateAmount ? `Rechnung ${formatRate(a.rateAmount, a.rateUnit, true)}` : null,
+    a.wageAmount ? `${a.rateBasis === "kostensatz" ? "Kostensatz" : "Lohn"} ${formatRate(a.wageAmount, a.wageUnit, true)}` : null,
+  ].filter((x) => x !== null);
+}
+
+/** The parts as one hint, "Rechnung CHF 50 / h + Lohn CHF 400 / Tag"; null without any. */
+export function ratePartsText(a: RateFields): string | null {
+  const parts = rateParts(a);
+  return parts.length ? parts.join(" + ") : null;
+}
+
+/**
+ * The rate of an assignment for tiles and lists. "gemischt": what the firm pays in total per
+ * hour (allInHourly, "Satz all-in") with the parts as hint; the other models: the stored rate.
+ */
+export function rateSummary(a: RateFields, e: Pick<Earnings, "allInHourly"> | null): { label: string; value: string; parts: string | null } {
+  if (a.billing === "gemischt") {
+    return { label: "Satz all-in", value: e?.allInHourly ? formatRate(e.allInHourly, "stunde", true) : "–", parts: ratePartsText(a) };
+  }
+  const label = a.billing !== "lohn" ? "Satz ohne MWST" : a.rateBasis === "kostensatz" ? "Kostensatz" : "Satz all-in";
+  return { label, value: formatRate(a.rateAmount, a.rateUnit, true), parts: null };
 }
 
 /** "CHF 120.00 pro Stunde", short "CHF 120 / h" (shared with the vacancies, see format.ts). */

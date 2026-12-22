@@ -10,7 +10,7 @@ Der Admin-Bereich unter `/admin` ist Ferhats persönliches Werkzeug für KOVALI 
 | Verträge | `/admin/vertraege` | Ablage der unterzeichneten Verträge mit Laufzeit und Kündigungsfrist |
 | Textbausteine | `/admin/texte` | Wiederverwendbare Texte zum Kopieren |
 | Firmen & Kontakte | `/admin/firmen` | Vermittler, Endkunden, Partner |
-| Rechner | `/admin/rechner` | Was bleibt von einem Satz, in beiden Modellen |
+| Rechner | `/admin/rechner` | Was von einem Satz bleibt, in drei Lesarten, oder von Lohn und Rechnung zusammen |
 | Einstellungen | `/admin/einstellungen` | Sicherheit, Protokoll, Firmendaten, System |
 
 Es gibt genau ein Login. Niemand sonst kann sich anmelden oder registrieren.
@@ -82,6 +82,9 @@ Datenmodell (Migration `0004_personal_admin`): `assignments` (Aufträge), `manda
 - **Spesenpauschale** (`allowance_daily`, nur Lohn): steuer- und AHV-frei. Beim Bruttolohn kommt sie dazu, beim Kostensatz ist sie Teil des Satzes und geht vor dem Lohn ab. Die Steuer-Rücklage rechnet ohne sie.
 - **Einnahmen** (`revenue.parts`): «Rechnung ohne MWST», «Bruttolohn inkl. Zuschläge» oder «Kostensatz × Stunden», «Spesenpauschale», «MWST-Vorteil Saldosteuersatz». Die Summe ist `revenue.year`.
 - **All-in** (`allInHourly`, Zeile `allin`): was die Firma pro Stunde ohne MWST insgesamt zahlt, bei Lohn und gemischt: Rechnungsteil + Bruttolohn + Beiträge der Firma + Spesenpauschale, beim Kostensatz Rechnungsteil + Kostensatz.
+- **Anzeige**: Bei «Lohn und Rechnung» zeigen Übersicht, Auftragsliste und Detailseite als Satz den «Satz all-in» pro Stunde und darunter die beiden Teile, z. B. «Rechnung CHF 50 / h + Lohn CHF 400 / Tag» (`rateSummary()`, `rateParts()`, `_shared/rate-parts.tsx`). Die Aufschlüsselung (`EarningsBreakdown`) zeigt die Einnahmen in ihren Teilen, sobald es mehr als einen gibt.
+- **Formular** (`auftraege/assignment-form.tsx`): drei Modelle. «Lohn und Rechnung» hat zwei Blöcke, Rechnungsteil (Satz ohne MWST, Rechnung über) und Lohnteil (Basis, Lohn, Spesenpauschale). Felder eines anderen Modells werden nicht gesendet; was darin stand, bleibt beim Wechsel des Modells erhalten, bis gespeichert wird. Die Vorschau rechnet alle drei Modelle.
+- **Rechner**: zwei Modi, «Einen Satz vergleichen» (ein Satz in drei Lesarten) und «Lohn und Rechnung» (ein Ergebnis für beide Teile). Vorbelegung über die URL: `?satz=&einheit=&pensum=&modell=&basis=&stunden=&spesen=&stundenProTag=&pauschale=`; mit `modell=gemischt` ist `satz` der Rechnungsteil, dazu `lohn=&lohneinheit=` für den Lohnteil. «Durchrechnen» auf der Detailseite und «Als Auftrag erfassen» im Rechner geben alles weiter. `/admin/auftraege/neu` nimmt dieselben Parameter und zusätzlich `rechnungUeber=`; Werte ausserhalb der erlaubten Grenzen werden ignoriert.
 - **MWST** (Annahmen, Abschnitt MWST): `vatMethod` effektiv oder Saldosteuersatz (Standard), `vatSaldoRate` (Standard 6.2 %). Nur mit MWST-Pflicht. Mit dem Saldosteuersatz gehen Umsatz inkl. MWST × Saldosteuersatz an die ESTV; die Differenz zur verrechneten MWST ist Einkommen der Einzelfirma und zählt für AHV, FAK, Säule 3a und Krankentaggeld. Ist sie negativ, steht sie als Kosten unter Steuern.
 - **Pensionskasse mit festem Satz** (`payroll.bvgFixedEmployeePercent`, Standard 0 = BVG-Minimum): Ferhats Anteil in % vom Bruttolohn, die Firma zahlt Anteil × Firmenanteil ÷ (100 − Firmenanteil), bei 50 % gleich viel. Gilt auch beim Kostensatz.
 - Gespeicherte Annahmen ohne die neuen Werte rechnen mit den Standardwerten. Unter Rechner → Annahmen einmal prüfen und speichern.

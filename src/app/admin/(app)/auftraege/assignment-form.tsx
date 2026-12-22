@@ -3,11 +3,12 @@
 import { useId, useState } from "react";
 import { ActionForm, FormSection, SelectField, TextAreaField, TextField, useFormState } from "@/components/admin/form";
 import { LinkButton } from "@/components/admin/ui";
-import { computeEarnings, formatHours, hoursPerYear, netTaxNote, workingDaysPerYear, type EarningsSettings } from "@/lib/admin/earnings";
-import { formatChf } from "@/lib/admin/format";
+import { computeEarnings, formatHours, hoursPerYear, netTaxNote, workingDaysPerYear, type BillingModel, type EarningsSettings, type RateBasis } from "@/lib/admin/earnings";
+import { formatChf, formatNumber } from "@/lib/admin/format";
 import type { ActionState } from "@/lib/admin/forms";
 import { assignmentStatuses, billingModels, rateBases, rateUnits, remoteOptions, type Option } from "@/lib/admin/options";
 import { parseDecimal } from "@/lib/admin/payroll";
+import { hoursPerDayOf } from "@/lib/admin/rates";
 
 export interface Choice {
   value: number;
@@ -35,6 +36,11 @@ export interface AssignmentValues {
   rateBasis?: string | null;
   hoursPerMonth?: number | null;
   expensesMonthly?: number | null;
+  wageAmount?: number | null;
+  wageUnit?: string | null;
+  hoursPerDay?: number | null;
+  allowanceDaily?: number | null;
+  invoicingParty?: string | null;
   location?: string | null;
   remote?: string | null;
   notes?: string | null;
@@ -48,7 +54,7 @@ function RadioCards({ name, label, options, defaultValue, columns = 2 }: { name:
   return (
     <fieldset className="sm:col-span-full" aria-describedby={error ? `${id}-error` : undefined}>
       <legend className="mb-1.5 text-sm font-medium text-ink">{label}</legend>
-      <div className={columns === 3 ? "grid gap-2 sm:grid-cols-3" : "grid gap-2 sm:grid-cols-2"}>
+      <div className={columns === 3 ? "grid gap-2 md:grid-cols-3" : "grid gap-2 sm:grid-cols-2"}>
         {options.map((o) => (
           <label
             key={o.value}
@@ -108,27 +114,86 @@ function CompanyContactFields({ companies, contacts, defaultCompanyId, defaultCo
   );
 }
 
-interface PreviewValues {
-  rate: number;
-  unit: "stunde" | "tag";
-  workload: number;
-  billing: "rechnung" | "lohn";
-  rateBasis: "brutto" | "kostensatz";
-  hoursPerMonth: number;
-  expensesMonthly: number;
+/** The basis of the wage part of "gemischt", worded for that part. */
+const wageBases: readonly Option[] = [
+  { value: "brutto", label: "Bruttolohn inkl. Zuschläge", description: "Dein Lohn brutto mit Ferien und Feiertagen. Die Spesenpauschale kommt dazu." },
+  { value: "kostensatz", label: "Kostensatz der Firma", description: "Was die Firma für den Lohnteil insgesamt ausgibt, mit ihren Beiträgen und der Spesenpauschale." },
+];
+
+/**
+ * The rate fields as typed. Fields of another model are not rendered (and not sent), but their
+ * entry is kept here, so switching the model back brings it back.
+ */
+const KEPT = [
+  "billing",
+  "rateBasis",
+  "rateAmount",
+  "rateUnit",
+  "wageAmount",
+  "wageUnit",
+  "allowanceDaily",
+  "invoicingParty",
+  "hoursPerDay",
+  "hoursPerMonth",
+  "expensesMonthly",
+  "workload",
+] as const;
+type Kept = Record<(typeof KEPT)[number], string>;
+
+const text = (v: number | string | null | undefined) => (v === null || v === undefined ? "" : String(v));
+
+function keptFrom(values: AssignmentValues): Kept {
+  return {
+    billing: values.billing === "lohn" || values.billing === "gemischt" ? values.billing : "rechnung",
+    rateBasis: values.rateBasis === "kostensatz" ? "kostensatz" : "brutto",
+    rateAmount: text(values.rateAmount),
+    rateUnit: values.rateUnit === "tag" ? "tag" : "stunde",
+    wageAmount: text(values.wageAmount),
+    wageUnit: values.wageUnit === "tag" ? "tag" : "stunde",
+    allowanceDaily: values.allowanceDaily ? String(values.allowanceDaily) : "",
+    invoicingParty: text(values.invoicingParty),
+    hoursPerDay: text(values.hoursPerDay),
+    hoursPerMonth: text(values.hoursPerMonth),
+    expensesMonthly: values.expensesMonthly ? String(values.expensesMonthly) : "",
+    workload: text(values.workload ?? 100),
+  };
 }
 
-function readPreview(form: HTMLFormElement): PreviewValues {
+/** The entries of the fields that are rendered now. */
+function readKept(form: HTMLFormElement): Partial<Kept> {
   const fd = new FormData(form);
-  return {
-    rate: parseDecimal(fd.get("rateAmount") ?? ""),
-    unit: fd.get("rateUnit") === "tag" ? "tag" : "stunde",
-    workload: parseDecimal(fd.get("workload") ?? ""),
-    billing: fd.get("billing") === "lohn" ? "lohn" : "rechnung",
-    rateBasis: fd.get("rateBasis") === "kostensatz" ? "kostensatz" : "brutto",
-    hoursPerMonth: parseDecimal(fd.get("hoursPerMonth") ?? ""),
-    expensesMonthly: parseDecimal(fd.get("expensesMonthly") ?? ""),
-  };
+  const entries: Partial<Kept> = {};
+  for (const key of KEPT) {
+    const v = fd.get(key);
+    if (typeof v === "string") entries[key] = v;
+  }
+  return entries;
+}
+
+const numberOrNull = (raw: string) => {
+  const n = parseDecimal(raw);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** One part of a "gemischt" assignment, framed with its title; for the other models just the fields. */
+function Part({ framed, title, description, children }: { framed: boolean; title: string; description: string; children: React.ReactNode }) {
+  if (!framed) return <>{children}</>;
+  return (
+    <div className="rounded-md border border-line bg-mist/40 p-4 sm:col-span-full">
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
+      <p className="mt-0.5 text-[0.8125rem] text-slate">{description}</p>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2">{children}</div>
+    </div>
+  );
+}
+
+function AmountWithUnit({ name, unitName, label, value, unit, hint }: { name: string; unitName: string; label: string; value: string; unit: string; hint: string }) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_9rem] items-start gap-3">
+      <TextField name={name} label={label} inputMode="decimal" suffix="CHF" defaultValue={value} />
+      <SelectField name={unitName} label="Einheit" options={rateUnits} defaultValue={unit} hint={hint} />
+    </div>
+  );
 }
 
 export function AssignmentForm({
@@ -138,6 +203,7 @@ export function AssignmentForm({
   contacts,
   vacancies,
   settings,
+  invoicingDefault,
   cancelHref,
   submitLabel,
 }: {
@@ -147,40 +213,61 @@ export function AssignmentForm({
   contacts: ContactChoice[];
   vacancies: Choice[];
   settings: EarningsSettings;
+  /** Who invoices when "Rechnung über" is empty: the Einzelfirma (kovaliParty().name). */
+  invoicingDefault: string;
   cancelHref: string;
   submitLabel: string;
 }) {
-  const [preview, setPreview] = useState<PreviewValues>({
-    rate: values.rateAmount ?? Number.NaN,
-    unit: values.rateUnit === "tag" ? "tag" : "stunde",
-    workload: values.workload ?? 100,
-    billing: values.billing === "lohn" ? "lohn" : "rechnung",
-    rateBasis: values.rateBasis === "kostensatz" ? "kostensatz" : "brutto",
-    hoursPerMonth: values.hoursPerMonth ?? Number.NaN,
-    expensesMonthly: values.expensesMonthly ?? 0,
-  });
-  const workloadValid = preview.workload >= 1 && preview.workload <= 100;
-  const computedHours = workloadValid ? hoursPerYear(preview.workload, settings) / 12 : null;
-  const result =
-    Number.isFinite(preview.rate) && workloadValid
-      ? computeEarnings(
-          {
-            rate: preview.rate,
-            unit: preview.unit,
-            workload: preview.workload,
-            billing: preview.billing,
-            rateBasis: preview.rateBasis,
-            hoursPerMonth: Number.isFinite(preview.hoursPerMonth) ? preview.hoursPerMonth : null,
-            expensesMonthly: Number.isFinite(preview.expensesMonthly) ? preview.expensesMonthly : 0,
-          },
-          settings,
-        )
-      : null;
+  const [kept, setKept] = useState<Kept>(() => keptFrom(values));
+  const billing = kept.billing as BillingModel;
+  const rateBasis: RateBasis = kept.rateBasis === "kostensatz" ? "kostensatz" : "brutto";
+  const cost = rateBasis === "kostensatz";
+  const hoursPerDay = hoursPerDayOf(numberOrNull(kept.hoursPerDay));
+  const dayHint = `1 Tag = ${formatNumber(hoursPerDay, 2)} Stunden`;
+  const workload = parseDecimal(kept.workload);
+  const workloadValid = workload >= 1 && workload <= 100;
+  const computedHours = workloadValid ? hoursPerYear(workload, settings, hoursPerDay) / 12 : null;
+  const rate = numberOrNull(kept.rateAmount);
+  const wage = numberOrNull(kept.wageAmount);
+  const result = workloadValid
+    ? computeEarnings(
+        {
+          rate: rate ?? 0,
+          unit: kept.rateUnit === "tag" ? "tag" : "stunde",
+          workload,
+          billing,
+          rateBasis,
+          hoursPerMonth: numberOrNull(kept.hoursPerMonth),
+          expensesMonthly: numberOrNull(kept.expensesMonthly) ?? 0,
+          wage: billing === "gemischt" ? wage : null,
+          wageUnit: kept.wageUnit === "tag" ? "tag" : "stunde",
+          hoursPerDay,
+          allowanceDaily: billing === "rechnung" ? 0 : (numberOrNull(kept.allowanceDaily) ?? 0),
+        },
+        settings,
+      )
+    : null;
+  const wageGiven = billing === "lohn" ? (rate ?? 0) > 0 : billing === "gemischt" && (wage ?? 0) > 0;
+  const showAllIn = result?.allInHourly && (billing === "gemischt" || (billing === "lohn" && !cost));
 
   const onFormEvent = (e: React.FormEvent<HTMLDivElement>) => {
     const form = (e.target as HTMLInputElement).form;
-    if (form) setPreview(readPreview(form));
+    if (!form) return;
+    const entries = readKept(form);
+    setKept((prev) => ({ ...prev, ...entries }));
   };
+
+  const mixed = billing === "gemischt";
+  const allowanceField = (
+    <TextField
+      name="allowanceDaily"
+      label="Spesenpauschale pro Arbeitstag"
+      inputMode="decimal"
+      suffix="CHF"
+      defaultValue={kept.allowanceDaily}
+      hint={cost ? "Steuer- und AHV-frei, z. B. für Verpflegung. Im Kostensatz enthalten." : "Steuer- und AHV-frei, z. B. für Verpflegung. Kommt zum Lohn dazu."}
+    />
+  );
 
   return (
     <div onInput={onFormEvent} onChange={onFormEvent}>
@@ -224,31 +311,49 @@ export function AssignmentForm({
         </FormSection>
 
         <FormSection title="Satz und Abrechnung" description="Was du pro Stunde oder Tag bekommst und wie.">
-          <RadioCards name="billing" label="Abrechnung" options={billingModels} defaultValue={preview.billing} />
-          {preview.billing === "lohn" ? (
-            <RadioCards name="rateBasis" label="Der Satz ist" options={rateBases} defaultValue={preview.rateBasis} />
+          <RadioCards name="billing" label="Abrechnung" options={billingModels} defaultValue={billing} columns={3} />
+
+          {billing !== "lohn" ? (
+            <Part framed={mixed} title="Rechnungsteil" description="Was deine Einzelfirma pro Stunde oder Tag in Rechnung stellt.">
+              <AmountWithUnit name="rateAmount" unitName="rateUnit" label="Satz ohne MWST" value={kept.rateAmount} unit={kept.rateUnit} hint={dayHint} />
+              <TextField name="invoicingParty" label="Rechnung über" defaultValue={kept.invoicingParty} placeholder={invoicingDefault} hint="Bis zur GmbH ist das deine Einzelfirma." />
+            </Part>
+          ) : null}
+
+          {billing === "lohn" ? (
+            <>
+              <RadioCards name="rateBasis" label="Der Satz ist" options={rateBases} defaultValue={rateBasis} />
+              <AmountWithUnit name="rateAmount" unitName="rateUnit" label={cost ? "Kostensatz" : "Satz (all-in)"} value={kept.rateAmount} unit={kept.rateUnit} hint={dayHint} />
+              {allowanceField}
+            </>
+          ) : mixed ? (
+            <Part framed title="Lohnteil" description="Was die Firma dir für dieselben Stunden als Lohn zahlt.">
+              <RadioCards name="rateBasis" label="Der Lohnteil ist" options={wageBases} defaultValue={rateBasis} />
+              <AmountWithUnit name="wageAmount" unitName="wageUnit" label={cost ? "Kostensatz Lohnteil" : "Bruttolohn"} value={kept.wageAmount} unit={kept.wageUnit} hint={dayHint} />
+              {allowanceField}
+            </Part>
           ) : (
-            <input type="hidden" name="rateBasis" value={preview.rateBasis} />
+            <input type="hidden" name="rateBasis" value={rateBasis} />
           )}
-          <div className="grid grid-cols-[minmax(0,1fr)_9rem] items-start gap-3">
-            <TextField
-              name="rateAmount"
-              label={preview.billing !== "lohn" ? "Satz ohne MWST" : preview.rateBasis === "kostensatz" ? "Kostensatz" : "Satz (all-in)"}
-              inputMode="decimal"
-              suffix="CHF"
-              defaultValue={values.rateAmount}
-            />
-            <SelectField name="rateUnit" label="Einheit" options={rateUnits} defaultValue={values.rateUnit ?? "stunde"} hint="1 Tag = 8.4 Stunden" />
-          </div>
+
+          <TextField
+            name="hoursPerDay"
+            label="Stunden pro Arbeitstag"
+            inputMode="decimal"
+            suffix="h"
+            defaultValue={kept.hoursPerDay}
+            placeholder="8.4"
+            hint={`Leer lassen für 8.4 Stunden. Gilt für Tagessätze und die Stunden aus dem Pensum${billing === "rechnung" ? "" : ", auch für die Spesenpauschale"}.`}
+          />
           <TextField
             name="hoursPerMonth"
             label="Stunden pro Monat"
             inputMode="decimal"
-            defaultValue={values.hoursPerMonth}
+            defaultValue={kept.hoursPerMonth}
             placeholder={computedHours !== null ? String(Math.round(computedHours * 10) / 10) : undefined}
             hint={
               computedHours !== null
-                ? `Leer lassen für ${formatHours(computedHours)}: Pensum × 8.4 h × ${workingDaysPerYear(settings)} Arbeitstage ÷ 12.`
+                ? `Leer lassen für ${formatHours(computedHours)}: Pensum × ${formatNumber(hoursPerDay, 2)} h × ${workingDaysPerYear(settings)} Arbeitstage ÷ 12.`
                 : "Leer lassen, um sie aus dem Pensum zu rechnen."
             }
           />
@@ -257,17 +362,21 @@ export function AssignmentForm({
             label="Eigene Spesen pro Monat"
             inputMode="decimal"
             suffix="CHF"
-            defaultValue={values.expensesMonthly || ""}
-            hint="Kosten, die dir niemand vergütet, z. B. Reise."
+            defaultValue={kept.expensesMonthly}
+            hint={mixed ? "Kosten, die dir niemand vergütet, z. B. Reise. Sie gehen vom Rechnungsteil ab." : "Kosten, die dir niemand vergütet, z. B. Reise."}
           />
           <div className="rounded-md bg-mist/70 px-4 py-3 text-sm sm:col-span-full" aria-live="polite">
             {result ? (
               <p className="text-ink">
                 Mit deinen Annahmen bleiben dir {netTaxNote(result)} ca. <strong className="font-semibold">{formatChf(result.net.month, { round: true })} pro Monat</strong> (
-                {formatChf(result.net.year, { round: true })} pro Jahr) von {formatChf(result.revenue.month, { round: true })}.
+                {formatChf(result.net.year, { round: true })} pro Jahr) von {formatChf(result.revenue.month, { round: true })} Einnahmen.
+                {showAllIn ? ` Die Firma zahlt insgesamt ${formatChf(result.allInHourly)} pro Stunde ohne MWST (all-in).` : null}
+                {mixed && !((wage ?? 0) > 0) ? " Gib noch den Lohnteil ein." : null}
               </p>
+            ) : workloadValid && wageGiven && cost ? (
+              <p className="font-medium text-red-700">Der Kostensatz reicht nicht für die Gebühr des Anbieters und die Spesenpauschale.</p>
             ) : (
-              <p className="text-slate">Mit Satz und Pensum siehst du hier, was dir bleibt.</p>
+              <p className="text-slate">{mixed ? "Mit Rechnungsteil, Lohnteil und Pensum siehst du hier, was dir bleibt." : "Mit Satz und Pensum siehst du hier, was dir bleibt."}</p>
             )}
           </div>
         </FormSection>

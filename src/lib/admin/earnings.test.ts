@@ -11,6 +11,9 @@ import {
   modelLabel,
   netLabel,
   netTaxNote,
+  rateParts,
+  rateSummary,
+  ratePartsText,
   sourcesFor,
   vatSettlement,
   workingDaysPerYear,
@@ -702,6 +705,23 @@ describe("assignment input", () => {
     expect(modelLabel("lohn", "kostensatz")).toBe("Lohn, Kostensatz");
     expect(modelLabel("gemischt", "brutto")).toBe("Lohn und Rechnung");
     expect(modelLabel("gemischt", "kostensatz")).toBe("Lohn und Rechnung");
+  });
+
+  it("shows the rate of each model, gemischt as all-in with its parts", () => {
+    const mixed = { billing: "gemischt", rateBasis: "brutto", rateAmount: 50, rateUnit: "stunde", wageAmount: 400, wageUnit: "tag" };
+    expect(rateParts(mixed)).toEqual(["Rechnung CHF 50 / h", "Lohn CHF 400 / Tag"]);
+    expect(rateParts({ ...mixed, billing: "lohn" })).toEqual([]);
+    expect(ratePartsText(mixed)).toBe("Rechnung CHF 50 / h + Lohn CHF 400 / Tag");
+    expect(ratePartsText({ ...mixed, rateBasis: "kostensatz", wageAmount: 480 })).toBe("Rechnung CHF 50 / h + Kostensatz CHF 480 / Tag");
+    expect(ratePartsText({ ...mixed, rateAmount: null })).toBe("Lohn CHF 400 / Tag");
+    expect(ratePartsText({ ...mixed, rateAmount: null, wageAmount: null })).toBeNull();
+    expect(ratePartsText({ ...mixed, billing: "rechnung" })).toBeNull();
+    // all-in 110 per hour (the kostensatz fixture: (50 × 1’808 + 480 × 226) ÷ 1’808)
+    expect(rateSummary(mixed, { allInHourly: 110 })).toEqual({ label: "Satz all-in", value: "CHF 110 / h", parts: "Rechnung CHF 50 / h + Lohn CHF 400 / Tag" });
+    expect(rateSummary(mixed, null).value).toBe("–");
+    expect(rateSummary({ ...mixed, billing: "rechnung", rateAmount: 120 }, null)).toEqual({ label: "Satz ohne MWST", value: "CHF 120 / h", parts: null });
+    expect(rateSummary({ ...mixed, billing: "lohn", rateAmount: 95 }, { allInHourly: 120 })).toEqual({ label: "Satz all-in", value: "CHF 95 / h", parts: null });
+    expect(rateSummary({ ...mixed, billing: "lohn", rateBasis: "kostensatz", rateAmount: 130 }, { allInHourly: 130 }).label).toBe("Kostensatz");
   });
 });
 

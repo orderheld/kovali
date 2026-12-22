@@ -115,7 +115,10 @@ function LineLabel({ line }: { line: EarningsLine }) {
   );
 }
 
-/** The table: revenue, the groups with their lines, what is left, and lines for information. */
+/**
+ * The table: revenue (with its parts when there are several, e.g. invoice, wage and allowance),
+ * the groups with their lines, what is left, and lines for information.
+ */
 export function EarningsTable({ earnings, className }: { earnings: Shown; className?: string }) {
   const groups = groupsOf(earnings);
   const revenue = earnings.revenue;
@@ -145,6 +148,26 @@ export function EarningsTable({ earnings, className }: { earnings: Shown; classN
           </Td>
           <Td align="right" className="whitespace-nowrap">100 %</Td>
         </tr>
+        {revenue.parts.length > 1
+          ? revenue.parts.map((p) => (
+              <tr key={p.key} className="text-ink">
+                <Td className="pl-8">
+                  {p.label}
+                  {p.note ? <span className="block text-xs text-slate">{p.note}</span> : null}
+                </Td>
+                <Td />
+                <Td align="right" className="whitespace-nowrap">
+                  {money(p.month)}
+                </Td>
+                <Td align="right" className="whitespace-nowrap">
+                  {money(p.year)}
+                </Td>
+                <Td align="right" className="whitespace-nowrap text-slate">
+                  {share(p.month, revenue.month)}
+                </Td>
+              </tr>
+            ))
+          : null}
         {deductions.map((g) => (
           <GroupRows key={g.id} group={g} revenue={revenue.month} />
         ))}

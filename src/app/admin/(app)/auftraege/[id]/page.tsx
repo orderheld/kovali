@@ -9,13 +9,16 @@ import { requireAdmin } from "@/lib/admin/auth/session";
 import { assignmentContracts, getAssignment } from "@/lib/admin/data/assignments";
 import { loadEarningsSettings } from "@/lib/admin/data/earnings";
 import { listHref } from "@/lib/admin/data/query";
-import { assignmentEarningsInput, computeEarnings, formatHours, formatRate, modelLabel, netLabel } from "@/lib/admin/earnings";
+import { assignmentEarningsInput, computeEarnings, formatHours, formatRate, modelLabel, netLabel, rateSummary } from "@/lib/admin/earnings";
 import { parseId } from "@/lib/admin/forms";
-import { displayNo, formatChf, formatDate, todayIso } from "@/lib/admin/format";
+import { displayNo, formatChf, formatDate, formatNumber, todayIso } from "@/lib/admin/format";
 import { assignmentStatuses, contractKinds, contractStatuses, labelOf, mandateStatuses, remoteOptions, toneOf } from "@/lib/admin/options";
+import { kovaliParty } from "@/lib/admin/party";
+import { HOURS_PER_DAY } from "@/lib/admin/rates";
 import { ActivityFeed } from "../../_shared/activity-feed";
 import { DocumentsCard } from "../../_shared/documents-card";
 import { EarningsBreakdown } from "../../_shared/earnings-breakdown";
+import { RateParts } from "../../_shared/rate-parts";
 import { setAssignmentStatus } from "../actions";
 
 /** Admin pages read the session and the database per request and may block. */
@@ -39,15 +42,46 @@ export default async function AssignmentPage({ params }: PageProps<"/admin/auftr
   const period = periodStatus(a, today);
   const owner = { type: "assignment" as const, id };
   const contactName = [detail.contactFirstName, detail.contactLastName].filter(Boolean).join(" ");
+  const mixed = a.billing === "gemischt";
+  const withWage = a.billing !== "rechnung";
   const calculatorHref = listHref("/admin/rechner", {
     satz: a.rateAmount,
     einheit: a.rateUnit,
     pensum: a.workload,
     modell: a.billing,
-    basis: a.billing === "lohn" ? a.rateBasis : null,
+    basis: withWage ? a.rateBasis : null,
+    lohn: mixed ? a.wageAmount : null,
+    lohneinheit: mixed && a.wageAmount ? a.wageUnit : null,
+    pauschale: withWage ? a.allowanceDaily || null : null,
+    stundenProTag: a.hoursPerDay,
     stunden: a.hoursPerMonth,
     spesen: a.expensesMonthly || null,
   });
+  const rate = rateSummary(a, earnings);
+  const rateText =
+    a.rateUnit === "tag" && earnings ? `${formatChf(earnings.revenue.hourly)} pro Stunde` : a.billing === "lohn" ? "Lohn über Payroll" : "Rechnung über die Einzelfirma";
+  const rateHint = mixed ? <RateParts rates={a} /> : rateText;
+  const wageBasis = a.rateBasis === "kostensatz" ? "Kostensatz der Firma" : "Bruttolohn";
+  // Only the fields of the model: the wage part for "gemischt", allowance with a wage, the invoicing party with an invoice.
+  const rateItems = [
+    mixed
+      ? { label: "Rechnungsteil", value: a.rateAmount ? `${formatRate(a.rateAmount, a.rateUnit)} ohne MWST` : "–" }
+      : { label: "Satz", value: formatRate(a.rateAmount, a.rateUnit) },
+    mixed ? { label: "Lohnteil", value: a.wageAmount ? `${formatRate(a.wageAmount, a.wageUnit)}, ${wageBasis}` : "–" } : null,
+    { label: "Abrechnung", value: modelLabel(a.billing, a.rateBasis) },
+    withWage ? { label: "Spesenpauschale", value: a.allowanceDaily ? `${formatChf(a.allowanceDaily)} pro Arbeitstag` : "–" } : null,
+    a.billing !== "lohn"
+      ? {
+          label: "Rechnung über",
+          value: a.invoicingParty ?? (
+            <span>
+              {kovaliParty().name}
+              <span className="block text-xs text-slate">deine Einzelfirma</span>
+            </span>
+          ),
+        }
+      : null,
+  ].filter((x) => x !== null);
 
   return (
     <>
@@ -78,7 +112,7 @@ export default async function AssignmentPage({ params }: PageProps<"/admin/auftr
                 Als beendet markieren
               </ActionButton>
             ) : null}
-            {a.rateAmount ? (
+            {input ? (
               <LinkButton href={calculatorHref} icon={Calculator}>
                 Durchrechnen
               </LinkButton>
@@ -109,11 +143,7 @@ export default async function AssignmentPage({ params }: PageProps<"/admin/auftr
             {earnings ? (
               <>
                 <div className="grid gap-3 px-5 pt-4 sm:grid-cols-2 2xl:grid-cols-4">
-                  <StatTile
-                    label={a.billing === "lohn" ? (a.rateBasis === "kostensatz" ? "Kostensatz" : "Satz all-in") : "Satz ohne MWST"}
-                    value={formatRate(a.rateAmount, a.rateUnit, true)}
-                    hint={a.rateUnit === "tag" ? `${formatChf(earnings.revenue.hourly)} pro Stunde` : a.billing === "lohn" ? "Lohn über Payroll" : "Rechnung über die Einzelfirma"}
-                  />
+                  <StatTile label={rate.label} value={rate.value} hint={rateHint} />
                   <StatTile label="Einnahmen pro Monat" value={formatChf(earnings.revenue.month, { round: true })} hint={`${formatChf(earnings.revenue.year, { round: true })} pro Jahr`} />
                   <StatTile
                     label={`${netLabel(earnings)} pro Monat`}
@@ -193,8 +223,8 @@ export default async function AssignmentPage({ params }: PageProps<"/admin/auftr
                   { label: "Zeitraum", value: formatPeriod(a.startDate, a.endDate) },
                   { label: "Pensum", value: `${a.workload} %` },
                   { label: "Stunden pro Monat", value: a.hoursPerMonth ? `${formatHours(a.hoursPerMonth)} (festgelegt)` : earnings ? `${formatHours(earnings.hoursPerMonth)} (aus Pensum)` : "–" },
-                  { label: "Satz", value: formatRate(a.rateAmount, a.rateUnit) },
-                  { label: "Abrechnung", value: modelLabel(a.billing, a.rateBasis) },
+                  { label: "Stunden pro Arbeitstag", value: a.hoursPerDay ? formatNumber(a.hoursPerDay, 2) : `${formatNumber(HOURS_PER_DAY, 2)} (Standard)` },
+                  ...rateItems,
                   { label: "Eigene Spesen", value: a.expensesMonthly ? `${formatChf(a.expensesMonthly)} pro Monat` : "–" },
                   { label: "Arbeitsort", value: [a.location, a.remote ? labelOf(remoteOptions, a.remote) : null].filter(Boolean).join(", ") || "–" },
                   {
