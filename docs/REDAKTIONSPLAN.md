@@ -6,15 +6,20 @@ Jeder Artikel hat ein eigenes Ziel-Keyword, verlinkt auf die passende Leistungss
 | Prio | Thema | Ziel-Keyword | Leser | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Was macht ein Business Analyst? | Business Analyst Aufgaben | Projektverantwortliche, HR | Online, fachlich gegenlesen |
-| 2 | Business Analysis vs. Requirements Engineering | Unterschied Business Analysis Requirements Engineering | Projektverantwortliche, Recruiter | Online, fachlich gegenlesen |
-| 3 | Externer Business Analyst: Vorteile für Unternehmen | Externer Business Analyst | IT-Leitung, Einkauf | Online, fachlich gegenlesen |
-| 4 | Requirements Engineering in agilen Projekten | Agiles Requirements Engineering | Product Owner, Teams | Geplant |
-| 5 | Test Management in komplexen IT-Projekten | Test Manager Schweiz | Projektleitung | Geplant |
-| 6 | Schnittstellen zwischen Business und IT erfolgreich gestalten | Schnittstellenspezifikation | Architektur, Projektleitung | Geplant |
-| 7 | Business Analyst Contracting in der Schweiz | Business Analyst Contracting | Contracting-Firmen, Recruiter | Geplant, erst nach rechtlicher Prüfung |
-| 8 | Erfolgreiche IT-Projekte in der öffentlichen Verwaltung | IT Business Analyst öffentliche Verwaltung | Bund, Kantone | Geplant |
+| 2 | Business Analysis vs. Requirements Engineering | Unterschied Business Analysis Requirements Engineering | Projektverantwortliche, Recruiter | Online, fachlich gegenlesen; Product Owner ergänzen |
+| 3 | Externer Business Analyst | Externen Business Analyst beauftragen | IT-Leitung, Einkauf | Online, fachlich gegenlesen |
+| 4 | Externer Testmanager | Testmanager beauftragen | IT-Leitung, Projektleitung | Online seit 22.12.2026, fachlich gegenlesen |
+| 5 | Testkonzept erstellen | Testkonzept erstellen | Projektleitung, Test | Online seit 22.12.2026, fachlich gegenlesen |
+| 6 | Akzeptanzkriterien | Anforderungen testbar formulieren | Product Owner, Fachbereich | Online seit 22.12.2026, fachlich gegenlesen |
+| 7 | Fachkonzept im IT-Projekt | Fachkonzept IT-Projekt | Projektleitung, Fachbereich | Online seit 22.12.2026, fachlich gegenlesen |
+| 8 | Lastenheft, Pflichtenheft, Anforderungskatalog | Lastenheft Pflichtenheft Unterschied | Projektleitung, Einkauf | Geplant (Schweizer Sprachgebrauch aus Originalquellen belegen) |
+| 9 | Abnahmetest (UAT) organisieren | Abnahmetest organisieren | Fachbereich, Projektleitung | Reserve |
+| 10 | Testendekriterien und Go-live-Entscheid | Testendekriterien | Projektleitung | Reserve |
+| 11 | Business Analyst Contracting in der Schweiz | Business Analyst Contracting | Contracting-Firmen | Geplant, erst nach rechtlicher Prüfung |
 
-Artikel 7 berührt Vertragsformen und Personalverleih und wird erst nach rechtlicher Prüfung veröffentlicht.
+Grundlage der Themen: Suchbegriff-Recherche vom 22.12.2026 in `/mnt/project-files/kovali-seo/` (Projektdateien). Rollenbegriffe allein («Business Analyst», «Testmanager Schweiz») führen überwiegend zu Jobbörsen und eignen sich nicht als Ziel-Keyword. Suchvolumen sind nicht belegt; die wöchentliche Auswertung der Search Console entscheidet über die Reihenfolge.
+
+Artikel 11 berührt Vertragsformen und Personalverleih und wird erst nach rechtlicher Prüfung veröffentlicht.
 
 ## Regeln für neue Artikel
 

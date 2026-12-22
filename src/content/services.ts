@@ -9,10 +9,11 @@ import type { Service, ServiceSlug, Step } from "./types";
  *
  * Since 22.12.2026 each service has its own page again (/leistungen/<slug>, Ferhat Demir: one
  * strong page per service for Google). Each page answers in order: which problem the service
- * solves, what we do, what the client receives, how a mandate runs. Titles and headings follow
- * the search terms with hiring intent found on google.ch (e.g. "Business Analyse Beratung",
- * "Requirements Engineering Beratung", "externer Testmanager"); role words alone such as
- * "Business Analyst" lead to job boards. No tool names as claims (Ferhat Demir, 17.12.2026:
+ * solves, what we do, what the client receives, how a mandate runs. Titles follow service terms
+ * with hiring intent (research 22.12.2026, /mnt/project-files/kovali-seo/: "Business Analyse
+ * Beratung Schweiz", "Requirements Engineering Beratung Schweiz", "Testmanagement Beratung
+ * Schweiz"). Role words alone ("Business Analyst", "externer Testmanager") mostly lead to job
+ * boards, so they appear in the text, not as the core of a title. No tool names as claims (Ferhat Demir, 17.12.2026:
  * "keine Unwahrheiten wie Tools"), no prices, no references.
  */
 
@@ -52,7 +53,7 @@ export const services: Service[] = [
       "Koordination zwischen Fachbereichen und IT",
     ],
     page: {
-      metaTitle: "Business Analyse Beratung für IT-Projekte",
+      metaTitle: "Business Analyse Beratung Schweiz für IT-Projekte",
       metaDescription:
         "Externe Business Analysts für Ihr IT-Projekt: Ist- und Soll-Analyse, Prozesse in BPMN, Fachkonzept und Lösungsvarianten. Direkt oder als Subunternehmen.",
       title: "Business Analyse für IT-Projekte",
@@ -156,7 +157,7 @@ export const services: Service[] = [
     page: {
       metaTitle: "Requirements Engineering Beratung in der Schweiz",
       metaDescription:
-        "Requirements Engineering für IT-Projekte: Anforderungen erheben, prüfbar formulieren und bis zum Testfall verfolgen. Auch als Review Ihrer Unterlagen.",
+        "Requirements Engineering für IT-Projekte: Anforderungen erheben, Lastenheft erstellen oder prüfen und bis zum Testfall verfolgen. Ohne eigene Entwicklung.",
       title: "Requirements Engineering für IT-Projekte",
       lead: "Wir erheben Anforderungen, formulieren sie prüfbar und stimmen sie mit allen Beteiligten ab. So wissen Entwicklung und Test, was gebaut und geprüft wird.",
       problem: {
@@ -207,7 +208,7 @@ export const services: Service[] = [
         items: [
           {
             title: "Spezifikation oder Backlog",
-            text: "Je nach Vorgehen ein Anforderungsdokument oder ein priorisiertes Backlog mit Epics und User Stories.",
+            text: "Je nach Vorgehen ein Anforderungsdokument wie ein Lastenheft oder ein priorisiertes Backlog mit Epics und User Stories.",
           },
           { title: "Akzeptanzkriterien", text: "Für jede User Story, abgestimmt mit Fachbereich und Test." },
           { title: "Nichtfunktionale Anforderungen", text: "Messbar formuliert, damit sie geprüft werden können." },
@@ -256,7 +257,7 @@ export const services: Service[] = [
       "Defect Management und Testreporting",
     ],
     page: {
-      metaTitle: "Externes Testmanagement und Test Engineering",
+      metaTitle: "Testmanagement Beratung Schweiz & Test Engineering",
       metaDescription:
         "Testmanager und Test Engineers für Ihr IT-Projekt: Testkonzept, Testplanung, System- und Integrationstests, Abnahmetests (UAT) und Defect Management.",
       title: "Testmanagement und Test Engineering für IT-Projekte",

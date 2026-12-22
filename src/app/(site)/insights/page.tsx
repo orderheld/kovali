@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 import { cardFocus, cn, formatDate } from "@/lib/utils";
 
 export const metadata = pageMetadata({
-  title: "Fachartikel zu Business Analyse, Anforderungen und Test",
+  title: "Fachartikel: Business Analyse, Anforderungen, Test",
   description:
     "Fachartikel für IT-Projekte: Business Analyse, Fachkonzept, Akzeptanzkriterien, Testkonzept und wann sich externe Business Analysts oder Testmanager lohnen.",
   path: "/insights",

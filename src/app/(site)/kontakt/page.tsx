@@ -9,7 +9,7 @@ import { inquiryBody, inquiryDetailList, inquiryDetails, inquirySubject, publicE
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Kontakt – Anfrage per E-Mail",
+  title: "Kontakt: Anfrage für Ihr IT-Projekt per E-Mail",
   description: `Anfrage an ${site.brand} per E-Mail: Nennen Sie Aufgabe, Start, Dauer, Pensum und Ort. ${site.contact.person} meldet sich persönlich mit einer ersten Einschätzung.`,
   path: "/kontakt",
 });

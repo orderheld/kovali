@@ -4,7 +4,7 @@ import type { Article } from "../types";
 export const article: Article = {
   slug: "externer-business-analyst",
   title: "Externer Business Analyst: Vorteile für Unternehmen",
-  metaTitle: "Externer Business Analyst: Vorteile für Unternehmen",
+  metaTitle: "Externen Business Analyst beauftragen",
   description:
     "Wann lohnt sich ein externer Business Analyst? Vorteile, Grenzen, eine Checkliste für das Briefing und die Wege zur Beauftragung in der Schweiz im Überblick.",
   keyword: "Externer Business Analyst",
