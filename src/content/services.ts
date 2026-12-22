@@ -20,7 +20,7 @@ import type { Service, ServiceSlug, Step } from "./types";
 /** The first three steps of every mandate; each service adds its own working and closing steps. */
 const startSteps: Step[] = [
   {
-    title: "Anfrage per E-Mail",
+    title: "Anfrage",
     text: "Sie beschreiben Aufgabe, Start, Dauer, Pensum und Ort. Stichworte genügen.",
   },
   {

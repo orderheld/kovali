@@ -118,7 +118,7 @@ export const article: Article = {
     { type: "h2", id: "unterstuetzung", text: "Unterstützung in beiden Disziplinen" },
     {
       type: "p",
-      text: "Viele Vorhaben brauchen beide Perspektiven, oft in wechselnder Gewichtung über die Projektlaufzeit. Wir übernehmen beides: [Business Analysis](/leistungen/business-analysis) und [Requirements Engineering](/leistungen/requirements-engineering). Der Beitrag «[Was macht ein Business Analyst?](/insights/was-macht-ein-business-analyst)» beschreibt, welche Aufgaben die Rolle im Alltag umfasst. Für eine Einschätzung Ihres Vorhabens schreiben Sie uns eine E-Mail. Die Adresse steht auf der [Kontaktseite](/kontakt).",
+      text: "Viele Vorhaben brauchen beide Perspektiven, oft in wechselnder Gewichtung über die Projektlaufzeit. Wir übernehmen beides: [Business Analysis](/leistungen/business-analysis) und [Requirements Engineering](/leistungen/requirements-engineering). Der Beitrag «[Was macht ein Business Analyst?](/insights/was-macht-ein-business-analyst)» beschreibt, welche Aufgaben die Rolle im Alltag umfasst. Für eine Einschätzung Ihres Vorhabens schreiben Sie uns über die [Kontaktseite](/kontakt).",
     },
   ],
 };

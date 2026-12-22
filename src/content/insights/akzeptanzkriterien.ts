@@ -230,7 +230,7 @@ export const article: Article = {
     { type: "h2", id: "unterstuetzung", text: `Akzeptanzkriterien mit ${site.brand}` },
     {
       type: "p",
-      text: `${site.brand} unterstützt Sie im [Requirements Engineering](/leistungen/requirements-engineering) dabei, Anforderungen und Akzeptanzkriterien prüfbar zu formulieren und bis zum Testfall nachzuverfolgen. Auf Wunsch prüfen wir auch ein bestehendes Backlog oder Anforderungsdokument auf Prüfbarkeit. Die E-Mail-Adresse finden Sie unter [Kontakt](/kontakt). Nennen Sie in Ihrer Anfrage bitte Aufgabe, Start, Dauer, Pensum und Ort.`,
+      text: `${site.brand} unterstützt Sie im [Requirements Engineering](/leistungen/requirements-engineering) dabei, Anforderungen und Akzeptanzkriterien prüfbar zu formulieren und bis zum Testfall nachzuverfolgen. Auf Wunsch prüfen wir auch ein bestehendes Backlog oder Anforderungsdokument auf Prüfbarkeit. Ihre Anfrage senden Sie über die [Kontaktseite](/kontakt). Nennen Sie darin Aufgabe, Start, Dauer, Pensum und Ort.`,
     },
   ],
 };

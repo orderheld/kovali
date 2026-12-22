@@ -10,9 +10,10 @@ import { Steps } from "@/components/sections/steps";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonClasses, ButtonLink } from "@/components/ui/button";
 import { Section, SectionHeader } from "@/components/ui/section";
-import { inquiryBody, inquirySubject, publicEmail } from "@/content/contact";
+import { contactFormHref, inquiryBody, inquirySubject, publicEmail } from "@/content/contact";
 import { getArticle } from "@/content/insights";
 import { getService, serviceHref, services } from "@/content/services";
+import { isContactFormActive } from "@/lib/env";
 import { pageMetadata, serviceJsonLd } from "@/lib/seo";
 import { cardFocus, cn } from "@/lib/utils";
 
@@ -36,9 +37,10 @@ export async function generateMetadata({ params }: PageProps<"/leistungen/[slug]
 
 /**
  * Service page (since 22.12.2026): one strong page per service for search. Light page header
- * with the e-mail button, then four sections that answer the client's questions in order
- * (problem, what we do, what you receive, how it runs), matching articles, the other services
- * and the closing band with an e-mail template that names the service. White and light grey
+ * with the inquiry button (contact form with the service preselected, or an e-mail template
+ * that names the service while the form is switched off), then four sections that answer the
+ * client's questions in order (problem, what we do, what you receive, how it runs), matching
+ * articles, the other services and the closing band. White and light grey
  * alternate; the band before the footer is grey, so the section above it is white.
  */
 export default async function ServicePage({ params }: PageProps<"/leistungen/[slug]">) {
@@ -50,6 +52,7 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
   const path = serviceHref(service.slug);
   const email = publicEmail();
   const subject = inquirySubject(service.name);
+  const formActive = isContactFormActive();
   const articles = page.articles.flatMap((a) => getArticle(a) ?? []);
   const others = services.filter((s) => s.slug !== service.slug);
 
@@ -66,9 +69,13 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
         lead={page.lead}
       >
         <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
-          <EmailLink parts={email} subject={subject} body={inquiryBody} className={buttonClasses()}>
-            Anfrage per E-Mail
-          </EmailLink>
+          {formActive ? (
+            <ButtonLink href={contactFormHref(service.slug)}>Anfrage stellen</ButtonLink>
+          ) : (
+            <EmailLink parts={email} subject={subject} body={inquiryBody} className={buttonClasses()}>
+              Anfrage per E-Mail
+            </EmailLink>
+          )}
           <ButtonLink href="#ablauf" variant="link">
             So läuft ein Mandat ab
           </ButtonLink>
@@ -149,7 +156,7 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
         </div>
       </Section>
 
-      <CtaBand title={page.cta.title} text={page.cta.text} subject={subject} />
+      <CtaBand title={page.cta.title} text={page.cta.text} subject={subject} service={service.slug} />
       <JsonLd data={serviceJsonLd(service, path)} />
     </>
   );

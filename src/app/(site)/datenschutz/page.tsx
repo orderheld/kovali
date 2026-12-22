@@ -61,18 +61,37 @@ export default function DatenschutzPage() {
         ausschliesslich der Anmeldung und wird beim Abmelden gelöscht.
       </p>
 
-      <h2>{section("Kontakt per E-Mail")}</h2>
+      <h2>{section("Kontaktformular und E-Mail")}</h2>
       <p>
-        Anfragen nimmt {site.brand} per E-Mail entgegen. Wenn Sie eine E-Mail senden, werden Ihre E-Mail-Adresse, Ihr
-        Name, die Angaben in Ihrer Nachricht und allfällige Anhänge bearbeitet. Zweck ist die Beantwortung Ihrer Anfrage
-        und gegebenenfalls die Vorbereitung einer Zusammenarbeit. Das Postfach von {site.brand} liegt beim Schweizer
-        Hosting-Anbieter cyon AG.
+        Wenn Sie das Kontaktformular verwenden, werden die von Ihnen eingegebenen Angaben bearbeitet: Unternehmen, Name,
+        E-Mail-Adresse, Art der Anfrage und Beschreibung, optional Telefonnummer, gewünschte Leistungen, Beginn,
+        Laufzeit, Pensum, Arbeitsmodell, Einsatzort, Voraussetzungen und Ihre Nachricht sowie ein Anforderungsprofil als
+        Datei. Zweck ist die Bearbeitung Ihrer Anfrage und gegebenenfalls die Vorbereitung einer Zusammenarbeit.
       </p>
+      <ul>
+        <li>
+          Die Anfrage wird über den E-Mail-Dienst Resend (Resend, Inc., USA) an das Postfach von {site.brand}{" "}
+          übermittelt, ein Anforderungsprofil als Anhang.
+        </li>
+        <li>
+          Die Anfrage wird zusätzlich in einer Datenbank des Anbieters Neon (Neon, Inc., USA) mit Speicherort in
+          Frankfurt am Main (Deutschland) abgelegt, damit keine Anfrage verloren geht. Ein Anforderungsprofil wird dort
+          nicht gespeichert.
+        </li>
+        <li>
+          Zum Schutz vor Missbrauch wird aus Ihrer IP-Adresse ein nicht umkehrbarer Hashwert gebildet, mit dem die
+          Anzahl Anfragen pro Absender begrenzt wird. Die IP-Adresse selbst wird dabei nicht gespeichert.
+        </li>
+        <li>
+          Zum Schutz vor Spam prüft die Website jede Anfrage automatisch: wie lange das Ausfüllen gedauert hat und ob
+          die Angaben typische Spam-Merkmale enthalten, zum Beispiel viele Links. Dafür werden keine Cookies gesetzt
+          und keine Daten an Dritte weitergegeben.
+        </li>
+      </ul>
       <p>
-        Bis Dezember 2026 bot diese Website ein Kontaktformular an. Soweit damals Anfragen über das Formular eingingen,
-        liegen sie in einer Datenbank des Anbieters Neon (Neon, Inc., USA) mit Speicherort in Frankfurt am Main
-        (Deutschland) und werden nach der unten genannten Frist automatisch gelöscht. Über die Website werden keine
-        neuen Anfragen mehr gespeichert.
+        Wenn Sie eine E-Mail senden, werden Ihre E-Mail-Adresse, Ihr Name, die Angaben in Ihrer Nachricht und allfällige
+        Anhänge zur Bearbeitung Ihrer Anfrage verwendet. Das Postfach von {site.brand} liegt beim Schweizer
+        Hosting-Anbieter cyon AG.
       </p>
 
       <h2>{section("Zusammenarbeit mit Kunden und Partnern")}</h2>
@@ -87,8 +106,8 @@ export default function DatenschutzPage() {
       <p>
         Die interne Datenbank liegt in Frankfurt am Main (Deutschland), die Server-Funktionen dieser Website laufen
         ebenfalls in Frankfurt. Deutschland bietet nach dem Schweizer Datenschutzrecht einen angemessenen Schutz. Die
-        Website wird bei Vercel betrieben, die Datenbank bei Neon. Beide sind Unternehmen aus den USA und können
-        Personendaten auch dort bearbeiten. Die Bekanntgabe in die USA erfolgt gestützt auf die Zertifizierung der
+        Website wird bei Vercel betrieben, die Datenbank bei Neon, Anfragen aus dem Kontaktformular werden über Resend
+        zugestellt. Alle drei sind Unternehmen aus den USA und können Personendaten auch dort bearbeiten. Die Bekanntgabe in die USA erfolgt gestützt auf die Zertifizierung der
         Anbieter unter dem Swiss-U.S. Data Privacy Framework, das der Bundesrat als angemessenen Schutz anerkannt hat,
         oder auf Standardvertragsklauseln, die vom Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB)
         anerkannt sind. Die Dienstleister bearbeiten die Daten ausschliesslich im Auftrag und nach Weisung von{" "}
@@ -97,8 +116,8 @@ export default function DatenschutzPage() {
 
       <h2>{section("Aufbewahrung")}</h2>
       <p>
-        Personendaten werden nur so lange aufbewahrt, wie es für den jeweiligen Zweck nötig ist. Über das frühere
-        Kontaktformular gespeicherte Anfragen werden nach spätestens zwölf Monaten automatisch gelöscht. Entsteht eine
+        Personendaten werden nur so lange aufbewahrt, wie es für den jeweiligen Zweck nötig ist. In der Datenbank
+        gespeicherte Anfragen werden nach spätestens zwölf Monaten automatisch gelöscht. Entsteht eine
         Geschäftsbeziehung, gelten die gesetzlichen Aufbewahrungspflichten, insbesondere für Verträge,
         Geschäftskorrespondenz und Buchhaltungsunterlagen.
       </p>

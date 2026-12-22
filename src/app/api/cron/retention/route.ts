@@ -2,9 +2,9 @@ import { serverEnv } from "@/lib/env";
 import { deleteExpiredRequests } from "@/lib/contact/store";
 
 /**
- * Daily retention job (see vercel.json): deletes requests stored by the former contact form
- * once they are older than CONTACT_RETENTION_DAYS, as the privacy policy promises. Vercel Cron
- * sends "Authorization: Bearer <CRON_SECRET>".
+ * Daily retention job (see vercel.json): deletes stored contact requests older than
+ * CONTACT_RETENTION_DAYS, as the privacy policy promises. Vercel Cron sends
+ * "Authorization: Bearer <CRON_SECRET>".
  */
 export async function GET(request: Request) {
   // Without a database there is nothing to delete, so the job succeeds without a secret.

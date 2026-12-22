@@ -99,11 +99,12 @@ export function organizationJsonLd() {
     areaServed: site.areaServed.map((name) => ({ "@type": "Country", name })),
     knowsLanguage: ["de", "fr", "en"],
     knowsAbout: company.knowsAbout,
-    // Inquiries by e-mail only (no form since 22.12.2026). The "@" is escaped in the output (JsonLd).
+    // Inquiries through /kontakt (form or e-mail). The "@" is escaped in the output (JsonLd).
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",
       email: site.contact.email.value,
+      url: absoluteUrl("/kontakt"),
       availableLanguage: ["de", "fr", "en"],
       areaServed: site.contact.address.countryCode,
     },

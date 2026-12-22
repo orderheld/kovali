@@ -18,7 +18,7 @@ Business Analysis, Requirements Engineering, Testmanagement und Test Engineering
 | Icons | Lucide |
 | Schrift | Inter auf der Website (`next/font`), Geist Sans und Geist Mono im Admin-Bereich |
 | Animation | Nur CSS (Hero-Linien, Hover). Keine Motion-Bibliothek, um JavaScript zu sparen. `prefers-reduced-motion` wird respektiert. |
-| Kontakt | Nur E-Mail an info@kovali.ch, kein Formular (seit 22.12.2026). Adresse gegen einfache Adress-Sammler geschützt |
+| Kontakt | Kontaktformular (Server Action, Versand über Resend, Spamschutz ohne Cookies), eingeschaltet mit `CONTACT_FORM_ENABLED`. Daneben immer die E-Mail-Adresse, gegen einfache Adress-Sammler geschützt |
 | Hosting | Vercel (Region Frankfurt), Domain und DNS bei cyon |
 
 ## Lokal starten
@@ -46,7 +46,8 @@ src/
   app/                    Root-Layout, sitemap.ts, robots.ts, manifest.ts, Icons, 404
     (site)/               Öffentliche Website (statisch vorgerendert, eigenes Layout mit Header und Footer)
       leistungen/[slug]/  Eigene Seite pro Leistung
-    api/cron/retention/   Täglicher Lösch-Job für früher über das Formular gespeicherte Anfragen (Neon)
+    (site)/kontakt/       Kontaktseite, Formular und Server Action
+    api/cron/retention/   Täglicher Lösch-Job für gespeicherte Anfragen (Neon)
   components/             Layout, Abschnitte, UI-Bausteine, Logo
   config/site.ts          Firmen-, Kontakt- und Rechtsangaben, aktive Logo-Richtung
   content/                Alle Texte: Startseite, Leistungen, Unternehmen, Insights
@@ -77,14 +78,16 @@ docs/                     Go-live-Anleitung, Redaktionsplan
 - Die Website richtet sich nur an Unternehmen: Beratungen, IT-Dienstleister und Endkunden. Kein Personalverleih und keine Stellenvermittlung (beides wäre bewilligungspflichtig), keine ausgeschriebenen Stellen behaupten.
 - Keine Kundenlogos oder Referenzen ohne eigenes Mandat und schriftliche Freigabe.
 
-## Kontakt per E-Mail
+## Kontakt
 
-Seit dem 22.12.2026 gibt es kein Kontaktformular mehr (zu viel Spam). Anfragen kommen nur per E-Mail an die Adresse aus `site.contact.email` in `src/config/site.ts`.
+Anfragen kommen über das Kontaktformular auf `/kontakt` oder per E-Mail an die Adresse aus `site.contact.email` in `src/config/site.ts`.
 
-- `src/components/contact/email.tsx`: `EmailLink`, `EmailText` und `CopyButton`. Der Server gibt die Adresse nur in zwei Teilen weiter (`publicEmail()` in `src/content/contact.ts`). Im HTML steht sie deshalb nie am Stück, und der `mailto:`-Link entsteht erst im Browser. Einfache Adress-Sammler, die nur den Quelltext lesen, finden sie so nicht.
+- **Formular**: erscheint nur, wenn `CONTACT_FORM_ENABLED=true` und die Resend-Werte sowie `CONTACT_IP_SALT` gesetzt sind (`isContactFormActive()` in `src/lib/env.ts`), oder im Testmodus mit `CONTACT_DRY_RUN=true`. Sonst zeigen Kontaktseite, Schlussband und Leistungsseiten nur die E-Mail-Adresse. Einrichtung in `docs/GO-LIVE.md`, Abschnitt 4.
+- Server Action `src/app/(site)/kontakt/actions.ts`, Logik in `src/lib/contact/` (Validierung, Spamschutz, Mengenbegrenzung, Versand, Ablage). Spamschutz: Honeypot, signiertes Formular-Token mit Mindestzeit, Inhaltsprüfung, Begrenzung pro Absender und insgesamt. Kein Captcha, keine Cookies.
+- Leistungsseiten verlinken auf `/kontakt?leistung=<slug>#formular`, das Formular wählt die Leistung vor.
+- `src/components/contact/email.tsx`: `EmailLink`, `EmailText` und `CopyButton`. Der Server gibt die Adresse nur in zwei Teilen weiter (`publicEmail()` in `src/content/contact.ts`). Im HTML steht sie deshalb nie am Stück, und der `mailto:`-Link entsteht erst im Browser.
 - In strukturierten Daten wird das «@» als `\u0040` geschrieben (`src/components/seo/json-ld.tsx`).
-- Der `mailto:`-Link füllt Betreff und eine Vorlage mit Aufgabe, Start, Dauer, Pensum und Ort (`src/content/contact.ts`).
-- Früher über das Formular gespeicherte Anfragen bleiben in der Tabelle `contact_requests` (Neon) und werden vom täglichen Lösch-Job nach der Frist gelöscht (`CONTACT_RETENTION_DAYS`, Standard 365 Tage). Die Tabelle und ihre Migration gehören zum Admin-Bereich und bleiben.
+- Gespeicherte Anfragen liegen in der Tabelle `contact_requests` (Neon) und werden vom täglichen Lösch-Job nach der Frist gelöscht (`CONTACT_RETENTION_DAYS`, Standard 365 Tage). Die Tabelle und ihre Migration gehören zum Admin-Bereich.
 
 ## Qualitätssicherung
 

@@ -125,7 +125,7 @@ export const article: Article = {
     { type: "h2", id: "unterstuetzung", text: `Business Analysis mit ${site.brand}` },
     {
       type: "p",
-      text: "Wir unterstützen Unternehmen in der Schweiz bei der Business Analysis: von der Klärung der Ausgangslage über die Prozessanalyse bis zu Anforderungen, mit denen Entwicklung und Test arbeiten können. Mehr dazu finden Sie unter [Business Analysis](/leistungen/business-analysis). Für ein erstes Gespräch über Ihr Vorhaben schreiben Sie uns eine E-Mail. Die Adresse steht auf der [Kontaktseite](/kontakt).",
+      text: "Wir unterstützen Unternehmen in der Schweiz bei der Business Analysis: von der Klärung der Ausgangslage über die Prozessanalyse bis zu Anforderungen, mit denen Entwicklung und Test arbeiten können. Mehr dazu finden Sie unter [Business Analysis](/leistungen/business-analysis). Für ein erstes Gespräch über Ihr Vorhaben schreiben Sie uns über die [Kontaktseite](/kontakt).",
     },
   ],
 };
