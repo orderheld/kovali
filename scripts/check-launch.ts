@@ -1,6 +1,7 @@
 /**
  * Pre-launch check: lists all company and contact data in src/config/site.ts that
- * still has to be confirmed, and the environment variables needed in production.
+ * still has to be confirmed. Inquiries come by e-mail only (no contact form since 22.12.2026),
+ * so the public site needs no e-mail service variables.
  * Run with: npm run check:launch
  */
 import { site, unconfirmedFields } from "../src/config/site.ts";
@@ -20,21 +21,9 @@ if (open.length) {
   console.log("Alle Firmen- und Kontaktangaben sind bestätigt.");
 }
 
-const required = ["RESEND_API_KEY", "CONTACT_TO_EMAIL", "CONTACT_FROM_EMAIL", "CONTACT_IP_SALT"];
-const missing = required.filter((k) => !process.env[k]);
-console.log("");
-if (missing.length) {
-  console.log("Umgebungsvariablen in dieser Umgebung nicht gesetzt (in Vercel prüfen):");
-  for (const k of missing) console.log(`  - ${k}`);
-} else {
-  console.log("Alle Pflicht-Umgebungsvariablen sind gesetzt.");
-}
 if (!process.env.NEXT_PUBLIC_SITE_URL) {
-  console.log("  - NEXT_PUBLIC_SITE_URL erst setzen, wenn die eigene Domain verbunden ist.");
-}
-if (process.env.CONTACT_DRY_RUN === "true") {
-  console.log("  - CONTACT_DRY_RUN=true: Anfragen werden nicht versendet.");
-  problems += 1;
+  console.log("");
+  console.log("Hinweis: NEXT_PUBLIC_SITE_URL erst setzen, wenn die eigene Domain verbunden ist.");
 }
 
 console.log(`\nDomain: ${site.url.value}\n`);

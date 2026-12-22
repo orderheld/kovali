@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { publicEmail } from "@/content/contact";
 import { primaryCta } from "@/content/navigation";
 import { DesktopNav } from "./nav-links";
 import { MobileNav } from "./mobile-nav";
@@ -25,7 +26,7 @@ export function SiteHeader() {
           <ButtonLink href={primaryCta.href} size="sm" className="hidden sm:inline-flex">
             {primaryCta.label}
           </ButtonLink>
-          <MobileNav />
+          <MobileNav email={publicEmail()} />
         </div>
       </Container>
     </header>

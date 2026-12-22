@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { site } from "@/config/site";
+import { EmailLink } from "@/components/contact/email";
 import { mainNav, primaryCta } from "@/content/navigation";
+import type { EmailParts } from "@/lib/email-address";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
  * it is closed as soon as the route changes (links, logo, back and forward), on Escape, on a
  * click on any link and when the window grows to the desktop navigation.
  */
-export function MobileNav() {
+export function MobileNav({ email }: { email: EmailParts }) {
   const pathname = usePathname();
   const [openedAt, setOpenedAt] = useState<string | null>(null);
   const open = openedAt === pathname;
@@ -58,7 +59,6 @@ export function MobileNav() {
   }, [open]);
 
   const close = () => setOpen(false);
-  const email = site.contact.email.value;
 
   return (
     <div className="lg:hidden">
@@ -98,9 +98,10 @@ export function MobileNav() {
           </ul>
           <p className="mt-10 text-sm text-muted">E-Mail</p>
           <p className="mt-1">
-            <a href={`mailto:${email}`} className="inline-flex min-h-10 items-center text-lg text-blue hover:underline hover:underline-offset-4">
-              {email}
-            </a>
+            <EmailLink
+              parts={email}
+              className="inline-flex min-h-10 items-center text-lg text-blue hover:underline hover:underline-offset-4"
+            />
           </p>
         </nav>
       </div>

@@ -122,7 +122,7 @@ export const article: Article = {
     { type: "h2", id: "unterstuetzung", text: `Unterstützung durch ${site.brand}` },
     {
       type: "p",
-      text: "Wir übernehmen Mandate in [Business Analysis](/leistungen#business-analysis) und [Requirements Engineering](/leistungen#requirements-engineering) und begleiten Vorhaben auf Wunsch bis ins [Testmanagement](/leistungen#test-management), damit die fachlichen Anforderungen auch in der Abnahme geprüft werden. Wenn Sie ein Vorhaben planen, können Sie uns Ihr Briefing über die [Kontaktseite](/kontakt) zustellen oder ein erstes Gespräch vereinbaren.",
+      text: "Wir übernehmen Mandate in [Business Analysis](/leistungen/business-analysis) und [Requirements Engineering](/leistungen/requirements-engineering) und begleiten Vorhaben auf Wunsch bis ins [Testmanagement](/leistungen/test-management), damit die fachlichen Anforderungen auch in der Abnahme geprüft werden. Wenn Sie ein Vorhaben planen, senden Sie uns Ihr Briefing per E-Mail. Wie das geht, steht auf der [Kontaktseite](/kontakt).",
     },
   ],
 };

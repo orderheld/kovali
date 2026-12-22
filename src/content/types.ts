@@ -4,7 +4,7 @@
  */
 
 export type ServiceSlug =
-  /** Each slug is the anchor of its section on /leistungen (/leistungen#business-analysis). */
+  /** Each slug is the path of the service page (/leistungen/business-analysis) and the anchor of its row on /leistungen. */
   | "business-analysis"
   | "requirements-engineering"
   /** Testmanagement und Test Engineering (one service since 2026-12). */
@@ -16,10 +16,43 @@ export interface Step {
   text: string;
 }
 
+/** A titled item with a short text: a task we take on or a result the client receives. */
+export interface TitledText {
+  title: string;
+  text: string;
+}
+
 /**
- * One service as shown on /leistungen (name on the left, intro and tasks on the right) and as a
- * tile on the home page. Since 17.12.2026 the services have no pages of their own (structure
- * like Montevia: one services page, no FAQ, no methods panel).
+ * The page of a service (/leistungen/<slug>, since 22.12.2026 again: Ferhat Demir wants one
+ * strong page per service for Google). Each page answers four questions in this order: which
+ * problem the service solves, what we do, what the client receives, how a mandate runs.
+ */
+export interface ServicePage {
+  /** <title> without the " | <site.brand>" suffix; at most about 50 characters. */
+  metaTitle: string;
+  /** Meta description, 140 to 160 characters. */
+  metaDescription: string;
+  /** H1 of the page. */
+  title: string;
+  /** Lead below the H1: two sentences at most. */
+  lead: string;
+  /** Which problem the service solves. */
+  problem: { title: string; text: string; points: string[] };
+  /** What we do (the tasks, with one or two sentences each). */
+  work: { title: string; text?: string; items: TitledText[] };
+  /** What the client receives. */
+  results: { title: string; text?: string; items: TitledText[] };
+  /** How a mandate runs, in steps. */
+  process: { title: string; text?: string; steps: Step[] };
+  /** Slugs of the articles that go deeper, shown on the page. */
+  articles: string[];
+  /** Heading and sentence of the closing band; the e-mail subject names the service. */
+  cta: { title: string; text: string };
+}
+
+/**
+ * One service: a tile on the home page, a row on /leistungen and its own page. The three
+ * services are Business Analysis, Requirements Engineering, Testmanagement und Test Engineering.
  */
 export interface Service {
   slug: ServiceSlug;
@@ -31,6 +64,8 @@ export interface Service {
   intro: string;
   /** The tasks we take on, listed on /leistungen. Six at most. */
   tasks: string[];
+  /** Its own page at /leistungen/<slug>. */
+  page: ServicePage;
 }
 
 export type ArticleBlock =

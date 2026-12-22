@@ -18,14 +18,14 @@ Business Analysis, Requirements Engineering, Testmanagement und Test Engineering
 | Icons | Lucide |
 | Schrift | Inter auf der Website (`next/font`), Geist Sans und Geist Mono im Admin-Bereich |
 | Animation | Nur CSS (Hero-Linien, Hover). Keine Motion-Bibliothek, um JavaScript zu sparen. `prefers-reduced-motion` wird respektiert. |
-| Formular | Server Action mit Zod-Validierung, Resend für den Versand, Neon optional |
+| Kontakt | Nur E-Mail an info@kovali.ch, kein Formular (seit 22.12.2026). Adresse gegen einfache Adress-Sammler geschützt |
 | Hosting | Vercel (Region Frankfurt), Domain und DNS bei cyon |
 
 ## Lokal starten
 
 ```bash
 npm install
-cp .env.example .env.local   # CONTACT_DRY_RUN=true setzen, dann wird nichts versendet
+cp .env.example .env.local   # für die Website selbst ist keine Variable nötig
 npm run dev                  # http://localhost:3000
 ```
 
@@ -36,7 +36,7 @@ npm run dev                  # http://localhost:3000
 | `npm run start` | Produktions-Build lokal starten |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Routentypen erzeugen und `tsc` ausführen |
-| `npm run check:launch` | Offene Firmen- und Kontaktangaben sowie fehlende Umgebungsvariablen auflisten |
+| `npm run check:launch` | Offene Firmen- und Kontaktangaben auflisten |
 | `npm run brand` | Logo-Dateien neu erzeugen (Python 3 und `fonttools` nötig) |
 
 ## Struktur
@@ -45,12 +45,12 @@ npm run dev                  # http://localhost:3000
 src/
   app/                    Root-Layout, sitemap.ts, robots.ts, manifest.ts, Icons, 404
     (site)/               Öffentliche Website (statisch vorgerendert, eigenes Layout mit Header und Footer)
-      kontakt/actions.ts  Server Action des Kontaktformulars (Unternehmen)
-    api/cron/retention/   Täglicher Lösch-Job für gespeicherte Anfragen (nur mit Neon)
+      leistungen/[slug]/  Eigene Seite pro Leistung
+    api/cron/retention/   Täglicher Lösch-Job für früher über das Formular gespeicherte Anfragen (Neon)
   components/             Layout, Abschnitte, UI-Bausteine, Logo
   config/site.ts          Firmen-, Kontakt- und Rechtsangaben, aktive Logo-Richtung
   content/                Alle Texte: Startseite, Leistungen, Unternehmen, Insights
-  lib/                    SEO und strukturierte Daten, Kontaktformular, Hilfsfunktionen
+  lib/                    SEO und strukturierte Daten, E-Mail-Adresse, Hilfsfunktionen
 brand/                    Logo-Generator und alle drei Logo-Richtungen als SVG
 docs/                     Go-live-Anleitung, Redaktionsplan
 ```
@@ -59,8 +59,8 @@ docs/                     Go-live-Anleitung, Redaktionsplan
 
 - **Firmendaten** (Name, Rechtsform, UID, MWST-Nummer, Adresse, E-Mail, Telefon, Domain): nur in `src/config/site.ts`. Impressum, Footer, Kontaktseite und strukturierte Daten lesen von dort. Werte mit `confirmed: false` meldet `npm run check:launch`.
 - **Markenname**: nur `site.brand` in `src/config/site.ts`. Seiten, Metadaten und strukturierte Daten lesen ihn von dort. Logo-Dateien, Favicon und Teilen-Bild (`public/opengraph-image.jpg`) zeigen den Namen als Grafik und müssen bei einem neuen Namen neu erzeugt werden (siehe `brand/README.md`).
-- **Umfang** (Ferhat Demir, 17.12.2026): Inhalte wie montevia-solutions.ch aufgebaut, nur deren Gliederung, kein Text und kein Design übernommen. Seiten: Start, Leistungen, Über uns, Insights, Kontakt, Impressum, Datenschutz. Keine Leistungsseiten, keine Seite «Zusammenarbeit», kein Menü mit Unterpunkten, keine Werkzeuge oder Tool-Logos.
-- **Leistungen**: `src/content/services.ts`, genau drei: Business Analysis, Requirements Engineering, Testmanagement und Test Engineering. Jede hat Name, einen Satz für die Kachel auf der Startseite (`summary`), eine Einleitung und höchstens sechs Aufgaben für `/leistungen`. Jede Leistung ist dort ein Abschnitt mit dem Slug als Anker (`/leistungen#business-analysis`); die alten Adressen `/leistungen/<slug>` leiten dorthin weiter.
+- **Umfang** (Ferhat Demir, 17.12.2026): Inhalte wie montevia-solutions.ch aufgebaut, nur deren Gliederung, kein Text und kein Design übernommen. Seiten: Start, Leistungen mit je einer eigenen Seite pro Leistung (seit 22.12.2026), Über uns, Insights, Kontakt, Impressum, Datenschutz. Keine Seite «Zusammenarbeit», kein Menü mit Unterpunkten, keine Werkzeuge oder Tool-Logos.
+- **Leistungen**: `src/content/services.ts`, genau drei: Business Analysis, Requirements Engineering, Testmanagement und Test Engineering. Jede hat Name, einen Satz für die Kachel auf der Startseite (`summary`), eine Einleitung und höchstens sechs Aufgaben für `/leistungen` sowie unter `page` den Inhalt ihrer eigenen Seite `/leistungen/<slug>`: Meta-Titel und -Beschreibung, Ausgangslage, was KOVALI übernimmt, was der Kunde erhält, Ablauf, passende Artikel und Schlussaufruf.
 - **Startseite und Über uns**: `src/content/home.ts` und `src/content/about.ts`.
 - **Bilder**: Keine Beispiel- oder Use-Case-Bilder als Titelbilder (Ferhat Demir, 17.12.2026). Ausser dem Porträt des Geschäftsführers nur Text und Linien-Icons.
 - **Insights**: neue Datei in `src/content/insights/` nach dem Muster der bestehenden Artikel anlegen und in `src/content/insights/index.ts` eintragen. Sitemap, Übersicht und strukturierte Daten folgen automatisch.
@@ -77,27 +77,14 @@ docs/                     Go-live-Anleitung, Redaktionsplan
 - Die Website richtet sich nur an Unternehmen: Beratungen, IT-Dienstleister und Endkunden. Kein Personalverleih und keine Stellenvermittlung (beides wäre bewilligungspflichtig), keine ausgeschriebenen Stellen behaupten.
 - Keine Kundenlogos oder Referenzen ohne eigenes Mandat und schriftliche Freigabe.
 
-## Kontaktformular
+## Kontakt per E-Mail
 
-Ablauf in `src/app/(site)/kontakt/actions.ts`:
+Seit dem 22.12.2026 gibt es kein Kontaktformular mehr (zu viel Spam). Anfragen kommen nur per E-Mail an die Adresse aus `site.contact.email` in `src/config/site.ts`.
 
-1. Spamschutz ohne Captcha und ohne Cookies: verstecktes Feld (Honeypot) und ein signiertes Formular-Token (`src/lib/contact/form-token.ts`). Das Formular holt das Token beim ersten Klick oder Tastendruck (`requestFormToken`); der Server misst damit die Ausfüllzeit selbst (mindestens 3 Sekunden, höchstens 24 Stunden). Ohne gültiges Token wird nichts gesendet; dieselbe Anfrage zweimal gesendet ergibt keine zweite E-Mail.
-2. Validierung aller Felder auf dem Server (Zod, `src/lib/contact/schema.ts`) und des optionalen Anforderungsprofils (PDF oder Word bis 4 MB, geprüft am Dateiinhalt, `src/lib/uploads.ts`)
-3. Inhaltsprüfung (`src/lib/contact/spam.ts`): viele Links, Link-Markup, kyrillische oder asiatische Schrift, typische Werbe- und SEO-Texte. Trifft sie zu, wird nichts gesendet und die Person gebeten, direkt an `info@kovali.ch` zu schreiben. So geht auch bei einem Fehlalarm keine Anfrage verloren.
-4. Rate Limit pro Absender (gesalzener IP-Hash, im Speicher und optional in Neon) und für eine Welle von vielen Adressen (höchstens 15 verschiedene Absender pro Stunde je Server-Instanz, 20 in Neon; gezählt werden nur zugestellte Anfragen)
-5. Referenznummer erzeugen, E-Mail über Resend senden (Reply-To an die Absenderin oder den Absender)
-6. Optional in Neon speichern, mit Versandstatus `sent` oder `failed` (nur die Textfelder; ein hochgeladenes Anforderungsprofil geht nur als E-Mail-Anhang mit). Die Tabelle hat eine Spalte `service`: die gewählte Leistung, `mehrere` oder `offen`. Laufzeit, Pensum, Voraussetzungen und bei mehreren Leistungen deren Liste stehen am Anfang von `message`.
-7. Erfolgs- oder Fehlermeldung mit Referenz; bei Fehlern mit Hinweis auf `info@kovali.ch`
-
-Das Formular richtet sich an Unternehmen: Pflicht sind Art der Anfrage, Beschreibung, Unternehmen, Name, E-Mail und die Einwilligung. Freiwillig sind Leistungen (Mehrfachauswahl), Beginn, Laufzeit, Pensum, Arbeitsmodell, Einsatzort, Voraussetzungen, Telefon, Nachricht und das Anforderungsprofil.
-
-API-Schlüssel werden nur auf dem Server gelesen (`src/lib/env.ts`, `server-only`). Das Formular braucht JavaScript für das Spamschutz-Token; ohne JavaScript zeigt es einen Hinweis auf `info@kovali.ch`.
-
-Abgewiesene Anfragen stehen im Vercel-Log als `contact.spam` mit dem Grund (`honeypot`, `token_missing`, `token_invalid`, `token_expired`, `token_too_fast`, `content` mit den Signalen), ohne Inhalt der Anfrage.
-Ohne Resend-Variablen zeigt die Produktion statt des Formulars die E-Mail-Adresse. Preview-Deployments ohne Resend laufen automatisch im Testmodus (`CONTACT_DRY_RUN`): Das Formular ist sichtbar, prüft alles und versendet nichts.
-Vorauswahl per Link: `/kontakt?leistung=business-analysis` oder `/kontakt?anfrage=contracting`.
-
-Wegen des Uploads ist `serverActions.bodySizeLimit` in `next.config.ts` auf 4.5 MB gesetzt, die Obergrenze von Vercel für Anfragen.
+- `src/components/contact/email.tsx`: `EmailLink`, `EmailText` und `CopyButton`. Der Server gibt die Adresse nur in zwei Teilen weiter (`publicEmail()` in `src/content/contact.ts`). Im HTML steht sie deshalb nie am Stück, und der `mailto:`-Link entsteht erst im Browser. Einfache Adress-Sammler, die nur den Quelltext lesen, finden sie so nicht.
+- In strukturierten Daten wird das «@» als `\u0040` geschrieben (`src/components/seo/json-ld.tsx`).
+- Der `mailto:`-Link füllt Betreff und eine Vorlage mit Aufgabe, Start, Dauer, Pensum und Ort (`src/content/contact.ts`).
+- Früher über das Formular gespeicherte Anfragen bleiben in der Tabelle `contact_requests` (Neon) und werden vom täglichen Lösch-Job nach der Frist gelöscht (`CONTACT_RETENTION_DAYS`, Standard 365 Tage). Die Tabelle und ihre Migration gehören zum Admin-Bereich und bleiben.
 
 ## Qualitätssicherung
 
@@ -107,4 +94,4 @@ Vor jedem Merge:
 npm run lint && npm run typecheck && npm run build
 ```
 
-Geprüft beim Aufbau: Build und TypeScript ohne Fehler, ESLint ohne Befund, axe-Prüfung (WCAG 2.2 AA) auf allen Seiten in Desktop- und Mobilbreite ohne Befund, keine horizontale Scrollbar bei 390 px, alle Formularszenarien (Validierung, Honeypot, zu schnelles Absenden, Rate Limit, Versandfehler, Erfolg, Vorauswahl), 404 für unbekannte Seiten.
+Geprüft beim Aufbau: Build und TypeScript ohne Fehler, ESLint ohne Befund, axe-Prüfung (WCAG 2.2 AA) auf allen Seiten in Desktop- und Mobilbreite ohne Befund, keine horizontale Scrollbar bei 390 px, 404 für unbekannte Seiten. Seit 22.12.2026 zusätzlich: Die E-Mail-Adresse steht in keinem ausgelieferten HTML am Stück.

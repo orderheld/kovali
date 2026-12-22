@@ -3,49 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { buttonClass, type ButtonSize, type ButtonVariant } from "@/components/admin/ui";
+import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 
 /** How long "Kopiert" stays visible. */
 const CONFIRM_MS = 2000;
-
-/**
- * Fallback for browsers without the Clipboard API or outside a secure context: copies through
- * a hidden textarea. Returns false when the browser refuses.
- */
-function copyWithTextarea(value: string): boolean {
-  const area = document.createElement("textarea");
-  area.value = value;
-  area.setAttribute("readonly", "");
-  area.style.position = "fixed";
-  area.style.top = "0";
-  area.style.left = "-9999px";
-  area.style.opacity = "0";
-  const active = document.activeElement as HTMLElement | null;
-  document.body.appendChild(area);
-  area.select();
-  area.setSelectionRange(0, value.length);
-  let done = false;
-  try {
-    done = document.execCommand("copy");
-  } catch {
-    done = false;
-  }
-  area.remove();
-  active?.focus();
-  return done;
-}
-
-async function copyText(value: string): Promise<boolean> {
-  if (navigator.clipboard?.writeText && window.isSecureContext) {
-    try {
-      await navigator.clipboard.writeText(value);
-      return true;
-    } catch {
-      // Permission refused or document not focused: try the old way.
-    }
-  }
-  return copyWithTextarea(value);
-}
 
 /**
  * Copies a text to the clipboard with one click and shows "Kopiert" for two seconds. The

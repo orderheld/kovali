@@ -155,6 +155,14 @@ export const site = {
   social: {
     linkedin: null as string | null,
   },
+
+  /**
+   * Token of the HTML-tag verification in Google Search Console (URL-prefix property
+   * https://www.kovali.ch/, added 22.12.2026). It is public by design: Google reads it from the
+   * meta tag on the home page. The domain property kovali.ch is verified by a TXT record at cyon
+   * with the same token. GOOGLE_SITE_VERIFICATION overrides it.
+   */
+  googleSiteVerification: "dWfqNQWelWNKKH7m7eLdevX8giShMO80mhjw6YC9kOM",
 } as const;
 
 /**

@@ -4,7 +4,8 @@ import { isIndexable, site } from "@/config/site";
 import { shareImage } from "@/lib/seo";
 import "./globals.css";
 
-const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
+/** Google Search Console HTML-tag verification (see site.googleSiteVerification). */
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION || site.googleSiteVerification;
 
 /**
  * Geist (sans and mono) for the admin area, defined like the geist package
