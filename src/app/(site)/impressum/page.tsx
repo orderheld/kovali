@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { EmailLink } from "@/components/contact/email";
 import { LegalPage, sectionCounter } from "@/components/sections/legal-page";
 import { legalEntityName, legalFormLabel, site } from "@/config/site";
+import { publicEmail } from "@/content/contact";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -36,7 +38,7 @@ export default function ImpressumPage() {
 
       <h2>{section("Kontakt")}</h2>
       <p>
-        E-Mail: <a href={`mailto:${contact.email.value}`}>{contact.email.value}</a>
+        E-Mail: <EmailLink parts={publicEmail()} />
         {contact.phone.value ? (
           <>
             <br />

@@ -70,8 +70,8 @@ export const site = {
     value:
       (vercelProductionHost?.endsWith(".vercel.app") ? undefined : process.env.NEXT_PUBLIC_SITE_URL) ||
       (vercelProductionHost ? `https://${vercelProductionHost}` : "https://www.kovali.ch"),
-    confirmed: false,
-    note: "Domain noch nicht registriert bzw. bestätigt.",
+    confirmed: true,
+    note: "kovali.ch registriert, Nameserver bei cyon, www.kovali.ch live (DNS geprüft am 22.12.2026).",
   } satisfies Confirmable<string>,
 
   legal: {
@@ -155,6 +155,14 @@ export const site = {
   social: {
     linkedin: null as string | null,
   },
+
+  /**
+   * Token of the HTML-tag verification in Google Search Console (URL-prefix property
+   * https://www.kovali.ch/, added 22.12.2026). It is public by design: Google reads it from the
+   * meta tag on the home page. The domain property kovali.ch is verified by a TXT record at cyon
+   * with the same token. GOOGLE_SITE_VERIFICATION overrides it.
+   */
+  googleSiteVerification: "dWfqNQWelWNKKH7m7eLdevX8giShMO80mhjw6YC9kOM",
 } as const;
 
 /**

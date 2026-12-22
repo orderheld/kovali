@@ -9,15 +9,15 @@ import { responseClause, site } from "@/config/site";
  */
 export const home = {
   meta: {
-    title: `${site.brand} | Business Analysis, Requirements Engineering und Test`,
-    description: `IT-Consulting in der Schweiz: ${site.brand} übernimmt Business Analysis, Requirements Engineering, Testmanagement und Test Engineering in IT-Projekten.`,
+    title: `Business Analyse, Requirements Engineering, Test | ${site.brand}`,
+    description: "Business Analyse, Requirements Engineering und Testmanagement für IT-Projekte in der Schweiz. Für Unternehmen, öffentliche Organisationen und IT-Dienstleister.",
   },
   hero: {
     kicker: "IT-Consulting in der Schweiz",
     /** H1 of the hero. */
     title: "Analyse, Anforderungen und Test für Ihre IT\u2011Projekte",
     lead: "Wir klären mit Ihren Fachbereichen, was eine Software leisten muss, schreiben prüfbare Anforderungen und testen vor dem Go-live, ob sie erfüllt sind.",
-    primary: { label: "Projekt besprechen", href: "/kontakt" },
+    primary: { label: "Anfrage per E-Mail", href: "/kontakt" },
     secondary: { label: "Leistungen ansehen", href: "/leistungen" },
   },
   /** Short introduction with three principles and the link to "Über uns". */
@@ -54,11 +54,11 @@ export const home = {
 } as const;
 
 /**
- * Default closing call to action of `CtaBand` (home and every page without its own copy).
- * The response time appears only once `site.offer.responseWorkingDays` is confirmed.
+ * Default closing call to action of `CtaBand` (home and every page without its own copy). Since
+ * 22.12.2026 it leads straight to an e-mail. The response time appears only once
+ * `site.offer.responseWorkingDays` is confirmed.
  */
 export const contactCta = {
   title: "Sprechen wir über Ihr Vorhaben",
-  text: `Beschreiben Sie kurz Aufgabe, Zeitraum und Pensum. Sie erhalten eine erste Einschätzung${responseClause()}.`,
-  primary: { label: "Kontakt aufnehmen", href: "/kontakt" },
+  text: `Schreiben Sie uns, was ansteht: Aufgabe, Start, Dauer, Pensum und Ort. Sie erhalten eine erste Einschätzung${responseClause()}.`,
 } as const;

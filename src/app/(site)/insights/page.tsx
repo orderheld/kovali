@@ -10,9 +10,9 @@ import { pageMetadata } from "@/lib/seo";
 import { cardFocus, cn, formatDate } from "@/lib/utils";
 
 export const metadata = pageMetadata({
-  title: "Insights – Ratgeber Business Analysis",
+  title: "Fachartikel: Business Analyse, Anforderungen, Test",
   description:
-    "Ratgeber Business Analysis: Fachartikel zu Business Analysis und Requirements Engineering, zu Aufgaben, Abgrenzung und externer Unterstützung in IT-Projekten.",
+    "Fachartikel für IT-Projekte: Business Analyse, Fachkonzept, Akzeptanzkriterien, Testkonzept und wann sich externe Business Analysts oder Testmanager lohnen.",
   path: "/insights",
 });
 
@@ -67,7 +67,7 @@ export default function InsightsPage() {
           { name: "Insights", path: "/insights" },
         ]}
         title="Insights"
-        lead="Fachartikel zu Requirements Engineering und Business Analysis."
+        lead="Fachartikel zu Business Analyse, Requirements Engineering und Test in IT-Projekten."
       />
 
       {featured ? (

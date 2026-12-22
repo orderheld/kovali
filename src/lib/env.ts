@@ -1,44 +1,15 @@
 import "server-only";
 
-const emailVars = Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_TO_EMAIL && process.env.CONTACT_FROM_EMAIL);
-
 /**
- * Server-side configuration. Secrets are only read on the server and are never
- * exposed to the browser (no NEXT_PUBLIC_ prefix). See .env.example.
+ * Server-side configuration of the public site. Secrets are only read on the server and are
+ * never exposed to the browser (no NEXT_PUBLIC_ prefix). See .env.example. The admin area has
+ * its own variables (src/lib/admin/env.ts).
  */
 export const serverEnv = {
-  resendApiKey: process.env.RESEND_API_KEY,
-  /** Recipient of contact requests, e.g. info@kovali.ch */
-  contactTo: process.env.CONTACT_TO_EMAIL,
-  /**
-   * Verified sender, e.g. "KOVALI Website <website@kovali.ch>". The display name is set in the
-   * environment, not from site.brand: update it in Vercel when the brand name changes.
-   */
-  contactFrom: process.env.CONTACT_FROM_EMAIL,
-  /** Optional: Neon Postgres connection string. Without it, requests are only sent by email. */
+  /** Neon Postgres connection string (admin area and the stored requests of the former form). */
   databaseUrl: process.env.DATABASE_URL,
-  /** Secret salt for hashing IP addresses (rate limiting). */
-  ipSalt: process.env.CONTACT_IP_SALT,
-  /**
-   * Optional key for the contact form's spam token (form-token.ts). Without it the token is
-   * signed with a key derived from CONTACT_IP_SALT or RESEND_API_KEY.
-   */
-  formSecret: process.env.CONTACT_FORM_SECRET,
-  /**
-   * Log instead of sending (local tests, preview deployments). Previews without Resend run in
-   * this test mode automatically, so the forms can be tried before e-mail delivery is set up.
-   * Never on the production deployment: a CONTACT_DRY_RUN=true copied to Production would drop
-   * every real request while the visitor is told it arrived.
-   */
-  dryRun:
-    process.env.VERCEL_ENV !== "production" &&
-    (process.env.CONTACT_DRY_RUN === "true" || (process.env.VERCEL_ENV === "preview" && !emailVars)),
   /** Protects the retention cron endpoint. */
   cronSecret: process.env.CRON_SECRET,
-  /** Days after which stored requests are deleted. */
+  /** Days after which requests stored by the former contact form are deleted. */
   retentionDays: Number.parseInt(process.env.CONTACT_RETENTION_DAYS ?? "365", 10) || 365,
 };
-
-export function isEmailConfigured(): boolean {
-  return emailVars;
-}

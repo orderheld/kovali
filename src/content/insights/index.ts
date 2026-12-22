@@ -2,6 +2,10 @@ import type { ArticleBlock, PublishedArticle } from "../types";
 import { article as wasMachtEinBusinessAnalyst } from "./was-macht-ein-business-analyst";
 import { article as baVsRe } from "./business-analysis-vs-requirements-engineering";
 import { article as externerBusinessAnalyst } from "./externer-business-analyst";
+import { article as externerTestmanager } from "./externer-testmanager";
+import { article as testkonzeptErstellen } from "./testkonzept-erstellen";
+import { article as akzeptanzkriterien } from "./akzeptanzkriterien";
+import { article as fachkonzeptItProjekt } from "./fachkonzept-it-projekt";
 
 const WORDS_PER_MINUTE = 200;
 
@@ -40,7 +44,15 @@ export function readingMinutes(blocks: readonly ArticleBlock[]): number {
  * Published articles, newest first. New articles: add a file and list it here. The reading
  * time is computed from the text.
  */
-export const articles: PublishedArticle[] = [wasMachtEinBusinessAnalyst, baVsRe, externerBusinessAnalyst]
+export const articles: PublishedArticle[] = [
+  wasMachtEinBusinessAnalyst,
+  baVsRe,
+  externerBusinessAnalyst,
+  externerTestmanager,
+  testkonzeptErstellen,
+  akzeptanzkriterien,
+  fachkonzeptItProjekt,
+]
   .map((a) => ({ ...a, readingMinutes: readingMinutes(a.blocks) }))
   .sort((a, b) => (b.updatedAt ?? b.publishedAt).localeCompare(a.updatedAt ?? a.publishedAt));
 

@@ -49,9 +49,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      // The contact form and the admin upload files of up to 4 MB (ATTACHMENT_MAX_BYTES,
-      // DOCUMENT_MAX_BYTES). 4.5 MB is also the request body limit of Vercel Functions,
-      // so a larger value would not help.
+      // The admin area uploads files of up to 4 MB (DOCUMENT_MAX_BYTES). 4.5 MB is also the
+      // request body limit of Vercel Functions, so a larger value would not help.
       bodySizeLimit: "4.5mb",
     },
   },
@@ -73,14 +72,11 @@ const nextConfig: NextConfig = {
       { source: "/warum-wir", destination: "/unternehmen", permanent: true },
       { source: "/warum-kovali", destination: "/unternehmen", permanent: true },
       { source: "/branchen", destination: "/unternehmen", permanent: true },
-      // Since 17.12.2026 (scope like montevia-solutions.ch): three services on one page, no service
-      // pages. Each old service URL points to its section. Test Engineering is part of
-      // Testmanagement; Application Management is no longer offered. /zusammenarbeit (Dec 2026)
-      // is folded into "Über uns".
-      { source: "/leistungen/business-analysis", destination: "/leistungen#business-analysis", permanent: true },
-      { source: "/leistungen/requirements-engineering", destination: "/leistungen#requirements-engineering", permanent: true },
-      { source: "/leistungen/test-management", destination: "/leistungen#test-management", permanent: true },
-      { source: "/leistungen/test-engineering", destination: "/leistungen#test-management", permanent: true },
+      // Since 22.12.2026 each service has its own page again (/leistungen/<slug>). Test Engineering
+      // is part of Testmanagement; Application Management is no longer offered. /zusammenarbeit
+      // (Dec 2026) is folded into "Über uns".
+      { source: "/leistungen/test-engineering", destination: "/leistungen/test-management", permanent: true },
+      { source: "/leistungen/testmanagement", destination: "/leistungen/test-management", permanent: true },
       { source: "/leistungen/application-management", destination: "/leistungen", permanent: true },
       { source: "/zusammenarbeit", destination: "/unternehmen", permanent: true },
       // /leistungen is the IT Consulting page: a short URL for cards and LinkedIn, and the old

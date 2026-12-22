@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { EmailLink } from "@/components/contact/email";
 import { Wordmark } from "@/components/brand/wordmark";
 import { Container } from "@/components/ui/container";
 import { site } from "@/config/site";
+import { publicEmail } from "@/content/contact";
 import { footerNav, legalNav } from "@/content/navigation";
 
 /** Year of the build, injected in next.config.ts, so pages stay static. */
@@ -15,7 +17,7 @@ const linkClass = "inline-flex min-h-10 items-center text-[0.9375rem] text-muted
  * (imprint and privacy policy only).
  */
 export function SiteFooter() {
-  const { email } = site.contact;
+  const email = publicEmail();
   return (
     <footer className="border-t border-hairline bg-white">
       <Container className="pb-10 pt-14 md:pt-16">
@@ -39,9 +41,7 @@ export function SiteFooter() {
                 </li>
               ))}
               <li>
-                <a href={`mailto:${email.value}`} className={linkClass}>
-                  {email.value}
-                </a>
+                <EmailLink parts={email} className={linkClass} />
               </li>
             </ul>
           </nav>

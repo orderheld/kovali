@@ -12,7 +12,7 @@ import { listJoin } from "@/lib/utils";
  */
 export const about = {
   meta: {
-    title: "Über uns – Beratung für IT-Projekte",
+    title: "Über uns: Beratung für IT-Projekte in der Schweiz",
     description: `${site.brand} ist ein Beratungsunternehmen für IT-Projekte in der Schweiz. Wer wir sind, wie wir arbeiten und wer Ihr Ansprechpartner ist.`,
   },
 

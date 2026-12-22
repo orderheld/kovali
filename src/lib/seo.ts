@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { absoluteUrl, site } from "@/config/site";
 import { company } from "@/content/company-ref";
+import { services } from "@/content/services";
 import type { Article, Service } from "@/content/types";
 
 interface PageMetaInput {
@@ -98,6 +99,22 @@ export function organizationJsonLd() {
     areaServed: site.areaServed.map((name) => ({ "@type": "Country", name })),
     knowsLanguage: ["de", "fr", "en"],
     knowsAbout: company.knowsAbout,
+    // Inquiries by e-mail only (no form since 22.12.2026). The "@" is escaped in the output (JsonLd).
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      email: site.contact.email.value,
+      availableLanguage: ["de", "fr", "en"],
+      areaServed: site.contact.address.countryCode,
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Leistungen",
+      itemListElement: services.map((s) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", "@id": `${absoluteUrl(`/leistungen/${s.slug}`)}#service`, name: s.name },
+      })),
+    },
     ...(site.social.linkedin ? { sameAs: [site.social.linkedin] } : {}),
   };
 }
@@ -150,9 +167,10 @@ export function serviceJsonLd(service: Service, path: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    "@id": `${absoluteUrl(path)}#service`,
     name: service.name,
     serviceType: service.name,
-    description: service.summary,
+    description: service.page.metaDescription,
     url: absoluteUrl(path),
     provider: { "@id": ORG_ID },
     areaServed: site.areaServed.map((name) => ({ "@type": "Country", name })),

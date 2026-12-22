@@ -1,23 +1,25 @@
+import Link from "next/link";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageBanner } from "@/components/sections/page-banner";
 import { ServiceIcon } from "@/components/sections/service-icon";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { site } from "@/config/site";
 import { serviceHref, services } from "@/content/services";
 import { pageMetadata, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Leistungen – Business Analysis, Requirements Engineering und Test",
-  description: `IT-Consulting von ${site.brand}: Business Analysis, Requirements Engineering, Testmanagement und Test Engineering für IT-Projekte in der Schweiz.`,
+  title: "Leistungen: Business Analyse, Requirements, Test",
+  description: `IT-Consulting von ${site.brand} in der Schweiz: Business Analyse, Requirements Engineering, Testmanagement und Test Engineering für Ihr IT-Projekt. Anfrage per E-Mail.`,
   path: "/leistungen",
 });
 
 /**
- * The three services on one page, scope like montevia-solutions.ch (17.12.2026): page header,
- * then one row per service with the name on the left and the intro and tasks on the right,
- * separated by hairlines, closing band. Each row has the slug as its anchor
- * (/leistungen#business-analysis); the old service pages redirect there.
+ * Overview of the three services: page header, then one row per service with the name on the
+ * left and the intro, the tasks and the link to the service page on the right, separated by
+ * hairlines, closing band. Each row keeps the slug as its anchor (/leistungen#business-analysis),
+ * so links from before 22.12.2026 still land on the right service.
  */
 export default function LeistungenPage() {
   return (
@@ -43,7 +45,9 @@ export default function LeistungenPage() {
               <div className="lg:col-span-5">
                 <ServiceIcon slug={s.slug} />
                 <h2 id={`${s.slug}-title`} className="mt-6 max-w-md text-h2s text-graphite">
-                  {s.name}
+                  <Link href={serviceHref(s.slug)} className="transition-colors hover:text-blue">
+                    {s.name}
+                  </Link>
                 </h2>
               </div>
               <div className="lg:col-span-7">
@@ -56,6 +60,9 @@ export default function LeistungenPage() {
                     </li>
                   ))}
                 </ul>
+                <ButtonLink href={serviceHref(s.slug)} variant="link" className="mt-6">
+                  Mehr zu {s.name}
+                </ButtonLink>
               </div>
             </section>
           ))}
