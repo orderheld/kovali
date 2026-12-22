@@ -139,6 +139,76 @@ describe.skipIf(!url)("database schema", () => {
     await expect(client.query("update login_attempts set kind = 'otp'")).rejects.toThrow(/login_attempts_kind_check/);
   });
 
+  it("adds the mixed billing model with its fields and rules (0001–0007 on an empty database)", async () => {
+    await client.query("delete from documents; delete from activities; delete from contracts; delete from assignments;");
+    const { rows } = await client.query<{ id: string }>("insert into assignments (title, rate_amount) values ('Beispiel', 50) returning id");
+    const a = await client.query("select billing, wage_amount, wage_unit, hours_per_day, allowance_daily, invoicing_party from assignments where id = $1", [rows[0].id]);
+    expect(a.rows[0]).toEqual({ billing: "rechnung", wage_amount: null, wage_unit: "stunde", hours_per_day: null, allowance_daily: "0.00", invoicing_party: null });
+    await client.query(
+      "insert into assignments (title, billing, rate_amount, wage_amount, wage_unit, hours_per_day, allowance_daily, invoicing_party) values ('Gemischt', 'gemischt', 50, 400, 'tag', 8, 20, 'Muster Einzelfirma')",
+    );
+    expect((await client.query("select hours_per_day, wage_amount from assignments where billing = 'gemischt'")).rows).toEqual([{ hours_per_day: "8.00", wage_amount: "400.00" }]);
+    // The constraint keeps its name, so error messages and later migrations can rely on it.
+    const names = await client.query<{ conname: string }>(
+      "select conname from pg_constraint where conrelid = 'assignments'::regclass and contype = 'c' order by conname",
+    );
+    expect(names.rows.map((r) => r.conname)).toEqual(
+      expect.arrayContaining([
+        "assignments_billing_check",
+        "assignments_wage_amount_check",
+        "assignments_wage_unit_check",
+        "assignments_hours_per_day_check",
+        "assignments_allowance_daily_check",
+      ]),
+    );
+    await expect(client.query("insert into assignments (title, billing) values ('X', 'bar')")).rejects.toThrow(/assignments_billing_check/);
+    await expect(client.query("insert into assignments (title, wage_amount) values ('X', 0)")).rejects.toThrow(/assignments_wage_amount_check/);
+    await expect(client.query("insert into assignments (title, wage_unit) values ('X', 'woche')")).rejects.toThrow(/assignments_wage_unit_check/);
+    await expect(client.query("insert into assignments (title, hours_per_day) values ('X', 0)")).rejects.toThrow(/assignments_hours_per_day_check/);
+    await expect(client.query("insert into assignments (title, hours_per_day) values ('X', 24.5)")).rejects.toThrow(/assignments_hours_per_day_check/);
+    await client.query("insert into assignments (title, hours_per_day) values ('Ganzer Tag', 24)");
+    await expect(client.query("insert into assignments (title, allowance_daily) values ('X', -1)")).rejects.toThrow(/assignments_allowance_daily_check/);
+    await client.query("delete from assignments");
+  });
+
+  it("keeps existing assignments when the mixed billing fields arrive (0001–0006, then 0007)", async () => {
+    await client.query("drop schema public cascade; create schema public;");
+    for (const m of migrationsThrough("0006_contact_requests")) await client.query(m.sql);
+    // Before 0007 the third model does not exist yet.
+    await expect(client.query("insert into assignments (title, billing) values ('X', 'gemischt')")).rejects.toThrow(/assignments_billing_check/);
+    await client.query("insert into companies (name, kind) values ('Muster Vermittlung AG', 'auftraggeber')");
+    await client.query(
+      `insert into assignments (title, company_id, status, workload, rate_amount, rate_unit, billing, rate_basis, hours_per_month, expenses_monthly)
+       values ('Business Analyst', 1, 'laufend', 80, 950, 'tag', 'lohn', 'kostensatz', 150, 120)`,
+    );
+    const seven = migrations.findIndex((m) => m.id === "0007_mixed_billing");
+    expect(migrations[seven - 1].id).toBe("0006_contact_requests");
+    for (const m of migrations.slice(seven)) await client.query(m.sql);
+
+    const { rows } = await client.query("select * from assignments");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      title: "Business Analyst",
+      company_id: "1",
+      status: "laufend",
+      workload: 80,
+      rate_amount: "950.00",
+      rate_unit: "tag",
+      billing: "lohn",
+      rate_basis: "kostensatz",
+      hours_per_month: "150.00",
+      expenses_monthly: "120.00",
+      // The new fields with their defaults: 8.4 hours (null), no allowance, no wage part.
+      wage_amount: null,
+      wage_unit: "stunde",
+      hours_per_day: null,
+      allowance_daily: "0.00",
+      invoicing_party: null,
+    });
+    await client.query("update assignments set billing = 'gemischt', wage_amount = 400, wage_unit = 'tag', hours_per_day = 8");
+    await expect(client.query("update assignments set billing = 'bar'")).rejects.toThrow(/assignments_billing_check/);
+  });
+
   it("keeps stored candidates and their data, and still adds the new tables", async () => {
     await client.query("drop schema public cascade; create schema public;");
     for (const m of migrationsThrough("0003_consent_scope_contract_sent")) await client.query(m.sql);

@@ -141,16 +141,29 @@ export const assignments = pgTable(
     endDate: date("end_date", { mode: "string" }),
     /** Percent, 1 to 100. */
     workload: smallint("workload").notNull().default(100),
+    /** The rate ("rechnung", "lohn") or, for "gemischt", the invoice part excl. MWST. */
     rateAmount: numeric("rate_amount", { precision: 10, scale: 2, mode: "number" }),
     rateUnit: text("rate_unit").notNull().default("stunde"),
-    /** billingModels: "rechnung" (invoice via the Einzelfirma) or "lohn" (payroll at the provider). */
+    /**
+     * billingModels: "rechnung" (invoice via the Einzelfirma), "lohn" (payroll at the provider) or
+     * "gemischt" (the same hours partly as a wage, partly by invoice; migration 0007).
+     */
     billing: text("billing").notNull().default("rechnung"),
-    /** rateBases, payroll only: "brutto" (gross wage incl. supplements) or "kostensatz" (provider's total cost per hour). */
+    /** rateBases, for the wage ("lohn", wage part of "gemischt"): "brutto" (gross wage incl. supplements) or "kostensatz" (firm's total cost). */
     rateBasis: text("rate_basis").notNull().default("brutto"),
     /** Optional override of the computed hours per month. */
     hoursPerMonth: numeric("hours_per_month", { precision: 6, scale: 2, mode: "number" }),
     /** Own costs per month that nobody reimburses (travel and the like). */
     expensesMonthly: numeric("expenses_monthly", { precision: 10, scale: 2, mode: "number" }).notNull().default(0),
+    /** "gemischt" only (null otherwise): the wage part per wage_unit, read with rate_basis. */
+    wageAmount: numeric("wage_amount", { precision: 10, scale: 2, mode: "number" }),
+    wageUnit: text("wage_unit").notNull().default("stunde"),
+    /** Hours of one working day for this assignment (day rates, hours from the workload, allowance days); null = 8.4. */
+    hoursPerDay: numeric("hours_per_day", { precision: 4, scale: 2, mode: "number" }),
+    /** "lohn" and "gemischt": tax- and AHV-free allowance per working day (0 for "rechnung"). */
+    allowanceDaily: numeric("allowance_daily", { precision: 10, scale: 2, mode: "number" }).notNull().default(0),
+    /** "rechnung" and "gemischt": which firm sends the invoice, display only (null = the Einzelfirma). */
+    invoicingParty: text("invoicing_party"),
     location: text("location"),
     remote: text("remote"),
     notes: text("notes"),

@@ -1,5 +1,6 @@
 import { formatChf, formatNumber, formatPercent, formatRate } from "./format";
 import {
+  bvgFixedEmployerPercent,
   holidaySupplement,
   OFFICIAL_RATES,
   payrollFromGross,
@@ -11,25 +12,30 @@ import {
   type PayrollRates,
   type PayrollResult,
 } from "./payroll";
-import { HOURS_PER_DAY, toHourly } from "./rates";
+import { hoursPerDayOf, toHourly } from "./rates";
 
 /**
- * Earnings engine: what is left of a rate for Ferhat, in both ways he can be paid.
+ * Earnings engine: what is left of a rate for Ferhat, in the three ways he can be paid.
  *
  * - "rechnung": he invoices through his sole proprietorship (Einzelfirma) and pays AHV,
  *   pension, insurance and running costs himself.
  * - "lohn": a provider (GHR Group, Coopers Group …) employs him; the rate is either his gross
  *   hourly wage including all supplements ("brutto", the usual "all-in" rate) or what the
  *   provider spends per hour in total ("kostensatz").
+ * - "gemischt": the same hours are paid partly as a wage ("lohn", with `wage`) and partly by an
+ *   invoice of the Einzelfirma ("rechnung", with `rate`). Both parts are computed together like
+ *   two assignments on the dashboard (computeEarningsTotal), but with the hours counted once.
  *
  * Pure functions without I/O, used by the dashboard, the assignment pages and the Rechner.
  * All amounts are CHF per year internally and only rounded for display (formatChf).
  * earnings.test.ts checks the results with figures worked out by hand.
  */
 
-export type BillingModel = "rechnung" | "lohn";
+export type BillingModel = "rechnung" | "lohn" | "gemischt";
 export type RateBasis = "brutto" | "kostensatz";
 export type PensionMode = "saeule3a" | "bvg";
+/** How the MWST is settled with the ESTV: effective method or Saldosteuersatz (Art. 37 MWSTG). */
+export type VatMethod = "effektiv" | "saldo";
 export type LineGroup = "sozialversicherung" | "vorsorge" | "versicherung" | "kosten" | "steuern" | "info";
 
 /** Display order and names of the line groups. Lines of group "info" are not subtracted. */
@@ -79,8 +85,13 @@ export interface EarningsSettings {
   otherFixedMonthly: number;
   /** Reserve for income taxes in % of what is left before taxes; 0 hides the line. */
   taxReservePercent: number;
+  /** The Einzelfirma is in the MWST register (a confirmed number in site.ts always wins, see withFirmVat). */
   vatRegistered: boolean;
   vatRate: number;
+  /** "saldo": a fixed share of the turnover incl. MWST goes to the ESTV, no input tax deduction. */
+  vatMethod: VatMethod;
+  /** Saldosteuersatz in % of the turnover including MWST. */
+  vatSaldoRate: number;
 
   // Lohn über Payroll
   /** Provider fee in % of the total cost rate ("kostensatz" only). */
@@ -116,6 +127,8 @@ export const EARNINGS_DEFAULTS: EarningsSettings = {
   taxReservePercent: 0,
   vatRegistered: false,
   vatRate: VAT_RATE_PERCENT,
+  vatMethod: "saldo",
+  vatSaldoRate: 6.2,
   providerFeePercent: 0,
   payroll: OFFICIAL_RATES,
 };
@@ -156,7 +169,11 @@ export const WORKING_DAYS = 260;
 export type EarningsSection = "arbeitszeit" | "ahv" | "vorsorge" | "versicherung" | "kosten" | "mwst" | "lohn" | "lohnBvg" | "lohnFirma";
 
 export const EARNINGS_SECTIONS: readonly { id: EarningsSection; title: string; description: string }[] = [
-  { id: "arbeitszeit", title: "Arbeitszeit", description: "Gilt für beide Modelle. Die Stunden pro Jahr sind Pensum × 8.4 Stunden × Arbeitstage." },
+  {
+    id: "arbeitszeit",
+    title: "Arbeitszeit",
+    description: "Gilt für alle Modelle. Die Stunden pro Jahr sind Pensum × Stunden pro Arbeitstag × Arbeitstage. Ohne eigene Angabe beim Auftrag hat ein Arbeitstag 8.4 Stunden.",
+  },
   {
     id: "ahv",
     title: "Rechnung: AHV, Ausgleichskasse und FAK",
@@ -165,13 +182,22 @@ export const EARNINGS_SECTIONS: readonly { id: EarningsSection; title: string; d
   { id: "vorsorge", title: "Rechnung: Vorsorge", description: "Was du selbst für das Alter zur Seite legst." },
   { id: "versicherung", title: "Rechnung: Versicherungen", description: "Als Selbständiger bist du weder gegen Unfall noch für Krankentaggeld obligatorisch versichert." },
   { id: "kosten", title: "Rechnung: Kosten und Steuern", description: "Fixkosten der Einzelfirma. Die Spesen erfasst du pro Auftrag." },
-  { id: "mwst", title: "MWST", description: "Die MWST stellst du zusätzlich in Rechnung und rechnest sie mit der ESTV ab." },
+  {
+    id: "mwst",
+    title: "MWST",
+    description:
+      "Die MWST stellst du zusätzlich in Rechnung und rechnest sie mit der ESTV ab. Mit dem Saldosteuersatz zahlst du einen festen Teil vom Umsatz inkl. MWST und behältst den Rest.",
+  },
   {
     id: "lohn",
     title: "Lohn: Abzüge",
     description: "Wenn dich ein Anbieter anstellt. Ferien und Feiertage oben bestimmen die Zuschläge im Stundenlohn.",
   },
-  { id: "lohnBvg", title: "Lohn: Pensionskasse (BVG)", description: "Obligatorium (Minimalplan). Viele Pensionskassen versichern mehr." },
+  {
+    id: "lohnBvg",
+    title: "Lohn: Pensionskasse (BVG)",
+    description: "Ohne festen Satz rechnet der Rechner das Obligatorium (Minimalplan). Viele Pensionskassen versichern mehr.",
+  },
   {
     id: "lohnFirma",
     title: "Lohn: Beiträge der Firma",
@@ -253,8 +279,20 @@ export const EARNINGS_FIELDS: readonly EarningsField[] = [
   chf("otherFixedMonthly", "kosten", "Weitere Fixkosten", "CHF/Monat", "Software, Telefon, Geräte."),
   pct("taxReservePercent", "kosten", "Rücklage für Steuern", 60, "In % von dem, was vor Steuern bleibt. 0 blendet die Zeile aus."),
 
-  { key: "vatRegistered", section: "mwst", label: "KOVALI ist MWST-pflichtig", type: "boolean" },
+  { key: "vatRegistered", section: "mwst", label: "Deine Einzelfirma ist MWST-pflichtig", type: "boolean" },
   pct("vatRate", "mwst", "MWST-Satz", 20),
+  {
+    key: "vatMethod",
+    section: "mwst",
+    label: "Abrechnung mit der ESTV",
+    type: "choice",
+    choices: [
+      { value: "effektiv", label: "Effektiv (mit Vorsteuerabzug)" },
+      { value: "saldo", label: "Saldosteuersatz" },
+    ],
+    hint: "Wie bei der ESTV angemeldet.",
+  },
+  pct("vatSaldoRate", "mwst", "Saldosteuersatz", 20, "Nur mit Saldosteuersatz. In % vom Umsatz inkl. MWST."),
 
   { key: "age", section: "lohn", label: "Dein Alter", type: "number", suffix: "Jahre", min: 16, max: 75, integer: true, hint: "Bestimmt die BVG-Altersgutschrift." },
   pct("providerFeePercent", "lohn", "Gebühr des Anbieters", 30, "Nur beim Kostensatz, wenn sie noch nicht abgezogen ist (typisch 1–5 %)."),
@@ -269,6 +307,13 @@ export const EARNINGS_FIELDS: readonly EarningsField[] = [
   { key: "payroll.gavEnabled", section: "lohn", label: "GAV Personalverleih", type: "boolean", hint: "Wenn der Anbieter dich als Personalverleiher anstellt." },
   pct("payroll.gavEmployee", "lohn", "GAV (dein Beitrag)", 5),
 
+  pct(
+    "payroll.bvgFixedEmployeePercent",
+    "lohnBvg",
+    "Pensionskasse fix in % vom Bruttolohn (dein Anteil)",
+    20,
+    "Wenn dein Lohnausweis einen festen Satz zeigt, z. B. bei einem Contractor-Plan. 0 rechnet das BVG-Minimum.",
+  ),
   chf("payroll.bvgEntryThreshold", "lohnBvg", "Eintrittsschwelle", "CHF/Jahr"),
   chf("payroll.bvgCoordinationDeduction", "lohnBvg", "Koordinationsabzug", "CHF/Jahr"),
   chf("payroll.bvgUpperLimit", "lohnBvg", "Oberer Grenzbetrag", "CHF/Jahr"),
@@ -464,11 +509,20 @@ export const EARNINGS_SOURCES: readonly EarningsSource[] = [
   },
   {
     keys: ["vatRegistered", "vatRate"],
-    label: "MWST-pflichtig ab CHF 100’000 Umsatz pro Jahr (Anmeldung innert 30 Tagen), Normalsatz 8.1 %. Saldosteuersatz für Informatik und Beratung 6.2 %",
+    label: "MWST-pflichtig ab CHF 100’000 Umsatz pro Jahr (Anmeldung innert 30 Tagen), Normalsatz 8.1 %",
     kind: "amtlich",
     confidence: "hoch",
     source: "Art. 10 und 14 MWSTG; ESTV, MWST-Sätze",
     url: "https://www.estv.admin.ch/de/mwst-steuersaetze",
+  },
+  {
+    keys: ["vatMethod", "vatSaldoRate"],
+    label:
+      "Saldosteuersatz: An die ESTV geht ein fester Prozentsatz vom Umsatz inkl. MWST, ohne Vorsteuerabzug. Für Informatik und Beratung 6.2 %. Die Methode gilt mindestens 3 Jahre und wird bei der Anmeldung innert 60 Tagen beantragt",
+    kind: "amtlich",
+    confidence: "mittel",
+    source: "ESTV, MWST-Info 12 Saldosteuersätze; Art. 37 MWSTG; Art. 77–96 MWSTV",
+    url: "https://www.estv.admin.ch/de/saldosteuersatz",
   },
   {
     keys: ["age"],
@@ -503,18 +557,28 @@ export function sourcesFor(keys: readonly EarningsFieldKey[]): EarningsSource[] 
 // --- Engine -----------------------------------------------------------------------------------
 
 export interface EarningsInput {
-  /** CHF per hour or per day (8.4 hours). */
+  /**
+   * CHF per hour or per day (a day has `hoursPerDay` hours). "rechnung": the rate excl. MWST;
+   * "lohn": the wage, read with rateBasis; "gemischt": the invoice part excl. MWST (0 = none).
+   */
   rate: number;
   unit: "stunde" | "tag";
   /** 1–100 % of full time. */
   workload: number;
   billing: BillingModel;
-  /** Payroll only. */
+  /** "lohn" and the wage part of "gemischt": gross wage incl. supplements or the firm's cost rate. */
   rateBasis: RateBasis;
   /** Replaces the computed hours per month. */
   hoursPerMonth?: number | null;
-  /** Own costs per month nobody reimburses (travel and the like). */
+  /** Own costs per month nobody reimburses (travel and the like). "gemischt": part of the invoice part. */
   expensesMonthly?: number | null;
+  /** "gemischt" only: the wage part per hour or day, read with rateBasis. */
+  wage?: number | null;
+  wageUnit?: "stunde" | "tag";
+  /** Hours of one working day: day rates, hours from the workload, allowance days. Empty = 8.4. */
+  hoursPerDay?: number | null;
+  /** "lohn" and "gemischt": tax- and AHV-free allowance per working day (e.g. meals). */
+  allowanceDaily?: number | null;
 }
 
 export interface EarningsLine {
@@ -530,15 +594,42 @@ export interface EarningsLine {
   estimate?: "Richtwert" | "Annahme";
 }
 
+/**
+ * One source of the revenue. Keys: "rechnung" (Rechnung ohne MWST), "lohn" (Bruttolohn inkl.
+ * Zuschläge), "kostensatz" (Kostensatz × Stunden), "pauschale" (Spesenpauschale) and
+ * "mwst-vorteil" (MWST-Vorteil Saldosteuersatz). The parts add up to revenue.year.
+ */
+export interface RevenuePart {
+  key: string;
+  label: string;
+  month: number;
+  year: number;
+  note?: string;
+}
+
 export interface Earnings {
-  model: BillingModel | "gemischt";
+  /** "gemischt" for a "gemischt" input and for totals over several models. */
+  model: BillingModel;
+  /** Basis of the wage part(s); null without one or with different bases. */
   rateBasis: RateBasis | null;
   hoursPerMonth: number;
+  /** Worked hours; a "gemischt" assignment counts its hours once. */
   hoursPerYear: number;
   hoursOverridden: boolean;
-  revenue: { month: number; year: number; hourly: number; label: string };
+  /**
+   * `hourly` is the revenue ÷ hoursPerYear. `label` names the one part's model ("Umsatz ohne
+   * MWST", "Bruttolohn inkl. Zuschläge", "Kostensatz × Stunden"), else "Einnahmen" ("Einnahmen
+   * aller Aufträge" for several assignments). `parts` has at least one entry.
+   */
+  revenue: { month: number; year: number; hourly: number; label: string; parts: RevenuePart[] };
   lines: EarningsLine[];
   net: { month: number; year: number; hourly: number };
+  /**
+   * What the firm pays per hour in total, without MWST (also the info line "allin"): invoice part
+   * + gross wage + employer contributions + allowance, or invoice part + cost rate. Null when no
+   * wage is involved (an invoice alone costs the firm the rate).
+   */
+  allInHourly: number | null;
   notices: string[];
 }
 
@@ -552,14 +643,23 @@ function line(key: string, label: string, group: LineGroup, percent: number | nu
   return { key, label, group, percent, month: year / 12, year, ...extra };
 }
 
+function part(key: string, label: string, year: number, note?: string): RevenuePart {
+  return { key, label, month: year / 12, year, ...(note ? { note } : {}) };
+}
+
+const sumYear = (items: readonly { year: number }[]) => items.reduce((a, x) => a + x.year, 0);
+
 /** Working days per year after vacation and public holidays: 260 − 25 − 9 = 226 by default. */
 export function workingDaysPerYear(s: Pick<EarningsSettings, "vacationWeeks" | "publicHolidays">): number {
   return Math.max(WORKING_DAYS - clamp(s.vacationWeeks, 0, 52) * 5 - clamp(s.publicHolidays, 0, 260), 0);
 }
 
-/** Worked hours per year at a workload: workload × 8.4 h × working days (1’898.4 at 100 %). */
-export function hoursPerYear(workload: number, s: Pick<EarningsSettings, "vacationWeeks" | "publicHolidays">): number {
-  return (clamp(workload, 0, 100) / 100) * HOURS_PER_DAY * workingDaysPerYear(s);
+/**
+ * Worked hours per year at a workload: workload × hours per day × working days (1’898.4 at
+ * 100 % with 8.4 hours, 1’808 with 8 hours). An empty or invalid `hoursPerDay` means 8.4.
+ */
+export function hoursPerYear(workload: number, s: Pick<EarningsSettings, "vacationWeeks" | "publicHolidays">, hoursPerDay?: number | null): number {
+  return (clamp(workload, 0, 100) / 100) * hoursPerDayOf(hoursPerDay) * workingDaysPerYear(s);
 }
 
 /** Payroll rates with the supplements that follow from the vacation weeks and public holidays. */
@@ -589,31 +689,57 @@ export function akAdminPercent(income: number, s: Pick<EarningsSettings, "akAdmi
   return s.akAdminHigh;
 }
 
+/**
+ * MWST on invoiced revenue (excl. MWST) per year. Not registered: all 0. Effective method: the
+ * MWST charged goes to the ESTV (pass-through, input tax is not modelled). Saldosteuersatz: the
+ * ESTV gets revenue × (1 + MWST rate) × Saldosteuersatz; the difference to the MWST charged is
+ * `advantage` (negative when the Saldosteuersatz is high), which is business income.
+ * Example: 100’000 at 8.1 % and 6.2 %: charged 8’100, paid 108’100 × 6.2 % = 6’702.20, advantage 1’397.80.
+ */
+export function vatSettlement(
+  revenueYear: number,
+  s: Pick<EarningsSettings, "vatRegistered" | "vatRate" | "vatMethod" | "vatSaldoRate">,
+): { method: VatMethod | null; charged: number; paid: number; advantage: number } {
+  if (!s.vatRegistered || !(revenueYear > 0)) return { method: null, charged: 0, paid: 0, advantage: 0 };
+  const charged = revenueYear * p(Math.max(s.vatRate, 0));
+  if (s.vatMethod !== "saldo") return { method: "effektiv", charged, paid: charged, advantage: 0 };
+  const paid = (revenueYear + charged) * p(Math.max(s.vatSaldoRate, 0));
+  return { method: "saldo", charged, paid, advantage: charged - paid };
+}
+
 const chfRound = (v: number) => formatChf(v, { round: true });
 
+/** "Einnahmen" for several revenue parts, else the label of the one part's model. */
+const revenueLabelFor = (parts: readonly RevenuePart[], single: string) => (parts.length > 1 ? "Einnahmen" : single);
+
 function finish(
-  base: Omit<Earnings, "lines" | "net" | "notices" | "revenue" | "hoursPerMonth"> & { revenueYear: number; revenueLabel: string },
+  base: Pick<Earnings, "model" | "rateBasis" | "hoursPerYear" | "hoursOverridden"> & { parts: RevenuePart[]; revenueLabel: string },
   lines: EarningsLine[],
   notices: string[],
 ): Earnings {
-  const { revenueYear, revenueLabel, hoursPerYear: hours, ...rest } = base;
+  const { parts, revenueLabel, hoursPerYear: hours, ...rest } = base;
+  const revenueYear = sumYear(parts);
   const deductions = lines.filter((l) => l.group !== "info").reduce((a, l) => a + l.year, 0);
   const netYear = revenueYear - deductions;
   return {
     ...rest,
     hoursPerYear: hours,
     hoursPerMonth: hours / 12,
-    revenue: { month: revenueYear / 12, year: revenueYear, hourly: hours > 0 ? revenueYear / hours : 0, label: revenueLabel },
+    revenue: { month: revenueYear / 12, year: revenueYear, hourly: hours > 0 ? revenueYear / hours : 0, label: revenueLabel, parts },
     lines,
     net: { month: netYear / 12, year: netYear, hourly: hours > 0 ? netYear / hours : 0 },
+    allInHourly: null,
     notices,
   };
 }
 
-/** Rücklage für Steuern on what is left before taxes (pushed only when the setting is above 0). */
-function pushTaxReserve(lines: EarningsLine[], revenueYear: number, s: EarningsSettings) {
+/**
+ * Rücklage für Steuern on what is left before taxes (pushed only when the setting is above 0).
+ * `taxableYear` is the revenue without the tax-free allowance.
+ */
+function pushTaxReserve(lines: EarningsLine[], taxableYear: number, s: EarningsSettings) {
   if (!(s.taxReservePercent > 0)) return;
-  const beforeTax = revenueYear - lines.filter((l) => l.group !== "info").reduce((a, l) => a + l.year, 0);
+  const beforeTax = taxableYear - lines.filter((l) => l.group !== "info").reduce((a, l) => a + l.year, 0);
   lines.push(
     line("steuern", "Rücklage für Steuern", "steuern", s.taxReservePercent, Math.max(beforeTax, 0) * p(s.taxReservePercent), {
       note: "auf dem Einkommen nach allen Abzügen",
@@ -623,6 +749,7 @@ function pushTaxReserve(lines: EarningsLine[], revenueYear: number, s: EarningsS
 }
 
 interface InvoiceBase {
+  /** Invoiced revenue excl. MWST per year. */
   revenueYear: number;
   expensesYear: number;
   hoursYear: number;
@@ -631,14 +758,16 @@ interface InvoiceBase {
 
 /**
  * Invoice via the Einzelfirma. The contribution-liable income is the profit before the own
- * social contributions (revenue − expenses − fixed costs), less half of voluntary BVG
- * contributions; the Ausgleichskasse grosses the tax figure up the same way (Art. 9 AHVG).
+ * social contributions (revenue + MWST advantage − expenses − fixed costs), less half of
+ * voluntary BVG contributions; the Ausgleichskasse grosses the tax figure up the same way
+ * (Art. 9 AHVG).
  */
 function invoiceEarnings(b: InvoiceBase, s: EarningsSettings, { pensionFund = false }: { pensionFund?: boolean } = {}): Earnings {
   const lines: EarningsLine[] = [];
   const notices: string[] = [];
+  const vat = vatSettlement(b.revenueYear, s);
   const fixedYear = Math.max(s.liabilityYearly, 0) + Math.max(s.fiduciaryYearly, 0) + Math.max(s.otherFixedMonthly, 0) * 12;
-  const profit = b.revenueYear - b.expensesYear - fixedYear;
+  const profit = b.revenueYear + vat.advantage - b.expensesYear - fixedYear;
   const earned = Math.max(profit, 0);
   const bvgYear = s.pensionMode === "bvg" ? earned * p(Math.max(s.pensionPercent, 0)) : 0;
   const ahvIncome = Math.max(profit - bvgYear / 2, 0);
@@ -709,23 +838,35 @@ function invoiceEarnings(b: InvoiceBase, s: EarningsSettings, { pensionFund = fa
   if (s.fiduciaryYearly > 0) lines.push(line("treuhand", "Treuhand und Steuererklärung", "kosten", null, s.fiduciaryYearly, { estimate: "Annahme" }));
   if (s.otherFixedMonthly > 0) lines.push(line("fixkosten", "Weitere Fixkosten", "kosten", null, s.otherFixedMonthly * 12));
   if (b.expensesYear > 0) lines.push(line("spesen", "Eigene Spesen", "kosten", null, b.expensesYear, { note: "nicht vergütet" }));
-  pushTaxReserve(lines, b.revenueYear, s);
 
-  if (s.vatRegistered) {
+  const parts = [part("rechnung", "Rechnung ohne MWST", b.revenueYear)];
+  const saldoText = `${formatPercent(s.vatSaldoRate)} vom Umsatz inkl. MWST`;
+  if (vat.advantage > 0) {
+    parts.push(part("mwst-vorteil", "MWST-Vorteil Saldosteuersatz", vat.advantage, `${formatPercent(s.vatRate)} verrechnet, ${saldoText} an die ESTV`));
+  } else if (vat.advantage < 0) {
     lines.push(
-      line("mwst", `MWST ${formatPercent(s.vatRate)} auf deinen Rechnungen`, "info", s.vatRate, b.revenueYear * p(s.vatRate), {
-        note: "kommt auf die Rechnung dazu, abgerechnet mit der ESTV",
+      line("mwst-saldo", "MWST-Nachteil Saldosteuersatz", "steuern", null, -vat.advantage, {
+        note: `${saldoText} an die ESTV ist mehr als die verrechneten ${formatPercent(s.vatRate)}`,
       }),
     );
-  } else if (b.revenueYear > VAT_THRESHOLD) {
+  }
+  pushTaxReserve(lines, sumYear(parts), s);
+
+  if (vat.method) {
+    lines.push(
+      line("mwst", `MWST ${formatPercent(s.vatRate)} auf deinen Rechnungen`, "info", s.vatRate, vat.charged, {
+        note: vat.method === "saldo" ? `davon gehen ${chfRound(vat.paid)} pro Jahr an die ESTV (${saldoText})` : "kommt auf die Rechnung dazu, abgerechnet mit der ESTV",
+      }),
+    );
+  } else if (!s.vatRegistered && b.revenueYear > VAT_THRESHOLD) {
     // The figures are a run rate, not the real turnover of a year: worded as a projection.
     notices.push(
-      `Aufs Jahr hochgerechnet sind das ${chfRound(b.revenueYear)} Umsatz. Ab ${chfRound(VAT_THRESHOLD)} Umsatz im Jahr wird KOVALI MWST-pflichtig. Kläre mit der ESTV, ab wann, und melde dich dann innert 30 Tagen an. Danach kommen ${formatPercent(s.vatRate)} MWST auf deine Rechnungen.`,
+      `Aufs Jahr hochgerechnet sind das ${chfRound(b.revenueYear)} Umsatz. Ab ${chfRound(VAT_THRESHOLD)} Umsatz im Jahr wird deine Einzelfirma MWST-pflichtig. Kläre mit der ESTV, ab wann, und melde dich dann innert 30 Tagen an. Danach kommen ${formatPercent(s.vatRate)} MWST auf deine Rechnungen.`,
     );
   }
 
   return finish(
-    { model: "rechnung", rateBasis: null, hoursPerYear: b.hoursYear, hoursOverridden: b.hoursOverridden, revenueYear: b.revenueYear, revenueLabel: "Umsatz ohne MWST" },
+    { model: "rechnung", rateBasis: null, hoursPerYear: b.hoursYear, hoursOverridden: b.hoursOverridden, parts, revenueLabel: revenueLabelFor(parts, "Umsatz ohne MWST") },
     lines,
     notices,
   );
@@ -749,6 +890,12 @@ const payrollEstimates: Record<string, EarningsLine["estimate"]> = { uvgNbu: "An
 
 function bvgNote(pr: PayrollResult, rates: PayrollRates, share: "du" | "beide"): string {
   if (!pr.bvg.applies) return "unter der Eintrittsschwelle";
+  if (pr.bvg.fixedPercent !== null) {
+    const firm = formatPercent(bvgFixedEmployerPercent(rates));
+    return share === "du"
+      ? `fester Satz ${formatPercent(pr.bvg.fixedPercent)} vom Bruttolohn, die Firma zahlt ${firm} dazu`
+      : `fester Satz vom Bruttolohn: Firma ${firm}, du ${formatPercent(pr.bvg.fixedPercent)}`;
+  }
   const yours = 100 - clamp(rates.bvgEmployerShare, 0, 100);
   return `koordinierter Lohn ${chfRound(pr.bvg.coordinatedSalary)}, ${formatPercent(pr.bvg.savingsPercent)} Altersgutschrift + ${formatPercent(rates.bvgRiskPercent)} Risiko${
     share === "du" ? `, davon ${formatPercent(yours)} du` : ""
@@ -774,26 +921,50 @@ function sides(key: string, r: PayrollRates): { firm: number; you: number } | nu
       return { firm: r.uvgBu, you: 0 };
     case "uvgNbu":
       return { firm: 0, you: r.uvgNbu };
+    case "bvg":
+      return r.bvgFixedEmployeePercent > 0 ? { firm: bvgFixedEmployerPercent(r), you: r.bvgFixedEmployeePercent } : null;
     default:
       return null;
   }
 }
 
-function payrollEarnings(input: EarningsInput, rateHourly: number, hoursYear: number, hoursOverridden: boolean, expensesYear: number, s: EarningsSettings): Earnings | null {
+interface PayrollBase {
+  /** The wage amount per hour: gross wage incl. supplements ("brutto") or the firm's cost rate ("kostensatz"). */
+  rateHourly: number;
+  rateBasis: RateBasis;
+  hoursYear: number;
+  hoursOverridden: boolean;
+  expensesYear: number;
+  /** Tax- and AHV-free allowance per year. */
+  allowanceYear: number;
+}
+
+/**
+ * Payroll at a provider. "brutto": the allowance is paid on top of the wage without deductions.
+ * "kostensatz": the cost rate pays the provider's fee, the allowance and the wage with the
+ * employer contributions. Also returns what the firm spends in total (all-in, per year).
+ * Null when the cost rate does not cover fee and allowance.
+ */
+function payrollEarnings(b: PayrollBase, s: EarningsSettings): { earnings: Earnings; allInYear: number } | null {
   const rates = payrollRatesFor(s);
+  const hoursYear = b.hoursYear;
   const hoursMonth = hoursYear / 12;
+  const allowanceYear = Math.max(b.allowanceYear, 0);
   const lines: EarningsLine[] = [];
   const notices: string[] = [];
-  const revenueYear = rateHourly * hoursYear;
-  const cost = input.rateBasis === "kostensatz";
+  const cost = b.rateBasis === "kostensatz";
   let pr: PayrollResult;
+  let parts: RevenuePart[];
+  let allInYear: number;
 
   if (cost) {
     const fee = clamp(s.providerFeePercent, 0, 99);
-    const plan = wageFromRate({ rate: rateHourly, unit: "stunde", retainedPercent: fee, hoursPerMonth: hoursMonth, age: s.age }, rates);
+    const costYear = b.rateHourly * hoursYear;
+    const budgetHourly = b.rateHourly * (1 - p(fee)) - allowanceYear / hoursYear;
+    const plan = wageFromRate({ rate: budgetHourly, unit: "stunde", retainedPercent: 0, hoursPerMonth: hoursMonth, age: s.age }, rates);
     if (!plan) return null;
     pr = plan.payroll;
-    if (fee > 0) lines.push(line("lohn-gebuehr", "Gebühr des Anbieters", "kosten", fee, revenueYear * p(fee), { estimate: "Annahme" }));
+    if (fee > 0) lines.push(line("lohn-gebuehr", "Gebühr des Anbieters", "kosten", fee, costYear * p(fee), { estimate: "Annahme" }));
     for (const l of pr.lines) {
       const amount = (l.employer + l.employee) * hoursYear;
       if (!(amount > 0)) continue;
@@ -815,16 +986,18 @@ function payrollEarnings(input: EarningsInput, rateHourly: number, hoursYear: nu
     }
     lines.push(
       line("lohn-brutto", "Dein Bruttolohn", "info", null, pr.grossHourly * hoursYear, {
-        note: `${formatChf(pr.grossHourly)} pro Stunde, nach den Beiträgen der Firma`,
+        note: `${formatChf(pr.grossHourly)} pro Stunde, nach den Beiträgen der Firma${allowanceYear > 0 ? " und der Spesenpauschale" : ""}`,
       }),
     );
+    parts = [part("kostensatz", "Kostensatz × Stunden", costYear - allowanceYear, allowanceYear > 0 ? "ohne Spesenpauschale" : undefined)];
+    allInYear = costYear;
   } else {
-    pr = payrollFromGross({ grossHourly: rateHourly, hoursPerMonth: hoursMonth, age: s.age }, rates);
+    pr = payrollFromGross({ grossHourly: b.rateHourly, hoursPerMonth: hoursMonth, age: s.age }, rates);
     for (const l of pr.lines) {
       const amount = l.employee * hoursYear;
       if (!(amount > 0)) continue;
       const capped = (l.key === "alv" && pr.grossAnnual > rates.alvMaxSalary) || (l.key === "uvgNbu" && pr.grossAnnual > rates.uvgMaxSalary);
-      const percent = l.key === "ktg" ? rates.ktgEmployee : l.key === "gav" ? rates.gavEmployee : l.key === "bvg" ? null : l.percent;
+      const percent = l.key === "ktg" ? rates.ktgEmployee : l.key === "gav" ? rates.gavEmployee : l.key === "bvg" ? pr.bvg.fixedPercent : l.percent;
       const note = l.key === "bvg" ? bvgNote(pr, rates, "du") : capped ? `nur bis ${chfRound(l.key === "alv" ? rates.alvMaxSalary : rates.uvgMaxSalary)} Jahreslohn` : undefined;
       lines.push(line(`lohn-${l.key}`, l.label, payrollGroups[l.key] ?? "sozialversicherung", percent, amount, { note, estimate: payrollEstimates[l.key] }));
     }
@@ -833,7 +1006,10 @@ function payrollEarnings(input: EarningsInput, rateHourly: number, hoursYear: nu
         note: "zahlt die Firma zusätzlich zu deinem Lohn",
       }),
     );
+    parts = [part("lohn", "Bruttolohn inkl. Zuschläge", pr.grossHourly * hoursYear)];
+    allInYear = (pr.grossHourly + pr.employerContributions) * hoursYear + allowanceYear;
   }
+  if (allowanceYear > 0) parts.push(part("pauschale", "Spesenpauschale", allowanceYear, "steuer- und AHV-frei"));
 
   lines.push(
     line("lohn-ferien", "Im Lohn enthalten: Ferienentschädigung", "info", rates.holidayPercent, pr.holiday * hoursYear, {
@@ -844,86 +1020,124 @@ function payrollEarnings(input: EarningsInput, rateHourly: number, hoursYear: nu
   if (rates.thirteenthEnabled) {
     lines.push(line("lohn-13", "Im Lohn enthalten: 13. Monatslohn", "info", rates.thirteenthPercent, pr.thirteenth * hoursYear));
   }
-  if (expensesYear > 0) lines.push(line("spesen", "Eigene Spesen", "kosten", null, expensesYear, { note: "nicht vergütet" }));
-  pushTaxReserve(lines, revenueYear, s);
+  if (b.expensesYear > 0) lines.push(line("spesen", "Eigene Spesen", "kosten", null, b.expensesYear, { note: "nicht vergütet" }));
+  pushTaxReserve(lines, sumYear(parts) - allowanceYear, s);
   if (!pr.bvg.applies && s.age >= 25 && s.age <= 65) {
     notices.push(`Der Jahreslohn liegt unter der BVG-Eintrittsschwelle von ${chfRound(rates.bvgEntryThreshold)}: keine Pensionskasse.`);
   }
 
-  return finish(
+  const earnings = finish(
     {
       model: "lohn",
       rateBasis: cost ? "kostensatz" : "brutto",
       hoursPerYear: hoursYear,
-      hoursOverridden,
-      revenueYear,
-      revenueLabel: cost ? "Kostensatz × Stunden" : "Bruttolohn inkl. Zuschläge",
+      hoursOverridden: b.hoursOverridden,
+      parts,
+      revenueLabel: revenueLabelFor(parts, cost ? "Kostensatz × Stunden" : "Bruttolohn inkl. Zuschläge"),
     },
     lines,
     notices,
   );
+  return { earnings, allInYear };
 }
 
+/** One assignment, ready for the engine. */
 interface Prepared {
-  rateHourly: number;
+  billing: BillingModel;
   hoursYear: number;
   hoursOverridden: boolean;
+  hoursPerDay: number;
   expensesYear: number;
+  /** Invoice part per hour excl. MWST; null without one. */
+  invoiceHourly: number | null;
+  /** Wage part per hour (gross wage or cost rate); null without one. */
+  wageHourly: number | null;
+  rateBasis: RateBasis;
+  /** Allowance per year; 0 without a wage part. Days = hours ÷ hours per day. */
+  allowanceYear: number;
 }
+
+const positive = (v: number | null) => (v !== null && Number.isFinite(v) && v > 0 ? v : null);
 
 function prepare(input: EarningsInput, s: EarningsSettings): Prepared | null {
-  const rateHourly = toHourly(input.rate, input.unit);
-  if (rateHourly === null || !(rateHourly > 0) || !Number.isFinite(rateHourly)) return null;
+  const hoursPerDay = hoursPerDayOf(input.hoursPerDay);
+  const rateHourly = positive(toHourly(input.rate, input.unit, hoursPerDay));
+  const billing: BillingModel = input.billing === "lohn" || input.billing === "gemischt" ? input.billing : "rechnung";
+  const invoiceHourly = billing === "lohn" ? null : rateHourly;
+  const wageHourly = billing === "lohn" ? rateHourly : billing === "gemischt" ? positive(toHourly(input.wage ?? null, input.wageUnit ?? "stunde", hoursPerDay)) : null;
+  if (invoiceHourly === null && wageHourly === null) return null;
   const override = input.hoursPerMonth !== null && input.hoursPerMonth !== undefined && input.hoursPerMonth > 0 ? input.hoursPerMonth : null;
-  const hoursYear = override !== null ? override * 12 : hoursPerYear(clamp(input.workload, 1, 100), s);
-  if (!(hoursYear > 0)) return null;
+  const hoursYear = override !== null ? override * 12 : hoursPerYear(clamp(input.workload, 1, 100), s, hoursPerDay);
+  if (!(hoursYear > 0) || !Number.isFinite(hoursYear)) return null;
   const expenses = input.expensesMonthly && input.expensesMonthly > 0 ? input.expensesMonthly : 0;
-  return { rateHourly, hoursYear, hoursOverridden: override !== null, expensesYear: expenses * 12 };
-}
-
-/** What is left of one rate. Null when the rate is missing or not positive. */
-export function computeEarnings(input: EarningsInput, s: EarningsSettings): Earnings | null {
-  const x = prepare(input, s);
-  if (!x) return null;
-  if (input.billing === "rechnung") {
-    return invoiceEarnings({ revenueYear: x.rateHourly * x.hoursYear, expensesYear: x.expensesYear, hoursYear: x.hoursYear, hoursOverridden: x.hoursOverridden }, s);
-  }
-  return payrollEarnings(input, x.rateHourly, x.hoursYear, x.hoursOverridden, x.expensesYear, s);
+  const allowanceDaily = wageHourly !== null && input.allowanceDaily && input.allowanceDaily > 0 && Number.isFinite(input.allowanceDaily) ? input.allowanceDaily : 0;
+  return {
+    billing,
+    hoursYear,
+    hoursOverridden: override !== null,
+    hoursPerDay,
+    expensesYear: expenses * 12,
+    invoiceHourly,
+    wageHourly,
+    rateBasis: input.rateBasis === "kostensatz" ? "kostensatz" : "brutto",
+    allowanceYear: (allowanceDaily * hoursYear) / hoursPerDay,
+  };
 }
 
 /**
- * Several assignments at once (the dashboard). Invoiced assignments share one Einzelfirma, so
- * their revenue is added up first: AHV with its scale, the FAK ceiling and the fixed costs count
- * once. Payroll assignments are separate employments and are computed one by one; when one of
- * them insures him in a pension fund, the Einzelfirma's Säule 3a is capped at the small amount.
- * Lines with the same key are added up. With both models, labels that occur twice (AHV/IV/EO,
- * Krankentaggeld …) say where they come from: «(Einzelfirma)» or «(Lohn)».
+ * The engine behind computeEarnings and computeEarningsTotal. Every assignment is split into an
+ * invoice part and a wage part (one of them for "rechnung" and "lohn", both for "gemischt",
+ * with the same hours). Invoice parts share one Einzelfirma: their revenue is added up first, so
+ * AHV with its scale, the FAK ceiling and the fixed costs count once. Wage parts are separate
+ * employments, computed one by one; when one of them insures him in a pension fund, the
+ * Einzelfirma's Säule 3a is capped at the small amount. Lines with the same key are added up.
+ * With both kinds of parts, labels that occur twice (AHV/IV/EO, Krankentaggeld …) say where they
+ * come from: «(Einzelfirma)» or «(Lohn)». Hours count once per assignment.
  */
-export function computeEarningsTotal(inputs: EarningsInput[], s: EarningsSettings): Earnings | null {
-  const parts: Earnings[] = [];
-  const invoice = { revenueYear: 0, expensesYear: 0, hoursYear: 0, hoursOverridden: false, count: 0 };
+function combine(inputs: readonly EarningsInput[], s: EarningsSettings): Earnings | null {
+  const items: { x: Prepared; payroll: { earnings: Earnings; allInYear: number } | null }[] = [];
   for (const input of inputs) {
-    if (input.billing === "rechnung") {
-      const x = prepare(input, s);
-      if (!x) continue;
-      invoice.revenueYear += x.rateHourly * x.hoursYear;
-      invoice.expensesYear += x.expensesYear;
-      invoice.hoursYear += x.hoursYear;
-      invoice.hoursOverridden ||= x.hoursOverridden;
-      invoice.count++;
-    } else {
-      const e = computeEarnings(input, s);
-      if (e) parts.push(e);
+    const x = prepare(input, s);
+    if (!x) continue;
+    let payroll: (typeof items)[number]["payroll"] = null;
+    if (x.wageHourly !== null) {
+      payroll = payrollEarnings(
+        {
+          rateHourly: x.wageHourly,
+          rateBasis: x.rateBasis,
+          hoursYear: x.hoursYear,
+          hoursOverridden: x.hoursOverridden,
+          // With an invoice part, own expenses belong to the Einzelfirma.
+          expensesYear: x.invoiceHourly === null ? x.expensesYear : 0,
+          allowanceYear: x.allowanceYear,
+        },
+        s,
+      );
+      // A cost rate that does not cover fee and allowance leaves the whole assignment out.
+      if (!payroll) continue;
     }
+    items.push({ x, payroll });
   }
-  const pensionFund = parts.some((e) => e.model === "lohn" && e.lines.some((l) => l.key === "lohn-bvg" && l.year > 0));
-  if (invoice.count) parts.unshift(invoiceEarnings(invoice, s, { pensionFund }));
-  if (!parts.length) return null;
-  if (parts.length === 1) return parts[0];
+  if (!items.length) return null;
 
+  const payrolls = items.flatMap((i) => (i.payroll ? [i.payroll] : []));
+  const parts: Earnings[] = payrolls.map((pp) => pp.earnings);
+  const pensionFund = parts.some((e) => e.lines.some((l) => l.key === "lohn-bvg" && l.year > 0));
+  const invoice: InvoiceBase = { revenueYear: 0, expensesYear: 0, hoursYear: 0, hoursOverridden: false };
+  const invoiceItems = items.filter((i) => i.x.invoiceHourly !== null);
+  for (const { x } of invoiceItems) {
+    invoice.revenueYear += x.invoiceHourly! * x.hoursYear;
+    invoice.expensesYear += x.expensesYear;
+    invoice.hoursYear += x.hoursYear;
+    invoice.hoursOverridden ||= x.hoursOverridden;
+  }
+  if (invoiceItems.length) parts.unshift(invoiceEarnings(invoice, s, { pensionFund }));
+
+  const several = items.length > 1;
   const byKey = new Map<string, EarningsLine>();
-  for (const part of parts) {
-    for (const l of part.lines) {
+  const partsByKey = new Map<string, RevenuePart>();
+  for (const e of parts) {
+    for (const l of e.lines) {
       const prev = byKey.get(l.key);
       if (!prev) {
         byKey.set(l.key, { ...l });
@@ -934,33 +1148,72 @@ export function computeEarningsTotal(inputs: EarningsInput[], s: EarningsSetting
       if (prev.percent !== l.percent) prev.percent = null;
       if (prev.note !== l.note) prev.note = undefined;
     }
+    for (const rp of e.revenue.parts) {
+      const prev = partsByKey.get(rp.key);
+      if (!prev) {
+        partsByKey.set(rp.key, { ...rp });
+        continue;
+      }
+      prev.month += rp.month;
+      prev.year += rp.year;
+      if (prev.note !== rp.note) delete prev.note;
+    }
   }
   const order = LINE_GROUPS.map((g) => g.id);
   const lines = [...byKey.values()].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
-  const revenueYear = parts.reduce((a, e) => a + e.revenue.year, 0);
-  const hours = parts.reduce((a, e) => a + e.hoursPerYear, 0);
-  const models = new Set(parts.map((e) => e.model));
-  if (models.size > 1) {
+  if (invoiceItems.length && payrolls.length) {
     const seen = new Map<string, number>();
     for (const l of lines) seen.set(l.label, (seen.get(l.label) ?? 0) + 1);
     for (const l of lines) if ((seen.get(l.label) ?? 0) > 1) l.label = `${l.label} ${l.key.startsWith("lohn-") ? "(Lohn)" : "(Einzelfirma)"}`;
   }
-  const bases = new Set(parts.map((e) => e.rateBasis));
-  return finish(
+
+  const hours = items.reduce((a, i) => a + i.x.hoursYear, 0);
+  let allInYear: number | null = null;
+  if (payrolls.length) {
+    allInYear = invoice.revenueYear + payrolls.reduce((a, pp) => a + pp.allInYear, 0);
+    lines.push(
+      line("allin", several ? "Kosten die Firmen insgesamt (all-in)" : "Kostet die Firma insgesamt (all-in)", "info", null, allInYear, {
+        note: `${formatChf(hours > 0 ? allInYear / hours : 0)} pro Stunde ohne MWST`,
+      }),
+    );
+  }
+
+  const billings = new Set(items.map((i) => i.x.billing));
+  const bases = new Set(parts.filter((e) => e.model === "lohn").map((e) => e.rateBasis));
+  const revenueParts = [...partsByKey.values()];
+  const result = finish(
     {
-      model: models.size === 1 ? parts[0].model : "gemischt",
-      rateBasis: bases.size === 1 ? parts[0].rateBasis : null,
+      model: billings.size === 1 ? items[0].x.billing : "gemischt",
+      rateBasis: bases.size === 1 ? [...bases][0] : null,
       hoursPerYear: hours,
-      hoursOverridden: parts.some((e) => e.hoursOverridden),
-      revenueYear,
-      revenueLabel: models.size === 1 && bases.size === 1 ? parts[0].revenue.label : "Einnahmen aller Aufträge",
+      hoursOverridden: items.some((i) => i.x.hoursOverridden),
+      parts: revenueParts,
+      revenueLabel: revenueParts.length === 1 ? parts[0].revenue.label : several ? "Einnahmen aller Aufträge" : "Einnahmen",
     },
     lines,
     [...new Set(parts.flatMap((e) => e.notices))],
   );
+  return { ...result, allInHourly: allInYear !== null && hours > 0 ? allInYear / hours : null };
 }
 
-/** The earnings input of a stored assignment; null without a rate. */
+/**
+ * What is left of one assignment. Null when it has no usable rate ("gemischt": neither an
+ * invoice part nor a wage part above 0).
+ */
+export function computeEarnings(input: EarningsInput, s: EarningsSettings): Earnings | null {
+  return combine([input], s);
+}
+
+/**
+ * Several assignments at once (the dashboard): see combine(). Invoiced parts share one
+ * Einzelfirma, wage parts are separate employments, a "gemischt" assignment contributes one part
+ * of each with its hours counted once. Assignments without a usable rate are left out.
+ */
+export function computeEarningsTotal(inputs: EarningsInput[], s: EarningsSettings): Earnings | null {
+  return combine(inputs, s);
+}
+
+/** The earnings input of a stored assignment; null without a rate (and, for "gemischt", without a wage). */
 export function assignmentEarningsInput(a: {
   rateAmount: number | null;
   rateUnit: string;
@@ -969,16 +1222,27 @@ export function assignmentEarningsInput(a: {
   rateBasis: string;
   hoursPerMonth: number | null;
   expensesMonthly: number | null;
+  wageAmount?: number | null;
+  wageUnit?: string | null;
+  hoursPerDay?: number | null;
+  allowanceDaily?: number | null;
 }): EarningsInput | null {
-  if (a.rateAmount === null || !(a.rateAmount > 0)) return null;
+  const billing: BillingModel = a.billing === "lohn" ? "lohn" : a.billing === "gemischt" ? "gemischt" : "rechnung";
+  const rate = a.rateAmount !== null && a.rateAmount > 0 ? a.rateAmount : null;
+  const wage = billing === "gemischt" && a.wageAmount !== null && a.wageAmount !== undefined && a.wageAmount > 0 ? a.wageAmount : null;
+  if (rate === null && wage === null) return null;
   return {
-    rate: a.rateAmount,
+    rate: rate ?? 0,
     unit: a.rateUnit === "tag" ? "tag" : "stunde",
     workload: a.workload,
-    billing: a.billing === "lohn" ? "lohn" : "rechnung",
+    billing,
     rateBasis: a.rateBasis === "kostensatz" ? "kostensatz" : "brutto",
     hoursPerMonth: a.hoursPerMonth,
     expensesMonthly: a.expensesMonthly,
+    wage,
+    wageUnit: a.wageUnit === "tag" ? "tag" : "stunde",
+    hoursPerDay: a.hoursPerDay ?? null,
+    allowanceDaily: billing === "rechnung" ? 0 : (a.allowanceDaily ?? 0),
   };
 }
 
@@ -988,7 +1252,7 @@ export function assignmentEarningsInput(a: {
  * taxes and the labels must say so.
  */
 export function netTaxNote(e: Pick<Earnings, "lines">): "vor Steuern" | "nach Steuer-Rücklage" {
-  return e.lines.some((l) => l.group === "steuern") ? "nach Steuer-Rücklage" : "vor Steuern";
+  return e.lines.some((l) => l.key === "steuern") ? "nach Steuer-Rücklage" : "vor Steuern";
 }
 
 /** "Bleibt dir vor Steuern" or "Bleibt dir nach Steuer-Rücklage". */
@@ -996,8 +1260,9 @@ export function netLabel(e: Pick<Earnings, "lines">): string {
   return `Bleibt dir ${netTaxNote(e)}`;
 }
 
-/** Short name of the model, e.g. "Rechnung" or "Lohn, Kostensatz". */
+/** Short name of the model, e.g. "Rechnung", "Lohn, Kostensatz" or "Lohn und Rechnung". */
 export function modelLabel(billing: string, rateBasis?: string | null): string {
+  if (billing === "gemischt") return "Lohn und Rechnung";
   if (billing !== "lohn") return "Rechnung";
   return rateBasis === "kostensatz" ? "Lohn, Kostensatz" : "Lohn, brutto";
 }

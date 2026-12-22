@@ -1,4 +1,4 @@
-import { HOURS_PER_DAY, toHourly } from "./rates";
+import { hoursPerDayOf, toHourly } from "./rates";
 
 /**
  * Wage calculation for the payroll model ("Lohn über Payroll"): a provider such as GHR Group or
@@ -57,6 +57,12 @@ export interface PayrollRates {
   bvgRiskPercent: number;
   /** Employer share of the BVG contributions, at least 50 % (Art. 66 BVG). */
   bvgEmployerShare: number;
+  /**
+   * Pension plan with a fixed employee contribution in % of the gross wage (e.g. a contractor
+   * plan, as shown on the payslip). 0 computes the statutory minimum plan above instead. The
+   * employer pays employee × share ÷ (100 − share) with bvgEmployerShare (50 % = the same).
+   */
+  bvgFixedEmployeePercent: number;
 
   /** GAV Personalverleih contributions (Vollzug, Weiterbildung, Sozialfonds). */
   gavEnabled: boolean;
@@ -92,6 +98,7 @@ export const OFFICIAL_RATES: PayrollRates = {
   bvgCredit55: 18,
   bvgRiskPercent: 2,
   bvgEmployerShare: 50,
+  bvgFixedEmployeePercent: 0,
   gavEnabled: false,
   gavEmployer: 0.4,
   gavEmployee: 0.4,
@@ -207,6 +214,12 @@ export const RATE_SOURCES: RateSource[] = [
     kind: "annahme",
     source: "Richtwert; massgebend ist der Vorsorgeplan der Pensionskasse",
   },
+  {
+    keys: ["bvgFixedEmployeePercent"],
+    label: "Fester Pensionskassen-Beitrag in % vom Bruttolohn, wenn der Vorsorgeplan ihn so festlegt. 0 rechnet das BVG-Minimum. Die Firma zahlt mindestens gleich viel",
+    kind: "annahme",
+    source: "Deine Lohnabrechnung oder dein Vorsorgeausweis; Art. 66 BVG (SR 831.40)",
+  },
 ];
 
 /** Ferienentschädigung for n weeks: holiday days ÷ (260 working days − holiday days). */
@@ -270,7 +283,11 @@ export interface PayrollResult {
   /** Approximate net wage before withholding tax (Quellensteuer). */
   netHourly: number;
   netMonthly: number;
-  bvg: { coordinatedSalary: number; savingsPercent: number; annualTotal: number; applies: boolean };
+  /**
+   * Pension fund per year. With a fixed plan (bvgFixedEmployeePercent > 0), fixedPercent is the
+   * employee's percentage and coordinatedSalary and savingsPercent are 0.
+   */
+  bvg: { coordinatedSalary: number; savingsPercent: number; annualTotal: number; applies: boolean; fixedPercent: number | null };
 }
 
 /** BVG savings credit for an age: none below 25 (risk cover only) and above 65. */
@@ -311,11 +328,7 @@ export function payrollFromBase(scenario: PayrollScenario, rates: PayrollRates):
   const alvBase = Math.min(grossAnnual, rates.alvMaxSalary);
   const uvgBase = Math.min(grossAnnual, rates.uvgMaxSalary);
 
-  const age = Math.round(scenario.age);
-  const coordinated = age >= 18 && age <= 65 ? coordinatedSalary(grossAnnual, rates) : 0;
-  const savings = bvgSavingsPercent(age, rates);
-  const bvgAnnual = coordinated * p(savings + rates.bvgRiskPercent);
-  const employerShare = clamp(rates.bvgEmployerShare, 0, 100) / 100;
+  const bvg = bvgAnnual(grossAnnual, scenario.age, rates);
 
   const ahv = grossHourly * p(rates.ahvIvEo);
   const lines: PayrollLine[] = [
@@ -344,10 +357,10 @@ export function payrollFromBase(scenario: PayrollScenario, rates: PayrollRates):
     {
       key: "bvg",
       label: "BVG (Pensionskasse)",
-      percent: null,
-      employer: perHour(bvgAnnual * employerShare),
-      employee: perHour(bvgAnnual * (1 - employerShare)),
-      note: coordinated > 0 ? undefined : "unter der Eintrittsschwelle oder ausserhalb des BVG-Alters",
+      percent: bvg.fixedPercent,
+      employer: perHour(bvg.employer),
+      employee: perHour(bvg.employee),
+      note: bvg.fixedPercent !== null ? "fester Satz vom Bruttolohn" : bvg.applies ? undefined : "unter der Eintrittsschwelle oder ausserhalb des BVG-Alters",
     },
   ];
   if (rates.gavEnabled) {
@@ -380,8 +393,51 @@ export function payrollFromBase(scenario: PayrollScenario, rates: PayrollRates):
     employerCostMonthly: employerCostHourly * hoursMonth,
     netHourly,
     netMonthly: netHourly * hoursMonth,
-    bvg: { coordinatedSalary: coordinated, savingsPercent: savings, annualTotal: bvgAnnual, applies: coordinated > 0 },
+    bvg: { coordinatedSalary: bvg.coordinated, savingsPercent: bvg.savings, annualTotal: bvg.employer + bvg.employee, applies: bvg.applies, fixedPercent: bvg.fixedPercent },
   };
+}
+
+/** Highest employer share used with a fixed employee percentage; 100 % would make it infinite. */
+const FIXED_PLAN_MAX_EMPLOYER_SHARE = 90;
+
+/**
+ * Employer's pension contribution in % of the gross wage under a fixed plan:
+ * bvgFixedEmployeePercent × share ÷ (100 − share), e.g. 3 % at 50 % = 3 %, at 60 % = 4.5 %.
+ * 0 without a fixed plan.
+ */
+export function bvgFixedEmployerPercent(rates: PayrollRates): number {
+  const fixed = clamp(rates.bvgFixedEmployeePercent ?? 0, 0, 100);
+  if (!(fixed > 0)) return 0;
+  const share = Math.min(clamp(rates.bvgEmployerShare, 0, 100), FIXED_PLAN_MAX_EMPLOYER_SHARE);
+  return (fixed * share) / (100 - share);
+}
+
+/**
+ * Pension fund contributions per year for a gross annual wage.
+ *
+ * - Minimum plan (bvgFixedEmployeePercent 0): coordinated salary × (savings credit for the age +
+ *   risk), split by bvgEmployerShare. Nothing below the entry threshold or outside age 18–65.
+ * - Fixed plan: the employee pays bvgFixedEmployeePercent of the gross wage, the employer
+ *   employee × share ÷ (100 − share), so 50 % means the same amount on both sides.
+ */
+export function bvgAnnual(
+  grossAnnual: number,
+  ageInput: number,
+  rates: PayrollRates,
+): { employer: number; employee: number; coordinated: number; savings: number; applies: boolean; fixedPercent: number | null } {
+  const fixed = clamp(rates.bvgFixedEmployeePercent ?? 0, 0, 100);
+  if (fixed > 0) {
+    const gross = Math.max(grossAnnual, 0);
+    const employee = gross * (fixed / 100);
+    const employer = gross * (bvgFixedEmployerPercent(rates) / 100);
+    return { employer, employee, coordinated: 0, savings: 0, applies: employee > 0, fixedPercent: fixed };
+  }
+  const age = Math.round(ageInput);
+  const coordinated = age >= 18 && age <= 65 ? coordinatedSalary(grossAnnual, rates) : 0;
+  const savings = bvgSavingsPercent(age, rates);
+  const total = coordinated * ((savings + rates.bvgRiskPercent) / 100);
+  const employerShare = clamp(rates.bvgEmployerShare, 0, 100) / 100;
+  return { employer: total * employerShare, employee: total * (1 - employerShare), coordinated, savings, applies: coordinated > 0, fixedPercent: null };
 }
 
 /**
@@ -404,12 +460,12 @@ export interface WagePlan {
   retainedPercent: number;
 }
 
-function planFor(payroll: PayrollResult, rateHourly: number, hoursMonth: number): WagePlan {
+function planFor(payroll: PayrollResult, rateHourly: number, hoursMonth: number, hoursPerDay: number): WagePlan {
   const retainedHourly = rateHourly - payroll.employerCostHourly;
   return {
     payroll,
     rateHourly,
-    rateDaily: rateHourly * HOURS_PER_DAY,
+    rateDaily: rateHourly * hoursPerDay,
     retainedHourly,
     retainedMonthly: retainedHourly * hoursMonth,
     retainedPercent: rateHourly > 0 ? (retainedHourly / rateHourly) * 100 : 0,
@@ -420,13 +476,16 @@ function planFor(payroll: PayrollResult, rateHourly: number, hoursMonth: number)
  * From a total cost rate to the wage ("Kostensatz"): the provider receives `rate` per hour,
  * keeps `retainedPercent` as its fee and spends the rest on salary plus employer contributions. Finds the
  * highest base wage whose employer cost fits that budget. The cost grows with the wage (with a
- * step at the BVG entry threshold), so a bisection finds it reliably.
+ * step at the BVG entry threshold), so a bisection finds it reliably. The pension fund follows
+ * the rates, so a fixed plan (bvgFixedEmployeePercent) is taken into account as well. A daily
+ * rate is divided by `hoursPerDay` (default 8.4).
  */
 export function wageFromRate(
-  input: { rate: number; unit: "stunde" | "tag"; retainedPercent: number; hoursPerMonth: number; age: number },
+  input: { rate: number; unit: "stunde" | "tag"; retainedPercent: number; hoursPerMonth: number; age: number; hoursPerDay?: number | null },
   rates: PayrollRates,
 ): WagePlan | null {
-  const rateHourly = toHourly(input.rate, input.unit);
+  const hoursPerDay = hoursPerDayOf(input.hoursPerDay);
+  const rateHourly = toHourly(input.rate, input.unit, hoursPerDay);
   if (rateHourly === null || !(rateHourly > 0) || !(input.retainedPercent < 100)) return null;
   const budget = rateHourly * (1 - input.retainedPercent / 100);
   const scenario = (base: number) => ({ baseHourly: base, hoursPerMonth: input.hoursPerMonth, age: input.age });
@@ -437,7 +496,7 @@ export function wageFromRate(
     if (payrollFromBase(scenario(mid), rates).employerCostHourly <= budget) lo = mid;
     else hi = mid;
   }
-  return planFor(payrollFromBase(scenario(lo), rates), rateHourly, input.hoursPerMonth);
+  return planFor(payrollFromBase(scenario(lo), rates), rateHourly, input.hoursPerMonth, hoursPerDay);
 }
 
 // --- helpers ------------------------------------------------------------------------------

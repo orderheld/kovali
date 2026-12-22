@@ -143,6 +143,62 @@ describe.skipIf(!url)("assignments, earnings settings and dashboard (database)",
     expect(await deleteAssignment(aid)).toMatchObject({ status: "error" });
   });
 
+  it("stores an assignment paid partly as a wage and partly by invoice, and cleans up on a model change", async () => {
+    const { createAssignment, updateAssignment } = await import("@/app/admin/(app)/auftraege/actions");
+    const { getAssignment, listAssignments } = await import("@/lib/admin/data/assignments");
+    const { assignmentEarningsInput, computeEarnings, EARNINGS_DEFAULTS } = await import("@/lib/admin/earnings");
+
+    const mixed = {
+      title: "Requirements Engineer",
+      status: "laufend",
+      workload: 100,
+      rateAmount: "50",
+      rateUnit: "stunde",
+      billing: "gemischt",
+      rateBasis: "brutto",
+      wageAmount: "400",
+      wageUnit: "tag",
+      hoursPerDay: "8",
+      allowanceDaily: "20",
+      invoicingParty: "Muster Einzelfirma",
+      hoursPerMonth: "",
+      expensesMonthly: "",
+    };
+    // The wage part is required once the invoice part has a rate.
+    expect(await createAssignment(idle, form({ ...mixed, wageAmount: "" }))).toMatchObject({ status: "error", errors: { wageAmount: "Bitte auch den Lohnteil eingeben." } });
+    expect(await createAssignment(idle, form(mixed))).toBeUndefined();
+    const row = await one<{ id: string }>("select id, billing, wage_amount, wage_unit, hours_per_day, allowance_daily, invoicing_party from assignments where title = 'Requirements Engineer'");
+    expect(row).toMatchObject({ billing: "gemischt", wage_amount: "400.00", wage_unit: "tag", hours_per_day: "8.00", allowance_daily: "20.00", invoicing_party: "Muster Einzelfirma" });
+    const id = Number(row.id);
+
+    // The list rows and the detail carry everything the engine needs: 1’808 hours, counted once.
+    const listed = (await listAssignments({ status: "alle" })).find((a) => a.id === id)!;
+    expect(listed).toMatchObject({ wageAmount: 400, wageUnit: "tag", hoursPerDay: 8, allowanceDaily: 20, invoicingParty: "Muster Einzelfirma" });
+    const e = computeEarnings(assignmentEarningsInput(listed)!, EARNINGS_DEFAULTS)!;
+    expect(e.model).toBe("gemischt");
+    expect(e.hoursPerYear).toBe(1808);
+    expect(e.revenue.year).toBe(185_320);
+    expect((await getAssignment(id))?.assignment).toMatchObject({ billing: "gemischt", wageAmount: 400, hoursPerDay: 8 });
+
+    // Switching to a wage drops the wage part and the invoicing party, keeps the allowance.
+    expect(await updateAssignment(id, idle, form({ ...mixed, billing: "lohn" }))).toBeUndefined();
+    expect(await one("select wage_amount, wage_unit, allowance_daily, invoicing_party, hours_per_day from assignments where id = $1", [id])).toEqual({
+      wage_amount: null,
+      wage_unit: "stunde",
+      allowance_daily: "20.00",
+      invoicing_party: null,
+      hours_per_day: "8.00",
+    });
+    // Switching to an invoice drops the allowance and keeps the invoicing party.
+    expect(await updateAssignment(id, idle, form({ ...mixed, billing: "rechnung" }))).toBeUndefined();
+    expect(await one("select wage_amount, allowance_daily, invoicing_party from assignments where id = $1", [id])).toEqual({
+      wage_amount: null,
+      allowance_daily: "0.00",
+      invoicing_party: "Muster Einzelfirma",
+    });
+    await client.query("delete from activities; delete from assignments;");
+  });
+
   it("saves the earnings settings, reads them back and resets them", async () => {
     const { saveEarningsSettings, clearEarningsSettings } = await import("@/app/admin/(app)/rechner/actions");
     const { loadEarningsSettings } = await import("@/lib/admin/data/earnings");

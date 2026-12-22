@@ -585,6 +585,23 @@ create index if not exists contact_requests_ip_hash_created_at_idx on contact_re
 create index if not exists contact_requests_created_at_idx on contact_requests (created_at);
 `,
   },
+  {
+    // Third billing model "gemischt": the same hours paid partly as a wage (wage_amount,
+    // wage_unit, read with rate_basis) and partly by an invoice of the Einzelfirma (rate_amount).
+    // hours_per_day replaces the 8.4 hours of a working day (null = 8.4); allowance_daily is a
+    // tax- and AHV-free allowance per working day (wage models only); invoicing_party says which
+    // firm sends the invoice (display only). Existing rows keep their values.
+    id: "0007_mixed_billing",
+    sql: /* sql */ `
+alter table assignments drop constraint if exists assignments_billing_check;
+alter table assignments add constraint assignments_billing_check check (billing in ('rechnung', 'lohn', 'gemischt'));
+alter table assignments add column wage_amount numeric(10,2) check (wage_amount is null or wage_amount > 0);
+alter table assignments add column wage_unit text not null default 'stunde' check (wage_unit in ('stunde', 'tag'));
+alter table assignments add column hours_per_day numeric(4,2) check (hours_per_day is null or (hours_per_day > 0 and hours_per_day <= 24));
+alter table assignments add column allowance_daily numeric(10,2) not null default 0 check (allowance_daily >= 0);
+alter table assignments add column invoicing_party text;
+`,
+  },
 ];
 
 /** The migrations up to and including `id`, in order (for tests of a database at that state). */
