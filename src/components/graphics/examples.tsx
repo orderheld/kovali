@@ -10,7 +10,7 @@ import { Dots, ExampleFigure, Mark, Paper, PaperHead } from "./primitives";
  * caption; none names a client, a tool or a real figure.
  *
  * Line breaks: amounts, ids and short terms are tied with a no-break space (NB) or a
- * non-breaking hyphen (NBH), so «CHF 5000», «F-27» or «E-Mail» never break apart. The drawing
+ * non-breaking hyphen (NBH), so «Variante B», «F-27» or «E-Mail» never break apart. The drawing
  * is hidden from screen readers (the figure's caption describes it), so these characters reach
  * neither assistive technology nor search engines.
  */
@@ -23,7 +23,7 @@ const NBH = "\u2011";
 /* ------------------------------------------------------------------------------------------ */
 
 const criteria = [
-  `Bis CHF${NB}5000 gibt die Teamleitung frei.`,
+  "Bis zur Limite gibt die Teamleitung frei.",
   `Darüber gibt zusätzlich die Bereichsleitung${NB}frei.`,
   "Jede Freigabe wird mit Name und Zeit protokolliert.",
 ];
@@ -112,8 +112,8 @@ export function DecisionCard({ className }: { className?: string }) {
 /* ------------------------------------------------------------------------------------------ */
 
 const testCases = [
-  { id: `TF${NBH}14.1`, name: `Freigabe bis CHF${NB}5000`, result: "done" as const, label: "bestanden" },
-  { id: `TF${NBH}14.2`, name: `Zweite Freigabe über CHF${NB}5000`, result: "done" as const, label: "bestanden" },
+  { id: `TF${NBH}14.1`, name: "Freigabe bis zur Limite", result: "done" as const, label: "bestanden" },
+  { id: `TF${NBH}14.2`, name: "Zweite Freigabe über der Limite", result: "done" as const, label: "bestanden" },
   { id: `TF${NBH}14.3`, name: "Protokoll mit Name und Zeit", result: "defect" as const, label: `Fehler F${NBH}27` },
 ];
 
@@ -260,7 +260,8 @@ function Gateway({ cx, cy, r = 18, mark = true, accent = false }: { cx: number; 
 
 /**
  * The to-be process of the invoice approval in BPMN, modelled like the user story US-14: the
- * team lead approves every invoice; above CHF 5000 the head of department approves as well.
+ * team lead approves every invoice; above the limit the head of department approves as well. The
+ * example names no amount: the daily site check treats any amount in francs as a price.
  * Wide from sm (left to right), narrow below (top to bottom). The text sizes are set for the
  * width each drawing gets, so the labels render at about 12 to 13 px.
  */
@@ -269,7 +270,7 @@ export function ProcessExample({ className }: { className?: string }) {
     <ExampleFigure
       label="Soll-Prozess einer Rechnungsfreigabe"
       className={className}
-      caption="Ein Soll-Prozess in BPMN: Die Rechnung wird erfasst und von der Teamleitung freigegeben. Über CHF 5000 gibt zusätzlich die Bereichsleitung frei, danach ist die Rechnung freigegeben."
+      caption="Ein Soll-Prozess in BPMN: Die Rechnung wird erfasst und von der Teamleitung freigegeben. Über der Limite gibt zusätzlich die Bereichsleitung frei, danach ist die Rechnung freigegeben."
     >
       <Paper className="flex-1 p-4 sm:p-5">
         <PaperHead label="Soll-Prozess" id="BPMN" />
@@ -306,7 +307,7 @@ export function ProcessExample({ className }: { className?: string }) {
               nein
             </text>
             <text x="326" y="168" textAnchor="middle" fontSize="12" className="fill-muted">
-              über CHF 5000?
+              über Limite?
             </text>
             <text x="572" y="160" textAnchor="end" fontSize="12" className="fill-muted">
               freigegeben
@@ -342,7 +343,7 @@ export function ProcessExample({ className }: { className?: string }) {
             über
           </text>
           <text x="86" y="200" textAnchor="end" fontSize="12.5" className="fill-muted">
-            CHF 5000?
+            Limite?
           </text>
           <text x="169" y="180" textAnchor="middle" fontSize="12.5" className="fill-muted">
             ja

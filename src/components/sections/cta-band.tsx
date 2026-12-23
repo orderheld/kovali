@@ -61,7 +61,7 @@ export function CtaBand({
                 parts={email}
                 subject={subject}
                 body={inquiryBody}
-                className="text-blue hover:underline hover:underline-offset-4"
+                className="text-blue underline decoration-blue/35 underline-offset-4 transition-colors hover:decoration-blue"
               />
             </p>
           </div>
