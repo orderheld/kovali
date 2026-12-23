@@ -17,16 +17,18 @@ export const instant = false;
 
 export const metadata: Metadata = { title: "Rechner" };
 
-/** Positive number below `max` from a search parameter, else null. */
-function amount(value: string | undefined, max: number): number | null {
+/** Positive number below `max` (or up to it with `inclusive`) from a search parameter, else null. */
+function amount(value: string | undefined, max: number, inclusive = false): number | null {
   const n = parseDecimal(value ?? "");
-  return Number.isFinite(n) && n > 0 && n < max ? n : null;
+  return Number.isFinite(n) && n > 0 && (inclusive ? n <= max : n < max) ? n : null;
 }
 
 /**
  * /admin/rechner: "Was bleibt mir?" for a rate, prefilled from ?satz=&einheit=&pensum=&modell=
- * &basis=&stunden=&spesen= (links from assignments and vacancies). ?ansicht=annahmen shows the
- * assumptions with their sources; ?zurueckgesetzt= follows a reset to the defaults.
+ * &basis=&stunden=&spesen=&stundenProTag=&pauschale= (links from assignments and vacancies).
+ * ?modell=gemischt opens the mode "Lohn und Rechnung": satz/einheit is then the invoice part,
+ * ?lohn=&lohneinheit= the wage part, read with basis. ?ansicht=annahmen shows the assumptions
+ * with their sources; ?zurueckgesetzt= follows a reset to the defaults.
  */
 export default async function CalculatorPage({ searchParams }: PageProps<"/admin/rechner">) {
   await requireAdmin();
@@ -37,14 +39,23 @@ export default async function CalculatorPage({ searchParams }: PageProps<"/admin
   const workload = Number(param(sp.pensum));
   const model = param(sp.modell);
   const basis = param(sp.basis);
+  const mixed = model === "gemischt";
+  const satz = amount(param(sp.satz), 100_000);
+  const wage = amount(param(sp.lohn), 100_000);
   const initial: CalculatorInitial = {
-    rate: amount(param(sp.satz), 100_000) ?? 120,
+    mode: mixed ? "gemischt" : "vergleich",
+    // A mixed prefill without an invoice part keeps it empty; the comparison starts at CHF 120.
+    rate: satz ?? (mixed && wage ? null : 120),
     unit: param(sp.einheit) === "tag" ? "tag" : "stunde",
     workload: Number.isInteger(workload) && workload >= 1 && workload <= 100 ? workload : 100,
     billing: model === "lohn" ? "lohn" : "rechnung",
     rateBasis: basis === "kostensatz" ? "kostensatz" : "brutto",
     hoursPerMonth: amount(param(sp.stunden), 400),
     expensesMonthly: amount(param(sp.spesen), 100_000) ?? 0,
+    wage,
+    wageUnit: param(sp.lohneinheit) === "tag" ? "tag" : "stunde",
+    hoursPerDay: amount(param(sp.stundenProTag), 24, true),
+    allowanceDaily: amount(param(sp.pauschale), 10_000, true) ?? 0,
   };
   // A new prefill (another assignment) starts the calculator fresh.
   const calculatorKey = JSON.stringify(initial);
@@ -60,7 +71,7 @@ export default async function CalculatorPage({ searchParams }: PageProps<"/admin
   return (
     <>
       <div className="print:hidden">
-        <PageHeader title="Rechner" description="Was dir von einem Satz bleibt, als Rechnung über deine Einzelfirma oder als Lohn über einen Anbieter." />
+        <PageHeader title="Rechner" description="Was dir von einem Satz bleibt: als Rechnung über deine Einzelfirma, als Lohn über einen Anbieter oder als Lohn und Rechnung zusammen." />
         <Tabs
           items={[
             { label: "Was bleibt mir?", href: "/admin/rechner", active: view === "rechnen" },

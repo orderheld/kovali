@@ -9,6 +9,7 @@ import { loadEarningsSettings } from "@/lib/admin/data/earnings";
 import { mandateOptions } from "@/lib/admin/data/lookups";
 import { parseId } from "@/lib/admin/forms";
 import { displayNo } from "@/lib/admin/format";
+import { kovaliParty } from "@/lib/admin/party";
 import { deleteAssignment, updateAssignment } from "../../actions";
 import { AssignmentForm } from "../../assignment-form";
 
@@ -51,6 +52,7 @@ export default async function EditAssignmentPage({ params }: PageProps<"/admin/a
           contacts={contacts}
           vacancies={vacancies}
           settings={settings}
+          invoicingDefault={kovaliParty().name}
           cancelHref={`/admin/auftraege/${id}`}
           submitLabel="Änderungen speichern"
         />

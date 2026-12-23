@@ -7,9 +7,10 @@ import { requireAdmin } from "@/lib/admin/auth/session";
 import { assignmentStatusCounts, assignmentStatusFilters, listAssignments, type AssignmentStatusFilter } from "@/lib/admin/data/assignments";
 import { loadEarningsSettings } from "@/lib/admin/data/earnings";
 import { listHref, param } from "@/lib/admin/data/query";
-import { assignmentEarningsInput, computeEarnings, formatRate, modelLabel } from "@/lib/admin/earnings";
+import { assignmentEarningsInput, computeEarnings, COST_RATE_TOO_LOW, modelLabel, rateSummary } from "@/lib/admin/earnings";
 import { displayNo, formatChf, todayIso } from "@/lib/admin/format";
 import { assignmentStatuses, labelOf, toneOf } from "@/lib/admin/options";
+import { RateParts } from "../_shared/rate-parts";
 import { SearchBox } from "../_shared/search-box";
 
 /** Admin pages read the session and the database per request and may block. */
@@ -79,6 +80,7 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/admi
                 const input = assignmentEarningsInput(a);
                 const earnings = input ? computeEarnings(input, settings) : null;
                 const period = periodStatus(a, today);
+                const rate = rateSummary(a, earnings);
                 return (
                   <tr key={a.id} className="hover:bg-mist/50">
                     <Td className="min-w-56">
@@ -109,12 +111,25 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/admi
                       ) : null}
                     </Td>
                     <Td align="right" className="whitespace-nowrap">
-                      {formatRate(a.rateAmount, a.rateUnit, true)}
+                      {a.billing === "gemischt" && earnings?.allInHourly ? `${rate.value} all-in` : rate.value}
+                      {rate.parts ? (
+                        <span className="ml-auto block max-w-56 text-xs whitespace-normal text-slate">
+                          <RateParts rates={a} />
+                        </span>
+                      ) : null}
                       <span className="block text-xs text-slate">Pensum {a.workload} %</span>
                     </Td>
                     <Td className="whitespace-nowrap">{modelLabel(a.billing, a.rateBasis)}</Td>
                     <Td align="right" className="font-medium whitespace-nowrap">
-                      {earnings ? formatChf(earnings.net.month, { round: true }) : <span className="font-normal text-slate">Satz fehlt</span>}
+                      {earnings ? (
+                        formatChf(earnings.net.month, { round: true })
+                      ) : input ? (
+                        <span className="font-normal text-red-700" title={COST_RATE_TOO_LOW}>
+                          Kostensatz reicht nicht
+                        </span>
+                      ) : (
+                        <span className="font-normal text-slate">Satz fehlt</span>
+                      )}
                     </Td>
                   </tr>
                 );

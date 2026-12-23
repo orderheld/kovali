@@ -11,12 +11,23 @@ import { runningAssignments } from "@/lib/admin/data/assignments";
 import { dashboardAgenda, NEXT_STEP_DAYS, nextBestStep, setupProgress, vacancyPipeline, type NextBestStep } from "@/lib/admin/data/dashboard";
 import { loadEarningsSettings } from "@/lib/admin/data/earnings";
 import { pinnedSnippets } from "@/lib/admin/data/snippets";
-import { assignmentEarningsInput, computeEarnings, computeEarningsTotal, formatRate, modelLabel, netLabel, type EarningsInput, type EarningsSettings } from "@/lib/admin/earnings";
+import {
+  assignmentEarningsInput,
+  computeEarnings,
+  computeEarningsTotal,
+  COST_RATE_TOO_LOW,
+  modelLabel,
+  netLabel,
+  rateSummary,
+  type EarningsInput,
+  type EarningsSettings,
+} from "@/lib/admin/earnings";
 import { addDaysIso, displayNo, formatChf, formatDate, formatNumber, todayIso } from "@/lib/admin/format";
 import { labelOf, mandateStatuses, type Tone } from "@/lib/admin/options";
 import { dueState, dueTone } from "@/lib/admin/vacancy-rules";
 import { cn } from "@/lib/utils";
 import { EarningsBreakdown } from "./_shared/earnings-breakdown";
+import { RateParts } from "./_shared/rate-parts";
 
 /** Admin pages read the session and the database per request and may block. */
 export const instant = false;
@@ -71,6 +82,8 @@ export default async function DashboardPage() {
   const inputs = withInput.map((x) => x.input).filter((i): i is EarningsInput => i !== null);
   const total = computeEarningsTotal(inputs, settings);
   const withoutRate = withInput.filter((x) => !x.input).map((x) => x.a);
+  // A rate is stored, but the cost rate does not cover fee and allowance: left out of the total as well.
+  const notCovered = withInput.filter((x) => x.input && !computeEarnings(x.input, settings)).map((x) => x.a);
   const pipelineOpen = PIPELINE.reduce((n, s) => n + (pipeline[s] ?? 0), 0);
 
   const hints = [
@@ -168,7 +181,7 @@ export default async function DashboardPage() {
                 <>
                   <div className="grid gap-3 px-5 pt-4 sm:grid-cols-2 xl:grid-cols-4">
                     {current.length === 1 ? (
-                      <StatTile label={rateLabel(current[0])} value={formatRate(current[0].rateAmount, current[0].rateUnit, true)} hint={modelLabel(current[0].billing, current[0].rateBasis)} />
+                      <RateTile a={current[0]} total={total} />
                     ) : (
                       <StatTile label="Stunden pro Monat" value={formatNumber(total.hoursPerMonth, 1)} hint="alle Aufträge zusammen" />
                     )}
@@ -180,23 +193,11 @@ export default async function DashboardPage() {
                     />
                     <StatTile label={`${netLabel(total)} pro Jahr`} value={money(total.net.year)} hint="aufs Jahr hochgerechnet" />
                   </div>
-                  {total.notices.length || withoutRate.length || upcoming.length ? (
+                  {total.notices.length || withoutRate.length || notCovered.length || upcoming.length ? (
                     <div className="space-y-2 px-5 pt-4">
                       {upcoming.length ? <UpcomingNotice rows={upcoming} /> : null}
-                      {withoutRate.length ? (
-                        <Notice tone="amber">
-                          Ohne Satz und darum nicht mitgerechnet:{" "}
-                          {withoutRate.map((a, i) => (
-                            <span key={a.id}>
-                              {i > 0 ? ", " : ""}
-                              <Link href={`/admin/auftraege/${a.id}/bearbeiten`} className="font-medium underline underline-offset-2">
-                                {displayNo.assignment(a.id)} {a.title}
-                              </Link>
-                            </span>
-                          ))}
-                          .
-                        </Notice>
-                      ) : null}
+                      {withoutRate.length ? <LeftOutNotice text="Ohne Satz und darum nicht mitgerechnet:" rows={withoutRate} /> : null}
+                      {notCovered.length ? <LeftOutNotice text={`${COST_RATE_TOO_LOW} Darum nicht mitgerechnet:`} rows={notCovered} /> : null}
                       {total.notices.map((n) => (
                         <Notice key={n} tone="amber">
                           {n}
@@ -208,9 +209,16 @@ export default async function DashboardPage() {
                 </>
               ) : (
                 <CardBody className="space-y-2">
-                  <Notice tone="amber" title="Noch kein Satz erfasst">
-                    Trag beim Auftrag Satz und Abrechnung ein, dann siehst du hier, was dir pro Monat bleibt.
-                  </Notice>
+                  {notCovered.length ? (
+                    <>
+                      <LeftOutNotice text={`${COST_RATE_TOO_LOW} Darum nicht mitgerechnet:`} rows={notCovered} />
+                      {withoutRate.length ? <LeftOutNotice text="Ohne Satz und darum nicht mitgerechnet:" rows={withoutRate} /> : null}
+                    </>
+                  ) : (
+                    <Notice tone="amber" title="Noch kein Satz erfasst">
+                      Trag beim Auftrag Satz und Abrechnung ein, dann siehst du hier, was dir pro Monat bleibt.
+                    </Notice>
+                  )}
                   {upcoming.length ? <UpcomingNotice rows={upcoming} /> : null}
                 </CardBody>
               )}
@@ -376,10 +384,13 @@ export default async function DashboardPage() {
 
 type RunningRow = Awaited<ReturnType<typeof runningAssignments>>[number];
 
-/** What the rate of an assignment means, as a tile label. */
-function rateLabel(a: RunningRow): string {
-  if (a.billing !== "lohn") return "Satz ohne MWST";
-  return a.rateBasis === "kostensatz" ? "Kostensatz" : "Satz all-in";
+/**
+ * The rate of the one running assignment. "gemischt" shows what the firm pays per hour in total
+ * (the total of one assignment is that assignment's own result) with the two parts as hint.
+ */
+function RateTile({ a, total }: { a: RunningRow; total: { allInHourly: number | null } }) {
+  const rate = rateSummary(a, total);
+  return <StatTile label={rate.label} value={rate.value} hint={rate.parts ? <RateParts rates={a} /> : modelLabel(a.billing, a.rateBasis)} />;
 }
 
 /** Facts of the one running assignment: role, firm, end client, period and days left. */
@@ -423,26 +434,60 @@ function UpcomingNotice({ rows }: { rows: RunningRow[] }) {
   );
 }
 
+/** Running assignments the total leaves out, with the reason and a link to edit each. */
+function LeftOutNotice({ text, rows }: { text: string; rows: RunningRow[] }) {
+  return (
+    <Notice tone="amber">
+      {text}{" "}
+      {rows.map((a, i) => (
+        <span key={a.id}>
+          {i > 0 ? ", " : ""}
+          <Link href={`/admin/auftraege/${a.id}/bearbeiten`} className="font-medium underline underline-offset-2">
+            {displayNo.assignment(a.id)} {a.title}
+          </Link>
+        </span>
+      ))}
+      .
+    </Notice>
+  );
+}
+
 /** One row per running assignment when there are several. */
 function AssignmentRows({ rows, settings, today }: { rows: { a: RunningRow; input: EarningsInput | null }[]; settings: EarningsSettings; today: string }) {
   return (
     <ul className="divide-y divide-line border-b border-line">
       {rows.map(({ a, input }) => {
         const e = input ? computeEarnings(input, settings) : null;
+        const rate = rateSummary(a, e);
         const period = periodStatus(a, today);
         return (
           <li key={a.id}>
             <Link href={`/admin/auftraege/${a.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm transition-colors hover:bg-mist/60">
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-1 basis-full sm:basis-0">
                 <span className="block font-medium text-ink">{a.title}</span>
                 <span className="block text-xs text-slate">{[a.companyName, a.endClient, `Pensum ${a.workload} %`].filter(Boolean).join(", ")}</span>
               </span>
-              <span className="text-right whitespace-nowrap">
-                <span className="block text-ink">{formatRate(a.rateAmount, a.rateUnit, true)}</span>
+              <span className="whitespace-nowrap sm:text-right">
+                <span className="block text-ink">{a.billing === "gemischt" && e?.allInHourly ? `${rate.value} all-in` : rate.value}</span>
                 <span className="block text-xs text-slate">{modelLabel(a.billing, a.rateBasis)}</span>
+                {rate.parts ? (
+                  <span className="block max-w-56 text-xs whitespace-normal text-slate sm:ml-auto">
+                    <RateParts rates={a} />
+                  </span>
+                ) : null}
               </span>
               {period ? <Badge tone={period.tone}>{period.text}</Badge> : null}
-              <span className="w-28 text-right font-medium whitespace-nowrap text-ink">{e ? `${money(e.net.month)}` : <span className="font-normal text-slate">Satz fehlt</span>}</span>
+              <span className="ml-auto w-28 text-right font-medium whitespace-nowrap text-ink">
+                {e ? (
+                  `${money(e.net.month)}`
+                ) : input ? (
+                  <span className="font-normal whitespace-normal text-red-700" title={COST_RATE_TOO_LOW}>
+                    Kostensatz reicht nicht
+                  </span>
+                ) : (
+                  <span className="font-normal text-slate">Satz fehlt</span>
+                )}
+              </span>
             </Link>
           </li>
         );

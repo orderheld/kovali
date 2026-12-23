@@ -56,14 +56,24 @@ export function addMonthsIso(iso: string, months: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-const chf = new Intl.NumberFormat("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const chfRound = new Intl.NumberFormat("de-CH", { maximumFractionDigits: 0 });
-const pct = new Intl.NumberFormat("de-CH", { maximumFractionDigits: 2 });
+/**
+ * A de-CH number format with ’ between the thousands, like the amounts written out in the texts
+ * ("CHF 60’500"). Newer ICU versions (Node 22.24, current browsers) write ' there, older ones ’:
+ * one fixed character keeps the pages consistent and server and browser render the same text.
+ */
+function swissNumber(options: Intl.NumberFormatOptions): (value: number) => string {
+  const fmt = new Intl.NumberFormat("de-CH", options);
+  return (value) => fmt.format(value).replace(/'/g, "’");
+}
+
+const chf = swissNumber({ minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const chfRound = swissNumber({ maximumFractionDigits: 0 });
+const pct = swissNumber({ maximumFractionDigits: 2 });
 
 /** CHF 1’234.50 */
 export function formatChf(amount: number | null | undefined, opts: { round?: boolean } = {}): string {
   if (amount === null || amount === undefined || Number.isNaN(amount)) return "–";
-  return `CHF ${(opts.round ? chfRound : chf).format(amount)}`;
+  return `CHF ${(opts.round ? chfRound : chf)(amount)}`;
 }
 
 /**
@@ -76,14 +86,15 @@ export function formatRate(amount: number | null | undefined, unit: string | nul
   return `${formatChf(amount, { round: short && Number.isInteger(amount) })} ${per}`;
 }
 
+/** 1’234.5 (at most `digits` decimals); 0 digits for counts. */
 export function formatNumber(value: number | null | undefined, digits = 2): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "–";
-  return new Intl.NumberFormat("de-CH", { maximumFractionDigits: digits }).format(value);
+  return swissNumber({ maximumFractionDigits: digits })(value);
 }
 
 export function formatPercent(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "–";
-  return `${pct.format(value)} %`;
+  return `${pct(value)} %`;
 }
 
 /** Display numbers: A-0012 (Auftrag), M-0007 (Vakanz, table mandates), F-0003 (Firma), T-0004 (Textbaustein). */

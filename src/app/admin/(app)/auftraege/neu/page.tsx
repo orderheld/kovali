@@ -10,6 +10,7 @@ import { mandateOptions } from "@/lib/admin/data/lookups";
 import { param } from "@/lib/admin/data/query";
 import { parseId } from "@/lib/admin/forms";
 import { displayNo, todayIso } from "@/lib/admin/format";
+import { kovaliParty } from "@/lib/admin/party";
 import { parseDecimal } from "@/lib/admin/payroll";
 import { createAssignment } from "../actions";
 import { AssignmentForm, type AssignmentValues } from "../assignment-form";
@@ -17,12 +18,19 @@ import { AssignmentForm, type AssignmentValues } from "../assignment-form";
 /** Admin pages read the session and the database per request and may block. */
 export const instant = false;
 
+/** A number above 0 and at most `max` from a search parameter, else null. */
+function between(value: string | undefined, max: number): number | null {
+  const n = parseDecimal(value ?? "");
+  return Number.isFinite(n) && n > 0 && n <= max ? n : null;
+}
+
 export const metadata: Metadata = { title: "Neuer Auftrag" };
 
 /**
  * Prefill: ?vakanz=<id> takes title, company, contact, end client, rate, workload, period and
  * place from the vacancy; ?firma=<id> sets the company; ?satz=&einheit=&pensum=&modell=&basis=
- * come from the Rechner.
+ * &stunden=&spesen= come from the Rechner, for "gemischt" also ?lohn=&lohneinheit= (wage part),
+ * and for every model ?stundenProTag=&pauschale=&rechnungUeber=. Values out of range are ignored.
  */
 export default async function NewAssignmentPage({ searchParams }: PageProps<"/admin/auftraege/neu">) {
   await requireAdmin();
@@ -49,9 +57,24 @@ export default async function NewAssignmentPage({ searchParams }: PageProps<"/ad
   const workload = Number(param(sp.pensum));
   if (!prefill && Number.isInteger(workload) && workload >= 1 && workload <= 100) values.workload = workload;
   const model = param(sp.modell);
-  if (model === "lohn" || model === "rechnung") values.billing = model;
+  if (model === "lohn" || model === "rechnung" || model === "gemischt") values.billing = model;
   const basis = param(sp.basis);
   if (basis === "kostensatz" || basis === "brutto") values.rateBasis = basis;
+  const wage = between(param(sp.lohn), 100_000);
+  if (wage !== null) {
+    values.wageAmount = wage;
+    values.wageUnit = param(sp.lohneinheit) === "tag" ? "tag" : "stunde";
+  }
+  const hours = between(param(sp.stunden), 400);
+  if (hours !== null) values.hoursPerMonth = hours;
+  const expenses = between(param(sp.spesen), 1_000_000);
+  if (expenses !== null) values.expensesMonthly = expenses;
+  const hoursPerDay = between(param(sp.stundenProTag), 24);
+  if (hoursPerDay !== null) values.hoursPerDay = hoursPerDay;
+  const allowance = between(param(sp.pauschale), 10_000);
+  if (allowance !== null) values.allowanceDaily = allowance;
+  const invoicingParty = param(sp.rechnungUeber)?.trim();
+  if (invoicingParty && invoicingParty.length <= 160) values.invoicingParty = invoicingParty;
   // A follow-up from a Zusage often starts later: then it is planned, not yet running.
   values.status = defaultAssignmentStatus(values.startDate, todayIso());
 
@@ -88,6 +111,7 @@ export default async function NewAssignmentPage({ searchParams }: PageProps<"/ad
           contacts={contacts}
           vacancies={vacancies}
           settings={settings}
+          invoicingDefault={kovaliParty().name}
           cancelHref={prefill ? `/admin/vakanzen/${prefill.mandateId}` : values.companyId ? `/admin/firmen/${values.companyId}` : "/admin/auftraege"}
           submitLabel="Auftrag erfassen"
         />

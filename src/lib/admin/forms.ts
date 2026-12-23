@@ -73,14 +73,14 @@ export const f = {
       },
       z.number({ error: "Bitte eine Zahl eingeben." }).int("Bitte eine ganze Zahl eingeben.").min(min, `Mindestens ${min}.`).max(max, `Höchstens ${max}.`).nullable(),
     ),
-  /** Optional amount (CHF), accepts 1'250.50 and 1250,50. */
-  optAmount: (max = 10_000_000) =>
+  /** Optional amount (CHF), accepts 1'250.50 and 1250,50; `maxMessage` is shown above `max`. */
+  optAmount: (max = 10_000_000, maxMessage?: string) =>
     z.preprocess(
       (v) => {
         const s = blankToNull(v);
         return typeof s === "string" ? Number(s.replace(/['’\s]/g, "").replace(",", ".")) : s;
       },
-      z.number({ error: "Bitte einen Betrag eingeben." }).min(0, "Der Betrag darf nicht negativ sein.").max(max).nullable(),
+      z.number({ error: "Bitte einen Betrag eingeben." }).min(0, "Der Betrag darf nicht negativ sein.").max(max, maxMessage).nullable(),
     ),
   /** Optional ISO date (YYYY-MM-DD, as sent by <input type="date">). */
   optDate: () =>

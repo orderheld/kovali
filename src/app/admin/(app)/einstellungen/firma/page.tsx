@@ -72,12 +72,12 @@ export default async function CompanySettingsPage() {
               </li>
               <li className="flex gap-2">
                 <Building2 aria-hidden className="mt-0.5 size-4 shrink-0 text-blue" />
-                Rechner, Aufträge und Übersicht: Mit einer MWST-Nummer gilt KOVALI dort immer als MWST-pflichtig, auch mit früher gespeicherten Annahmen.
+                Rechner, Aufträge und Übersicht: Mit einer MWST-Nummer gilt deine Einzelfirma dort immer als MWST-pflichtig, auch mit früher gespeicherten Annahmen.
               </li>
             </ul>
             <p className="mt-4 border-t border-line pt-3 text-[0.8125rem] text-slate">
               {p.vatNumber
-                ? `KOVALI ist im MWST-Register. Auf jede Rechnung gehören deine MWST-Nummer ${p.vatNumber} und ${formatPercent(VAT_RATE_PERCENT)} MWST auf dem Rechnungsbetrag (Honorar und weiterverrechnete Spesen). Die MWST rechnest du mit der ESTV ab.`
+                ? `Deine Einzelfirma ist im MWST-Register. Auf jede Rechnung gehören deine MWST-Nummer ${p.vatNumber} und ${formatPercent(VAT_RATE_PERCENT)} MWST auf dem Rechnungsbetrag (Honorar und weiterverrechnete Spesen). Die MWST rechnest du mit der ESTV ab.`
                 : `Ohne MWST-Nummer stellst du Rechnungen ohne MWST. Die Pflicht beginnt ab ${formatChf(VAT_THRESHOLD, { round: true })} Umsatz pro Jahr.`}
             </p>
           </CardBody>

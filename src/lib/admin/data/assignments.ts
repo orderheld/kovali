@@ -26,6 +26,11 @@ const listColumns = {
   rateBasis: assignments.rateBasis,
   hoursPerMonth: assignments.hoursPerMonth,
   expensesMonthly: assignments.expensesMonthly,
+  wageAmount: assignments.wageAmount,
+  wageUnit: assignments.wageUnit,
+  hoursPerDay: assignments.hoursPerDay,
+  allowanceDaily: assignments.allowanceDaily,
+  invoicingParty: assignments.invoicingParty,
 };
 
 export type AssignmentListRow = Awaited<ReturnType<typeof listAssignments>>[number];

@@ -1,3 +1,5 @@
+import { formatNumber } from "./format";
+
 /**
  * Helpers for texts Ferhat copies: snippets (Textbausteine) and the application text of a
  * vacancy. No database and no React.
@@ -25,8 +27,7 @@ export function textStats(text: string | null | undefined): TextStats {
 
 /** "1’234 Zeichen · 210 Wörter" */
 export function formatTextStats({ chars, words }: TextStats): string {
-  const n = new Intl.NumberFormat("de-CH");
-  return `${n.format(chars)} Zeichen · ${n.format(words)} ${words === 1 ? "Wort" : "Wörter"}`;
+  return `${formatNumber(chars, 0)} Zeichen · ${formatNumber(words, 0)} ${words === 1 ? "Wort" : "Wörter"}`;
 }
 
 /** The start of a text for previews, cut at a word boundary. Line breaks are kept. */

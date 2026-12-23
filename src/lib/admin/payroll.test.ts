@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  bvgAnnual,
+  bvgFixedEmployerPercent,
   bvgSavingsPercent,
   coordinatedSalary,
   holidaySupplement,
@@ -150,6 +152,58 @@ describe("employment planning", () => {
     const all = wageFromRate({ rate: 100, unit: "stunde", retainedPercent: 0, hoursPerMonth: 176.4, age: 40 }, OFFICIAL_RATES)!;
     expect(all.payroll.employerCostHourly).toBeCloseTo(100, 4);
     expect(wageFromRate({ rate: 120, unit: "stunde", retainedPercent: 100, hoursPerMonth: 176.4, age: 40 }, OFFICIAL_RATES)).toBeNull();
+  });
+});
+
+describe("pension fund with a fixed percentage", () => {
+  const fixed: PayrollRates = { ...OFFICIAL_RATES, bvgFixedEmployeePercent: 3 };
+
+  it("takes the fixed share of the gross wage instead of the minimum plan", () => {
+    // CHF 50 base → gross 62.0795768 per hour (see above), 131’410.048 per year.
+    // You 3 % = 1.862387304 per hour, the firm the same at a 50 % share.
+    const r = payrollFromBase({ baseHourly: 50, hoursPerMonth: 176.4, age: 40 }, fixed);
+    expect(line(r, "bvg").employee).toBeCloseTo(1.862387304, 6);
+    expect(line(r, "bvg").employer).toBeCloseTo(1.862387304, 6);
+    expect(line(r, "bvg").percent).toBe(3);
+    expect(r.bvg).toMatchObject({ applies: true, fixedPercent: 3, coordinatedSalary: 0, savingsPercent: 0 });
+    expect(r.bvg.annualTotal).toBeCloseTo(0.06 * 131_410.048, 2);
+    // Employee: 6.911954 − 1.821429 (minimum plan) + 1.862387 = 6.952912; employer cost
+    // 69.422363 − 1.821429 + 1.862387 = 69.463321
+    expect(r.employeeDeductions).toBeCloseTo(6.952912, 5);
+    expect(r.employerCostHourly).toBeCloseTo(69.463321, 5);
+    expect(payrollFromBase({ baseHourly: 50, hoursPerMonth: 176.4, age: 40 }, OFFICIAL_RATES).bvg.fixedPercent).toBeNull();
+  });
+
+  it("follows the employer share and ignores the entry threshold and the age", () => {
+    // 3 % at 60 %: the firm pays 3 × 60 ÷ 40 = 4.5 %; at 100 % the share counts as 90 %: 27 %
+    expect(bvgFixedEmployerPercent({ ...fixed, bvgEmployerShare: 60 })).toBeCloseTo(4.5, 9);
+    expect(bvgFixedEmployerPercent({ ...fixed, bvgEmployerShare: 100 })).toBeCloseTo(27, 9);
+    expect(bvgFixedEmployerPercent(OFFICIAL_RATES)).toBe(0);
+    expect(bvgAnnual(100_000, 40, { ...fixed, bvgEmployerShare: 60 })).toMatchObject({ employee: 3_000, employer: 4_500, applies: true });
+    // 21’025.61 per year is below the entry threshold of the minimum plan: 3 % = 630.77
+    const low = payrollFromBase({ baseHourly: 8, hoursPerMonth: 176.4, age: 40 }, fixed);
+    expect(low.bvg.applies).toBe(true);
+    expect(low.bvg.annualTotal).toBeCloseTo(0.06 * 21_025.608, 2);
+    expect(bvgAnnual(60_000, 22, fixed).employee).toBeCloseTo(1_800, 9);
+    expect(bvgAnnual(0, 40, fixed).applies).toBe(false);
+  });
+
+  it("is used when the wage comes from a cost rate", () => {
+    // 69.463321665 is what CHF 50 base costs the employer with the fixed plan.
+    const plan = wageFromRate({ rate: 69.463321665, unit: "stunde", retainedPercent: 0, hoursPerMonth: 176.4, age: 40 }, fixed)!;
+    expect(plan.payroll.base).toBeCloseTo(50, 4);
+    expect(plan.payroll.bvg.fixedPercent).toBe(3);
+    // The same rate under the minimum plan pays a slightly higher wage (cheaper pension fund).
+    const minimum = wageFromRate({ rate: 69.463321665, unit: "stunde", retainedPercent: 0, hoursPerMonth: 176.4, age: 40 }, OFFICIAL_RATES)!;
+    expect(minimum.payroll.base).toBeGreaterThan(50);
+  });
+
+  it("converts a daily cost rate with the hours of the assignment", () => {
+    // 960 per day at 8 hours = 120 per hour; rateDaily uses the same day
+    const plan = wageFromRate({ rate: 960, unit: "tag", retainedPercent: 15, hoursPerMonth: 176.4, age: 40, hoursPerDay: 8 }, OFFICIAL_RATES)!;
+    expect(plan.rateHourly).toBeCloseTo(120, 9);
+    expect(plan.rateDaily).toBeCloseTo(960, 9);
+    expect(plan.payroll.employerCostHourly).toBeCloseTo(102, 4);
   });
 });
 

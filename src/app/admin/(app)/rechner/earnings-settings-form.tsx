@@ -129,7 +129,7 @@ function Field({ field, settings, defaults }: { field: EarningsField; settings: 
         {value !== standard ? (
           <span>
             {field.key === "vatRegistered"
-              ? `In den Firmendaten ist KOVALI ${standard ? "" : "nicht "}als MWST-pflichtig erfasst.`
+              ? `In den Firmendaten ist deine Einzelfirma ${standard ? "" : "nicht "}als MWST-pflichtig erfasst.`
               : `Standard: ${display(field, standard)}`}
           </span>
         ) : null}

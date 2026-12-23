@@ -86,9 +86,14 @@ export const assignmentStatuses = options([
 export const billingModels = options([
   { value: "rechnung", label: "Rechnung über Einzelfirma", description: "Du stellst Rechnung und zahlst Sozialversicherungen und Vorsorge selbst." },
   { value: "lohn", label: "Lohn über Payroll", description: "Die Firma stellt dich an und zahlt dir einen Lohn mit Abzügen." },
+  {
+    value: "gemischt",
+    label: "Lohn und Rechnung",
+    description: "Für dieselben Stunden kommt ein Teil als Lohn mit Abzügen, den Rest stellt deine Einzelfirma in Rechnung.",
+  },
 ]);
 
-/** Payroll only: what the agreed rate means (assignments.rate_basis). */
+/** The wage ("lohn", and the wage part of "gemischt"): what the agreed amount means (assignments.rate_basis). */
 export const rateBases = options([
   { value: "brutto", label: "Bruttolohn inkl. Ferien, Feiertage, 13. Monatslohn", description: "Der Satz ist dein Stundenlohn brutto, alle Zuschläge schon drin." },
   { value: "kostensatz", label: "Kostensatz der Firma", description: "Der Satz ist, was die Firma pro Stunde insgesamt für dich ausgibt." },

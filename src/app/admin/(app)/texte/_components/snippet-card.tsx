@@ -4,7 +4,7 @@ import { CopyButton } from "@/components/admin/copy-button";
 import { ActionButton } from "@/components/admin/form";
 import { Badge, Card, LinkButton, Mono } from "@/components/admin/ui";
 import type { SnippetRow } from "@/lib/admin/data/snippets";
-import { displayNo } from "@/lib/admin/format";
+import { displayNo, formatNumber } from "@/lib/admin/format";
 import { previewText, textStats } from "@/lib/admin/texts";
 import { pinSnippet } from "../actions";
 
@@ -54,7 +54,7 @@ export function SnippetCard({ snippet, showCategory = true }: { snippet: Snippet
           Bearbeiten
         </LinkButton>
         <PinButton id={snippet.id} pinned={snippet.pinned} />
-        <span className="ml-auto text-xs text-slate tabular-nums">{new Intl.NumberFormat("de-CH").format(chars)} Zeichen</span>
+        <span className="ml-auto text-xs text-slate tabular-nums">{formatNumber(chars, 0)} Zeichen</span>
       </div>
     </Card>
   );
