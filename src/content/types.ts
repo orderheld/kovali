@@ -75,7 +75,14 @@ export type ArticleBlock =
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
   | { type: "callout"; title: string; text: string }
-  | { type: "table"; caption: string; head: string[]; rows: string[][] };
+  | {
+      type: "table";
+      caption: string;
+      head: string[];
+      rows: string[][];
+      /** Column widths from 640 px (e.g. ["26%", "48%", "26%"]); the browser decides without them. */
+      widths?: string[];
+    };
 
 export interface Article {
   slug: string;

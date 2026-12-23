@@ -76,7 +76,7 @@ export default function ImpressumPage() {
         entstanden sind, werden ausgeschlossen, soweit gesetzlich zulässig.
       </p>
       <p>
-        Die Fachbeiträge im Bereich Insights dienen der allgemeinen Information und ersetzen keine Beratung im
+        Die Fachartikel auf dieser Website dienen der allgemeinen Information und ersetzen keine Beratung im
         Einzelfall.
       </p>
 

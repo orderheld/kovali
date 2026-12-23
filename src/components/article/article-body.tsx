@@ -15,8 +15,15 @@ function ArticleTable({ block }: { block: TableBlock }) {
   return (
     <div className="mt-10">
       <div className="hidden overflow-hidden rounded-2xl border border-hairline sm:block">
-        <table className="w-full border-collapse text-left text-[0.9375rem] leading-relaxed">
+        <table className={`w-full border-collapse text-left text-[0.9375rem] leading-relaxed ${block.widths ? "table-fixed" : ""}`}>
           <caption className="border-b border-hairline px-5 py-4 text-left font-medium text-graphite">{block.caption}</caption>
+          {block.widths ? (
+            <colgroup>
+              {block.widths.map((w, i) => (
+                <col key={i} style={{ width: w }} />
+              ))}
+            </colgroup>
+          ) : null}
           <thead className="bg-canvas">
             <tr className="border-b border-hairline">
               {block.head.map((h) => (

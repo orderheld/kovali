@@ -57,7 +57,7 @@ export const article: Article = {
       type: "p",
       text: "Gibt es in Ihrer Organisation keine Teststrategie, nimmt das Testkonzept die wichtigsten Grundsätze selbst auf. Umgekehrt muss ein Testkonzept nicht wiederholen, was eine bestehende Teststrategie bereits regelt. Ein Verweis genügt.",
     },
-    { type: "h2", id: "inhalt", text: "Inhalt eines Testkonzepts" },
+    { type: "h2", id: "inhalt-testkonzept", text: "Inhalt eines Testkonzepts" },
     {
       type: "p",
       text: "Die folgende Gliederung deckt die Punkte ab, die in den meisten Vorhaben geklärt werden müssen. Sie können sie als Vorlage verwenden und an Umfang und Risiko Ihres Projekts anpassen. Nicht jedes Kapitel braucht mehrere Seiten. Bei kleinen Vorhaben reichen oft wenige Sätze pro Punkt. Wer sich an einer Norm orientieren will, findet in ISO/IEC/IEEE 29119-3 Vorlagen für die Testdokumentation, darunter eine für den «test plan».",

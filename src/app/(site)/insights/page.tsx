@@ -1,13 +1,12 @@
-import Link from "next/link";
-import { ArticleCard } from "@/components/sections/article-card";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { ArticleTile } from "@/components/sections/article-tiles";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageBanner } from "@/components/sections/page-banner";
-import { ButtonChevron } from "@/components/ui/button";
-import { Section, SectionHeader } from "@/components/ui/section";
-import { articleHref, articles } from "@/content/insights";
-import type { PublishedArticle } from "@/content/types";
+import { Section } from "@/components/ui/section";
+import { span, TileGrid } from "@/components/ui/tile";
+import { articles } from "@/content/insights";
 import { pageMetadata } from "@/lib/seo";
-import { cardFocus, cn, formatDate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export const metadata = pageMetadata({
   title: "Fachartikel: Business Analyse, Anforderungen, Test",
@@ -16,80 +15,50 @@ export const metadata = pageMetadata({
   path: "/insights",
 });
 
-/**
- * The newest article as a large teaser on an outlined white panel: category, title, excerpt, date and
- * reading time. As with the cards, the whole panel is the link (through the title).
- */
-function FeaturedArticle({ article }: { article: PublishedArticle }) {
-  return (
-    <article
-      className={cn(
-        "group relative grid gap-8 rounded-2xl border border-hairline bg-white p-8 transition-colors duration-200 hover:border-blue/50 sm:p-12 lg:grid-cols-12 lg:gap-16 lg:p-14",
-        cardFocus,
-      )}
-    >
-      <div className="lg:col-span-7">
-        <p className="text-[0.9375rem] font-semibold text-blue">{article.category}</p>
-        <h2 className="mt-4 text-h2 text-graphite">
-          <Link href={articleHref(article.slug)} className="transition-colors after:absolute after:inset-0 after:rounded-2xl group-hover:text-blue">
-            {article.title}
-          </Link>
-        </h2>
-      </div>
-      <div className="flex flex-col lg:col-span-5 lg:pt-10">
-        <p className="text-lead text-muted">{article.excerpt}</p>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-hairline pt-6">
-          <p className="text-[0.9375rem] text-muted">
-            <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
-            <span aria-hidden> · </span>
-            {article.readingMinutes} Min. Lesezeit
-          </p>
-          {/* Visual cue only: the title is the link. */}
-          <span aria-hidden className="inline-flex items-center gap-1 text-[1.0625rem] text-blue">
-            Artikel lesen
-            <ButtonChevron />
-          </span>
-        </div>
-      </div>
-    </article>
-  );
-}
+const crumbs = [
+  { name: "Start", path: "/" },
+  { name: "Fachartikel", path: "/insights", jsonLdName: "Insights" },
+];
 
-/** Article overview: page header, the newest article as a large teaser, the others as cards, closing panel. */
+/** Spans after the newest article: pairs of a larger and a smaller tile, alternating sides. */
+const pairSpans = [
+  [span[7], span[5]],
+  [span[5], span[7]],
+];
+
+/**
+ * Article overview (v5): the page header, the newest article as a wide tile, then the others in
+ * pairs of a wider and a narrower tile, so no row shows equal cards. All of them share one title
+ * size, so the size says nothing about an article's weight.
+ */
 export default function InsightsPage() {
   const [featured, ...rest] = articles;
 
   return (
     <>
-      <PageBanner
-        crumbs={[
-          { name: "Start", path: "/" },
-          { name: "Insights", path: "/insights" },
-        ]}
-        title="Insights"
-        lead="Fachartikel zu Business Analyse, Requirements Engineering und Test in IT-Projekten."
-      />
+      <PageBanner title="Fachartikel" lead="Grundlagen und Praxis zu Business Analyse, Requirements Engineering und Test in IT-Projekten." />
 
-      {featured ? (
-        <Section className="pb-0 md:pb-0">
-          <FeaturedArticle article={featured} />
-        </Section>
-      ) : null}
-
-      {rest.length ? (
-        <Section labelledBy="weitere-title" space="loose" className="pt-16 md:pt-20">
-          <SectionHeader id="weitere-title" kicker="Fachartikel" title="Weitere Artikel" />
-          <ul className={cn("mt-12 grid gap-4 md:grid-cols-2", rest.length > 2 && "lg:grid-cols-3")}>
-            {rest.map((a) => (
-              <li key={a.slug}>
-                <ArticleCard article={a} />
+      <Section space="tight" className="pt-0 md:pt-0">
+        <TileGrid as="ul">
+          {featured ? (
+            <li className="lg:col-span-12">
+              <ArticleTile article={featured} wide tone="canvas" headingLevel="h2" className="lg:min-h-[20rem] lg:p-14" />
+            </li>
+          ) : null}
+          {rest.map((a, i) => {
+            const row = Math.floor(i / 2) % 2;
+            const isLast = i === rest.length - 1 && i % 2 === 0;
+            return (
+              <li key={a.slug} className={cn(isLast ? span[12] : pairSpans[row][i % 2])}>
+                <ArticleTile article={a} tone="canvas" headingLevel="h2" large delay={(i % 2) * 0.08} />
               </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
+            );
+          })}
+        </TileGrid>
+      </Section>
 
       <CtaBand />
+      <Breadcrumbs crumbs={crumbs} />
     </>
   );
 }

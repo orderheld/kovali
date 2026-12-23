@@ -1,11 +1,12 @@
 import { responseClause, site } from "@/config/site";
+import { keepTogether } from "@/lib/utils";
 
 /**
- * Copy for the home page. Since 17.12.2026 its scope follows montevia-solutions.ch (Ferhat
- * Demir: "inhalte wie montevia aufbauen", "unnötige sachen raus"): hero, who we are with three
- * principles, the three services as tiles, the latest articles, the closing band. Structure
- * only, no copied text, KOVALI's own light design. No prices, no tools, no figures, no
- * use-case images. The team is named by roles only, never by person.
+ * Copy of the home page (v5, 23.12.2026, Ferhat Demir: "komplett neu, auf dem Designniveau von
+ * apple.com"). One statement per section: a short heading and one or two sentences. Order: what
+ * KOVALI does, the three services, how we work, what the client receives, about KOVALI, articles,
+ * contact. No prices, no tools, no figures, no clients; the team is named by roles only. The
+ * example graphics carry the «Beispiel» badge (src/components/graphics).
  */
 export const home = {
   meta: {
@@ -13,42 +14,50 @@ export const home = {
     description: "Business Analyse, Requirements Engineering und Testmanagement für IT-Projekte in der Schweiz. Für Unternehmen, öffentliche Organisationen und IT-Dienstleister.",
   },
   hero: {
-    kicker: "IT-Consulting in der Schweiz",
-    /** H1 of the hero. */
-    title: "Analyse, Anforderungen und Test für Ihre IT\u2011Projekte",
-    lead: "Wir klären mit Ihren Fachbereichen, was eine Software leisten muss, schreiben prüfbare Anforderungen und testen vor dem Go-live, ob sie erfüllt sind.",
-    primary: { label: "Projekt besprechen", href: "/kontakt" },
+    /** H1: in one sentence, what KOVALI does for companies. */
+    title: "Wir klären, was Ihre Software leisten muss, und prüfen, ob sie es tut.",
+    lead: "Business Analyse, Requirements Engineering und Test für IT\u2011Projekte in der Schweiz.",
+    primary: { label: "Anfrage senden" },
     secondary: { label: "Leistungen ansehen", href: "/leistungen" },
   },
-  /** Short introduction with three principles and the link to "Über uns". */
-  intro: {
-    kicker: "Über uns",
-    title: "Wer wir sind",
-    text: `${site.brand} ist ein Beratungsunternehmen für IT-Projekte in der Schweiz. Wir arbeiten direkt für Unternehmen und öffentliche Organisationen oder als Subunternehmen von Beratungen und IT-Dienstleistern.`,
-    link: { label: "Mehr über uns", href: "/unternehmen" },
-    items: [
-      {
-        title: "Prüfbare Anforderungen",
-        text: "Jede User Story bekommt Akzeptanzkriterien, bevor programmiert wird. Daran misst der Test später, ob sie erfüllt ist.",
-      },
-      {
-        title: "Analyse und Test aus einer Hand",
-        text: "Business Analysts und Testverantwortliche arbeiten im selben Team. Was im Fachkonzept steht, wird in der Abnahme geprüft.",
-      },
-      {
-        title: "Eine feste Ansprechperson",
-        text: "Vom ersten Gespräch bis zur Übergabe sprechen Sie mit derselben Person. Sie erklären Ihr Vorhaben nur einmal.",
-      },
-    ],
-  },
   services: {
-    kicker: "Leistungen",
     title: "Was wir in Ihrem Projekt übernehmen",
+    text: "Eine Leistung oder alle drei im selben Mandat. Direkt für Ihr Unternehmen oder als Subunternehmen für Beratungen und IT\u2011Dienstleister.",
     link: { label: "Alle Leistungen", href: "/leistungen" },
   },
+  approach: {
+    title: "So gehen wir vor",
+    text: "Von der Klärung bis zur Übergabe in vier Schritten.",
+  },
+  deliverables: {
+    title: "Was Sie konkret bekommen",
+    text: "Unterlagen, mit denen Ihr Team auch ohne uns weiterarbeiten kann. Sie gehören Ihnen.",
+    concept: {
+      title: "Fachkonzept",
+      text: "Abläufe, Regeln, Daten und Rollen aus fachlicher Sicht. Die Grundlage für Lösungsentscheid, Ausschreibung oder Entwicklung.",
+    },
+    requirements: {
+      title: "Prüfbare Anforderungen",
+      text: "User Stories mit Akzeptanzkriterien oder ein Lastenheft. Entwicklung, Test und Fachbereich verstehen sie auf dieselbe Weise.",
+    },
+    testing: {
+      title: "Testkonzept und Abnahmebericht",
+      text: "Was getestet wird, welche Fehler offen sind und ob die Software für den Go\u2011live bereit ist.",
+    },
+    trace: {
+      title: "Nachverfolgbarkeit",
+      text: "Zu jeder Anforderung sehen Sie den Testfall und sein Ergebnis.",
+    },
+  },
+  about: {
+    title: "Analyse und Test in einem Team",
+    text: `${site.brand} ist ein Beratungsunternehmen für IT\u2011Projekte in der Schweiz. Bei uns arbeiten Business Analysts, Test\u00A0Manager und Test\u00A0Engineers zusammen.`,
+    contact: `Ihr Ansprechpartner ist ${keepTogether(site.contact.person)}, ${site.contact.title}.`,
+    link: { label: "Mehr über uns", href: "/unternehmen" },
+  },
   insights: {
-    kicker: "Insights",
     title: "Fachartikel",
+    text: "Grundlagen und Praxis zu Analyse, Anforderungen und Test.",
     link: { label: "Alle Artikel", href: "/insights" },
   },
 } as const;
@@ -59,6 +68,6 @@ export const home = {
  * response time appears only once `site.offer.responseWorkingDays` is confirmed.
  */
 export const contactCta = {
-  title: "Sprechen wir über Ihr Vorhaben",
-  text: `Schreiben Sie uns, was ansteht: Aufgabe, Start, Dauer, Pensum und Ort. Sie erhalten eine erste Einschätzung${responseClause()}.`,
+  title: "Erzählen Sie uns von Ihrem Vorhaben",
+  text: `${keepTogether(site.contact.person)} liest jede Anfrage selbst und meldet sich mit einer ersten Einschätzung${responseClause()}.`,
 } as const;
