@@ -397,8 +397,11 @@ export function payrollFromBase(scenario: PayrollScenario, rates: PayrollRates):
   };
 }
 
-/** Highest employer share used with a fixed employee percentage; 100 % would make it infinite. */
-const FIXED_PLAN_MAX_EMPLOYER_SHARE = 90;
+/**
+ * Highest employer share used with a fixed employee percentage; 100 % would make it infinite.
+ * The settings form refuses more (earningsFormSchema); the cap here is the safety net for stored values.
+ */
+export const FIXED_PLAN_MAX_EMPLOYER_SHARE = 90;
 
 /**
  * Employer's pension contribution in % of the gross wage under a fixed plan:

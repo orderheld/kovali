@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { ActionForm, FormSection, SelectField, TextAreaField, TextField, useFormState } from "@/components/admin/form";
 import { LinkButton } from "@/components/admin/ui";
-import { computeEarnings, formatHours, hoursPerYear, netTaxNote, workingDaysPerYear, type BillingModel, type EarningsSettings, type RateBasis } from "@/lib/admin/earnings";
+import { computeEarnings, COST_RATE_TOO_LOW, formatHours, hoursPerYear, netTaxNote, workingDaysPerYear, type BillingModel, type EarningsSettings, type RateBasis } from "@/lib/admin/earnings";
 import { formatChf, formatNumber } from "@/lib/admin/format";
 import type { ActionState } from "@/lib/admin/forms";
 import { assignmentStatuses, billingModels, rateBases, rateUnits, remoteOptions, type Option } from "@/lib/admin/options";
@@ -323,7 +323,7 @@ export function AssignmentForm({
           {billing === "lohn" ? (
             <>
               <RadioCards name="rateBasis" label="Der Satz ist" options={rateBases} defaultValue={rateBasis} />
-              <AmountWithUnit name="rateAmount" unitName="rateUnit" label={cost ? "Kostensatz" : "Satz (all-in)"} value={kept.rateAmount} unit={kept.rateUnit} hint={dayHint} />
+              <AmountWithUnit name="rateAmount" unitName="rateUnit" label={cost ? "Kostensatz" : "Bruttolohn"} value={kept.rateAmount} unit={kept.rateUnit} hint={dayHint} />
               {allowanceField}
             </>
           ) : mixed ? (
@@ -374,7 +374,7 @@ export function AssignmentForm({
                 {mixed && !((wage ?? 0) > 0) ? " Gib noch den Lohnteil ein." : null}
               </p>
             ) : workloadValid && wageGiven && cost ? (
-              <p className="font-medium text-red-700">Der Kostensatz reicht nicht für die Gebühr des Anbieters und die Spesenpauschale.</p>
+              <p className="font-medium text-red-700">{COST_RATE_TOO_LOW}</p>
             ) : (
               <p className="text-slate">{mixed ? "Mit Rechnungsteil, Lohnteil und Pensum siehst du hier, was dir bleibt." : "Mit Satz und Pensum siehst du hier, was dir bleibt."}</p>
             )}

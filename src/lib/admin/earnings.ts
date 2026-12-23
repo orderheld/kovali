@@ -1,6 +1,7 @@
 import { formatChf, formatNumber, formatPercent, formatRate } from "./format";
 import {
   bvgFixedEmployerPercent,
+  FIXED_PLAN_MAX_EMPLOYER_SHARE,
   holidaySupplement,
   OFFICIAL_RATES,
   payrollFromGross,
@@ -323,7 +324,16 @@ export const EARNINGS_FIELDS: readonly EarningsField[] = [
   pct("payroll.bvgCredit45", "lohnBvg", "Altersgutschrift 45–54", 40),
   pct("payroll.bvgCredit55", "lohnBvg", "Altersgutschrift 55–65", 40),
   pct("payroll.bvgRiskPercent", "lohnBvg", "Risiko und Verwaltung", 20, "In % des koordinierten Lohns."),
-  { key: "payroll.bvgEmployerShare", section: "lohnBvg", label: "Anteil der Firma", type: "number", suffix: "%", min: 50, max: 100, hint: "Mindestens 50 %." },
+  {
+    key: "payroll.bvgEmployerShare",
+    section: "lohnBvg",
+    label: "Anteil der Firma",
+    type: "number",
+    suffix: "%",
+    min: 50,
+    max: 100,
+    hint: `Mindestens 50 %. Mit festem Satz der Anteil der Firma am Total, höchstens ${FIXED_PLAN_MAX_EMPLOYER_SHARE} %.`,
+  },
 
   pct("payroll.fak", "lohnFirma", "FAK", 10),
   pct("payroll.famel", "lohnFirma", "FamEL Kanton SO", 5),
@@ -518,7 +528,7 @@ export const EARNINGS_SOURCES: readonly EarningsSource[] = [
   {
     keys: ["vatMethod", "vatSaldoRate"],
     label:
-      "Saldosteuersatz: An die ESTV geht ein fester Prozentsatz vom Umsatz inkl. MWST, ohne Vorsteuerabzug. Auf der Rechnung stehen weiterhin 8.1 %. Informatik-Dienstleistungen, Unternehmensberatung, Grafik und Webdesign: 6.2 % (seit 1.1.2025). Wahl innert 60 Tagen nach der Anmeldung, danach mindestens ein Jahr gültig. Wer zur effektiven Methode wechselt, kann frühestens nach 3 Jahren zurück",
+      "Saldosteuersatz: An die ESTV geht ein fester Prozentsatz vom Umsatz inkl. MWST, ohne Vorsteuerabzug. Auf der Rechnung stehen weiterhin 8.1 %. Informatik-Dienstleistungen, Unternehmensberatung, Grafik und Webdesign: 6.2 % (Stand 1.1.2025). Wahl innert 60 Tagen, nachdem die ESTV die MWST-Nummer zugestellt hat, danach mindestens ein Jahr gültig. Wer zur effektiven Methode wechselt, kann frühestens nach 3 Jahren zurück",
     kind: "amtlich",
     confidence: "mittel",
     source: "Verordnung der ESTV über die Höhe der Saldosteuersätze (SR 641.202.62); MWST-Info 12; Art. 37 MWSTG; Art. 77–96 MWSTV",
@@ -1198,8 +1208,15 @@ function combine(inputs: readonly EarningsInput[], s: EarningsSettings): Earning
 }
 
 /**
+ * Why an assignment with a stored rate has no result: its cost rate does not cover the
+ * provider's fee and the allowance (computeEarnings returns null, the dashboard leaves it out).
+ */
+export const COST_RATE_TOO_LOW = "Der Kostensatz reicht nicht für die Gebühr des Anbieters und die Spesenpauschale.";
+
+/**
  * What is left of one assignment. Null when it has no usable rate ("gemischt": neither an
- * invoice part nor a wage part above 0).
+ * invoice part nor a wage part above 0) or when a cost rate does not cover the provider's fee
+ * and the allowance (COST_RATE_TOO_LOW; assignmentEarningsInput still returns an input then).
  */
 export function computeEarnings(input: EarningsInput, s: EarningsSettings): Earnings | null {
   return combine([input], s);
@@ -1298,13 +1315,15 @@ export function ratePartsText(a: RateFields): string | null {
 
 /**
  * The rate of an assignment for tiles and lists. "gemischt": what the firm pays in total per
- * hour (allInHourly, "Satz all-in") with the parts as hint; the other models: the stored rate.
+ * hour (allInHourly, "Satz all-in") with the parts as hint; the other models: the stored rate
+ * ("Satz ohne MWST", "Bruttolohn" or "Kostensatz").
  */
 export function rateSummary(a: RateFields, e: Pick<Earnings, "allInHourly"> | null): { label: string; value: string; parts: string | null } {
   if (a.billing === "gemischt") {
     return { label: "Satz all-in", value: e?.allInHourly ? formatRate(e.allInHourly, "stunde", true) : "–", parts: ratePartsText(a) };
   }
-  const label = a.billing !== "lohn" ? "Satz ohne MWST" : a.rateBasis === "kostensatz" ? "Kostensatz" : "Satz all-in";
+  // «all-in» is only what the firm pays in total (allInHourly); a gross wage is just the wage.
+  const label = a.billing !== "lohn" ? "Satz ohne MWST" : a.rateBasis === "kostensatz" ? "Kostensatz" : "Bruttolohn";
   return { label, value: formatRate(a.rateAmount, a.rateUnit, true), parts: null };
 }
 

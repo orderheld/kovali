@@ -11,7 +11,17 @@ import { runningAssignments } from "@/lib/admin/data/assignments";
 import { dashboardAgenda, NEXT_STEP_DAYS, nextBestStep, setupProgress, vacancyPipeline, type NextBestStep } from "@/lib/admin/data/dashboard";
 import { loadEarningsSettings } from "@/lib/admin/data/earnings";
 import { pinnedSnippets } from "@/lib/admin/data/snippets";
-import { assignmentEarningsInput, computeEarnings, computeEarningsTotal, modelLabel, netLabel, rateSummary, type EarningsInput, type EarningsSettings } from "@/lib/admin/earnings";
+import {
+  assignmentEarningsInput,
+  computeEarnings,
+  computeEarningsTotal,
+  COST_RATE_TOO_LOW,
+  modelLabel,
+  netLabel,
+  rateSummary,
+  type EarningsInput,
+  type EarningsSettings,
+} from "@/lib/admin/earnings";
 import { addDaysIso, displayNo, formatChf, formatDate, formatNumber, todayIso } from "@/lib/admin/format";
 import { labelOf, mandateStatuses, type Tone } from "@/lib/admin/options";
 import { dueState, dueTone } from "@/lib/admin/vacancy-rules";
@@ -72,6 +82,8 @@ export default async function DashboardPage() {
   const inputs = withInput.map((x) => x.input).filter((i): i is EarningsInput => i !== null);
   const total = computeEarningsTotal(inputs, settings);
   const withoutRate = withInput.filter((x) => !x.input).map((x) => x.a);
+  // A rate is stored, but the cost rate does not cover fee and allowance: left out of the total as well.
+  const notCovered = withInput.filter((x) => x.input && !computeEarnings(x.input, settings)).map((x) => x.a);
   const pipelineOpen = PIPELINE.reduce((n, s) => n + (pipeline[s] ?? 0), 0);
 
   const hints = [
@@ -181,23 +193,11 @@ export default async function DashboardPage() {
                     />
                     <StatTile label={`${netLabel(total)} pro Jahr`} value={money(total.net.year)} hint="aufs Jahr hochgerechnet" />
                   </div>
-                  {total.notices.length || withoutRate.length || upcoming.length ? (
+                  {total.notices.length || withoutRate.length || notCovered.length || upcoming.length ? (
                     <div className="space-y-2 px-5 pt-4">
                       {upcoming.length ? <UpcomingNotice rows={upcoming} /> : null}
-                      {withoutRate.length ? (
-                        <Notice tone="amber">
-                          Ohne Satz und darum nicht mitgerechnet:{" "}
-                          {withoutRate.map((a, i) => (
-                            <span key={a.id}>
-                              {i > 0 ? ", " : ""}
-                              <Link href={`/admin/auftraege/${a.id}/bearbeiten`} className="font-medium underline underline-offset-2">
-                                {displayNo.assignment(a.id)} {a.title}
-                              </Link>
-                            </span>
-                          ))}
-                          .
-                        </Notice>
-                      ) : null}
+                      {withoutRate.length ? <LeftOutNotice text="Ohne Satz und darum nicht mitgerechnet:" rows={withoutRate} /> : null}
+                      {notCovered.length ? <LeftOutNotice text={`${COST_RATE_TOO_LOW} Darum nicht mitgerechnet:`} rows={notCovered} /> : null}
                       {total.notices.map((n) => (
                         <Notice key={n} tone="amber">
                           {n}
@@ -209,9 +209,16 @@ export default async function DashboardPage() {
                 </>
               ) : (
                 <CardBody className="space-y-2">
-                  <Notice tone="amber" title="Noch kein Satz erfasst">
-                    Trag beim Auftrag Satz und Abrechnung ein, dann siehst du hier, was dir pro Monat bleibt.
-                  </Notice>
+                  {notCovered.length ? (
+                    <>
+                      <LeftOutNotice text={`${COST_RATE_TOO_LOW} Darum nicht mitgerechnet:`} rows={notCovered} />
+                      {withoutRate.length ? <LeftOutNotice text="Ohne Satz und darum nicht mitgerechnet:" rows={withoutRate} /> : null}
+                    </>
+                  ) : (
+                    <Notice tone="amber" title="Noch kein Satz erfasst">
+                      Trag beim Auftrag Satz und Abrechnung ein, dann siehst du hier, was dir pro Monat bleibt.
+                    </Notice>
+                  )}
                   {upcoming.length ? <UpcomingNotice rows={upcoming} /> : null}
                 </CardBody>
               )}
@@ -427,6 +434,24 @@ function UpcomingNotice({ rows }: { rows: RunningRow[] }) {
   );
 }
 
+/** Running assignments the total leaves out, with the reason and a link to edit each. */
+function LeftOutNotice({ text, rows }: { text: string; rows: RunningRow[] }) {
+  return (
+    <Notice tone="amber">
+      {text}{" "}
+      {rows.map((a, i) => (
+        <span key={a.id}>
+          {i > 0 ? ", " : ""}
+          <Link href={`/admin/auftraege/${a.id}/bearbeiten`} className="font-medium underline underline-offset-2">
+            {displayNo.assignment(a.id)} {a.title}
+          </Link>
+        </span>
+      ))}
+      .
+    </Notice>
+  );
+}
+
 /** One row per running assignment when there are several. */
 function AssignmentRows({ rows, settings, today }: { rows: { a: RunningRow; input: EarningsInput | null }[]; settings: EarningsSettings; today: string }) {
   return (
@@ -452,7 +477,17 @@ function AssignmentRows({ rows, settings, today }: { rows: { a: RunningRow; inpu
                 ) : null}
               </span>
               {period ? <Badge tone={period.tone}>{period.text}</Badge> : null}
-              <span className="ml-auto w-28 text-right font-medium whitespace-nowrap text-ink">{e ? `${money(e.net.month)}` : <span className="font-normal text-slate">Satz fehlt</span>}</span>
+              <span className="ml-auto w-28 text-right font-medium whitespace-nowrap text-ink">
+                {e ? (
+                  `${money(e.net.month)}`
+                ) : input ? (
+                  <span className="font-normal whitespace-normal text-red-700" title={COST_RATE_TOO_LOW}>
+                    Kostensatz reicht nicht
+                  </span>
+                ) : (
+                  <span className="font-normal text-slate">Satz fehlt</span>
+                )}
+              </span>
             </Link>
           </li>
         );

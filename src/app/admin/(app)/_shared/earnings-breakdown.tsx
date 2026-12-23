@@ -216,7 +216,10 @@ export function EarningsTable({ earnings, className }: { earnings: Shown; classN
                 <Td align="right" className="whitespace-nowrap">
                   {money(l.year)}
                 </Td>
-                <Td align="right" className="whitespace-nowrap">{share(l.month, revenue.month)}</Td>
+                {/* The all-in figure is more than the revenue; a share above 100 % would read as an error. */}
+                <Td align="right" className="whitespace-nowrap">
+                  {l.key === "allin" ? "" : share(l.month, revenue.month)}
+                </Td>
               </tr>
             ))}
           </>

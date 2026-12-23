@@ -9,12 +9,12 @@ import { requireAdmin } from "@/lib/admin/auth/session";
 import { assignmentContracts, getAssignment } from "@/lib/admin/data/assignments";
 import { loadEarningsSettings } from "@/lib/admin/data/earnings";
 import { listHref } from "@/lib/admin/data/query";
-import { assignmentEarningsInput, computeEarnings, formatHours, formatRate, modelLabel, netLabel, rateSummary } from "@/lib/admin/earnings";
+import { assignmentEarningsInput, computeEarnings, COST_RATE_TOO_LOW, formatHours, formatRate, modelLabel, netLabel, rateSummary } from "@/lib/admin/earnings";
 import { parseId } from "@/lib/admin/forms";
 import { displayNo, formatChf, formatDate, formatNumber, todayIso } from "@/lib/admin/format";
 import { assignmentStatuses, contractKinds, contractStatuses, labelOf, mandateStatuses, remoteOptions, toneOf } from "@/lib/admin/options";
 import { kovaliParty } from "@/lib/admin/party";
-import { HOURS_PER_DAY } from "@/lib/admin/rates";
+import { HOURS_PER_DAY, toHourly } from "@/lib/admin/rates";
 import { ActivityFeed } from "../../_shared/activity-feed";
 import { DocumentsCard } from "../../_shared/documents-card";
 import { EarningsBreakdown } from "../../_shared/earnings-breakdown";
@@ -58,8 +58,13 @@ export default async function AssignmentPage({ params }: PageProps<"/admin/auftr
     spesen: a.expensesMonthly || null,
   });
   const rate = rateSummary(a, earnings);
+  // The stored rate per hour, not the revenue per hour (that also holds the MWST advantage and the allowance).
   const rateText =
-    a.rateUnit === "tag" && earnings ? `${formatChf(earnings.revenue.hourly)} pro Stunde` : a.billing === "lohn" ? "Lohn über Payroll" : "Rechnung über die Einzelfirma";
+    a.rateUnit === "tag" && earnings
+      ? `${formatChf(toHourly(a.rateAmount, a.rateUnit, a.hoursPerDay) ?? 0)} pro Stunde`
+      : a.billing === "lohn"
+        ? "Lohn über Payroll"
+        : "Rechnung über die Einzelfirma";
   const rateHint = mixed ? <RateParts rates={a} /> : rateText;
   const wageBasis = a.rateBasis === "kostensatz" ? "Kostensatz der Firma" : "Bruttolohn";
   // Only the fields of the model: the wage part for "gemischt", allowance with a wage, the invoicing party with an invoice.
@@ -163,6 +168,19 @@ export default async function AssignmentPage({ params }: PageProps<"/admin/auftr
                 ) : null}
                 <EarningsBreakdown earnings={earnings} />
               </>
+            ) : input ? (
+              // A rate is stored, but the cost rate does not cover the provider's fee and the allowance.
+              <EmptyState
+                icon={Calculator}
+                title="Kostensatz reicht nicht"
+                action={
+                  <LinkButton href={`/admin/auftraege/${id}/bearbeiten`} variant="primary" icon={Pencil}>
+                    Bearbeiten
+                  </LinkButton>
+                }
+              >
+                {COST_RATE_TOO_LOW}
+              </EmptyState>
             ) : (
               <EmptyState
                 icon={Calculator}

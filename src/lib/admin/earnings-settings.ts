@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { EARNINGS_DEFAULTS, EARNINGS_FIELDS, flatFromSettings, settingsFromFlat, type EarningsField, type EarningsSettings } from "./earnings";
-import { parseDecimal } from "./payroll";
+import { FIXED_PLAN_MAX_EMPLOYER_SHARE, parseDecimal } from "./payroll";
 
 /**
  * Validation of the earnings settings (settings key "einkommen"): the strict form schema for
@@ -36,6 +36,16 @@ export const earningsFormSchema = z
     const max = v.accidentMaxIncome as number;
     if (typeof min === "number" && typeof max === "number" && max < min) {
       ctx.addIssue({ code: "custom", path: ["accidentMaxIncome"], message: "Muss mindestens so hoch sein wie der Mindestverdienst." });
+    }
+    // With a fixed plan the firm pays your percent × share ÷ (100 − share): at 100 % that has no end.
+    const fixed = v["payroll.bvgFixedEmployeePercent"];
+    const share = v["payroll.bvgEmployerShare"];
+    if (typeof fixed === "number" && fixed > 0 && typeof share === "number" && share > FIXED_PLAN_MAX_EMPLOYER_SHARE) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["payroll.bvgEmployerShare"],
+        message: `Mit festem Satz höchstens ${FIXED_PLAN_MAX_EMPLOYER_SHARE} %. Mit 50 % zahlt die Firma gleich viel wie du.`,
+      });
     }
   });
 

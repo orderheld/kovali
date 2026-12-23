@@ -5,6 +5,7 @@ import {
   assignmentEarningsInput,
   computeEarnings,
   computeEarningsTotal,
+  COST_RATE_TOO_LOW,
   EARNINGS_DEFAULTS,
   EARNINGS_FIELDS,
   hoursPerYear,
@@ -720,8 +721,47 @@ describe("assignment input", () => {
     expect(rateSummary(mixed, { allInHourly: 110 })).toEqual({ label: "Satz all-in", value: "CHF 110 / h", parts: "Rechnung CHF 50 / h + Lohn CHF 400 / Tag" });
     expect(rateSummary(mixed, null).value).toBe("–");
     expect(rateSummary({ ...mixed, billing: "rechnung", rateAmount: 120 }, null)).toEqual({ label: "Satz ohne MWST", value: "CHF 120 / h", parts: null });
-    expect(rateSummary({ ...mixed, billing: "lohn", rateAmount: 95 }, { allInHourly: 120 })).toEqual({ label: "Satz all-in", value: "CHF 95 / h", parts: null });
+    // A gross wage is the wage: «all-in» only names what the firm pays in total.
+    expect(rateSummary({ ...mixed, billing: "lohn", rateAmount: 95 }, { allInHourly: 120 })).toEqual({ label: "Bruttolohn", value: "CHF 95 / h", parts: null });
     expect(rateSummary({ ...mixed, billing: "lohn", rateBasis: "kostensatz", rateAmount: 130 }, { allInHourly: 130 }).label).toBe("Kostensatz");
+  });
+
+  it("gives a day rate per hour as the rate, not as the revenue per hour", () => {
+    // Rechnung CHF 1’000 per day, registered, Saldosteuersatz 6.2 %: 226 days × 1’000 = 226’000;
+    // MWST 18’306, to the ESTV 244’306 × 6.2 % = 15’146.972, advantage 3’159.028. Revenue per hour
+    // 229’159.028 ÷ 1’898.4 = 120.71; the rate per hour (the hint on the detail page) is 1’000 ÷ 8.4 = 119.05.
+    const invoice = run(at({ rate: 1000, unit: "tag" }), { ...S, vatRegistered: true });
+    expect(invoice.revenue.hourly).toBeCloseTo(229_159.028 / 1898.4, 9);
+    expect(formatChf(invoice.revenue.hourly)).toBe("CHF 120.71");
+    expect(formatChf(toHourly(1000, "tag", null)!)).toBe("CHF 119.05");
+    // Lohn brutto CHF 400 per day at 8 hours with an allowance of 20: revenue (400 + 20) ÷ 8 = 52.50 per hour, rate 50.
+    const wage = run(at({ rate: 400, unit: "tag", billing: "lohn", hoursPerDay: 8, allowanceDaily: 20 }));
+    expect(wage.revenue.hourly).toBeCloseTo(52.5, 9);
+    expect(toHourly(400, "tag", 8)).toBe(50);
+  });
+
+  it("leaves out an assignment whose cost rate does not cover the allowance", () => {
+    // Wage part: cost rate 15 per day = 1.875 per hour, allowance 20 ÷ 8 = 2.50 per hour, nothing left for a wage.
+    const row = {
+      rateAmount: 50,
+      rateUnit: "stunde",
+      workload: 100,
+      billing: "gemischt",
+      rateBasis: "kostensatz",
+      hoursPerMonth: null,
+      expensesMonthly: 0,
+      wageAmount: 15,
+      wageUnit: "tag",
+      hoursPerDay: 8,
+      allowanceDaily: 20,
+    };
+    const input = assignmentEarningsInput(row)!;
+    expect(input).not.toBeNull();
+    expect(computeEarnings(input, S)).toBeNull();
+    // The total leaves the whole assignment out, invoice part included: only 100 × 949.2 = 94’920 of
+    // the other one remain. The pages name it with COST_RATE_TOO_LOW instead of «Satz fehlt».
+    expect(partYears(computeEarningsTotal([input, at({ rate: 100, workload: 50 })], S)!)).toEqual({ rechnung: 94_920 });
+    expect(COST_RATE_TOO_LOW).toBe("Der Kostensatz reicht nicht für die Gebühr des Anbieters und die Spesenpauschale.");
   });
 });
 
@@ -812,5 +852,11 @@ describe("settings", () => {
     expect(settingsFromForm(fixed.data!)).toMatchObject({ vatMethod: "effektiv", vatSaldoRate: 5.9, payroll: { bvgFixedEmployeePercent: 3.5 } });
     const wrong = earningsFormSchema.safeParse({ ...form, vatMethod: "pauschal", vatSaldoRate: "21", "payroll.bvgFixedEmployeePercent": "30" });
     expect(wrong.error!.issues.map((i) => i.path[0])).toEqual(["vatMethod", "vatSaldoRate", "payroll.bvgFixedEmployeePercent"]);
+    // A fixed plan with 100 % for the firm would be 3 × 100 ÷ 0: at most 90 %, without a fixed plan up to 100 %.
+    const share = (fixedPercent: string, employerShare: string) =>
+      earningsFormSchema.safeParse({ ...form, "payroll.bvgFixedEmployeePercent": fixedPercent, "payroll.bvgEmployerShare": employerShare }).error?.issues.map((i) => [i.path[0], i.message]) ?? [];
+    expect(share("3", "100")).toEqual([["payroll.bvgEmployerShare", "Mit festem Satz höchstens 90 %. Mit 50 % zahlt die Firma gleich viel wie du."]]);
+    expect(share("3", "90")).toEqual([]);
+    expect(share("0", "100")).toEqual([]);
   });
 });

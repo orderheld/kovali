@@ -79,4 +79,29 @@ describe("assignment form", () => {
     expect(issues({ invoicingParty: "x".repeat(161) })).toEqual(["invoicingParty"]);
     expect(issues({ billing: "bar" })).toEqual(["billing"]);
   });
+
+  it("rounds to two decimals as the database does, so a tiny value cannot break its checks", () => {
+    // numeric(…, 2) with a check `> 0`: 0.001 hours and CHF 0.004 would be stored as 0.00.
+    const issues = (values: Record<string, string>) => parse({ billing: "gemischt", wageAmount: "400", ...values }).error?.issues.map((i) => [i.path[0], i.message]) ?? [];
+    expect(issues({ hoursPerDay: "0,001" })).toEqual([["hoursPerDay", "Bitte Stunden zwischen 0 und 24 eingeben."]]);
+    expect(issues({ hoursPerMonth: "0.004" })).toEqual([["hoursPerMonth", "Bitte Stunden zwischen 0 und 400 eingeben."]]);
+    expect(issues({ wageAmount: "0.004" })).toEqual([["wageAmount", "Bitte mindestens CHF 0.01 eingeben."]]);
+    expect(parse({ billing: "gemischt", wageAmount: "0,005", hoursPerDay: "8,333", hoursPerMonth: "160,126" }).data).toMatchObject({ wageAmount: 0.01, hoursPerDay: 8.33, hoursPerMonth: 160.13 });
+  });
+
+  it("asks for a cost rate above the allowance", () => {
+    const message = "Der Kostensatz muss höher sein als die Spesenpauschale.";
+    const issues = (values: Record<string, string>) => parse({ rateBasis: "kostensatz", hoursPerDay: "8", ...values }).error?.issues.map((i) => [i.path[0], i.message]) ?? [];
+    // Wage part 15 per day, allowance 20 per day: nothing left for a wage.
+    expect(issues({ billing: "gemischt", wageAmount: "15", wageUnit: "tag", allowanceDaily: "20" })).toEqual([["wageAmount", message]]);
+    // Cost rate 2.50 per hour = 20 per day at 8 hours: equal is not enough either.
+    expect(issues({ billing: "lohn", rateAmount: "2.50", allowanceDaily: "20" })).toEqual([["rateAmount", message]]);
+    expect(issues({ billing: "lohn", rateAmount: "2.51", allowanceDaily: "20" })).toEqual([]);
+    // An empty field means 8.4 hours: 20 ÷ 8.4 = 2.381 per hour.
+    expect(issues({ billing: "lohn", rateAmount: "2.38", allowanceDaily: "20", hoursPerDay: "" })).toEqual([["rateAmount", message]]);
+    expect(issues({ billing: "lohn", rateAmount: "2.40", allowanceDaily: "20", hoursPerDay: "" })).toEqual([]);
+    // A gross wage gets the allowance on top, and without an allowance there is nothing to check.
+    expect(issues({ billing: "gemischt", rateBasis: "brutto", wageAmount: "15", wageUnit: "tag", allowanceDaily: "20" })).toEqual([]);
+    expect(issues({ billing: "gemischt", wageAmount: "15", wageUnit: "tag" })).toEqual([]);
+  });
 });

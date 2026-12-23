@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/admin/auth/session";
 import { assignmentStatusCounts, assignmentStatusFilters, listAssignments, type AssignmentStatusFilter } from "@/lib/admin/data/assignments";
 import { loadEarningsSettings } from "@/lib/admin/data/earnings";
 import { listHref, param } from "@/lib/admin/data/query";
-import { assignmentEarningsInput, computeEarnings, modelLabel, rateSummary } from "@/lib/admin/earnings";
+import { assignmentEarningsInput, computeEarnings, COST_RATE_TOO_LOW, modelLabel, rateSummary } from "@/lib/admin/earnings";
 import { displayNo, formatChf, todayIso } from "@/lib/admin/format";
 import { assignmentStatuses, labelOf, toneOf } from "@/lib/admin/options";
 import { RateParts } from "../_shared/rate-parts";
@@ -121,7 +121,15 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/admi
                     </Td>
                     <Td className="whitespace-nowrap">{modelLabel(a.billing, a.rateBasis)}</Td>
                     <Td align="right" className="font-medium whitespace-nowrap">
-                      {earnings ? formatChf(earnings.net.month, { round: true }) : <span className="font-normal text-slate">Satz fehlt</span>}
+                      {earnings ? (
+                        formatChf(earnings.net.month, { round: true })
+                      ) : input ? (
+                        <span className="font-normal text-red-700" title={COST_RATE_TOO_LOW}>
+                          Kostensatz reicht nicht
+                        </span>
+                      ) : (
+                        <span className="font-normal text-slate">Satz fehlt</span>
+                      )}
                     </Td>
                   </tr>
                 );
