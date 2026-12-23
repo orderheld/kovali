@@ -9,15 +9,12 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-const itemClass =
-  "inline-flex min-h-10 items-center whitespace-nowrap rounded-md px-3.5 text-[0.9375rem] text-graphite/80 transition-colors hover:text-graphite";
-
-/** Desktop navigation from lg: plain links, no menus. */
+/** Desktop navigation from lg: small plain links, the current section in full black. */
 export function DesktopNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Hauptnavigation" className="hidden lg:block">
-      <ul className="flex items-center gap-0.5">
+      <ul className="flex items-center gap-1">
         {mainNav.map((item) => {
           const active = isActive(pathname, item.href);
           return (
@@ -25,7 +22,10 @@ export function DesktopNav() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={cn(itemClass, active && "font-medium text-graphite")}
+                className={cn(
+                  "inline-flex min-h-10 items-center whitespace-nowrap rounded-md px-3 text-[0.8125rem] tracking-[-0.01em] transition-colors",
+                  active ? "text-graphite" : "text-graphite/70 hover:text-graphite",
+                )}
               >
                 {item.label}
               </Link>

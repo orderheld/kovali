@@ -17,7 +17,8 @@ const square: Record<Exclude<PortraitSize, "lg">, { box: string; sizes: string }
  * Ferhat Demir's portrait: the cutout (white shirt, transparent background) on a calm light
  * grey tile with a soft vertical gradient, so the white shirt still stands out. No decoration.
  *
- * - lg: 4:5 tile with rounded-2xl corners (company page). Names the person in its alt text.
+ * - lg: 4:5 tile with rounded-2xl corners. Names the person in its alt text. With `bleed`, it
+ *   fills its parent edge to edge instead (the image half of a tile).
  * - md: round avatar of 4.5 rem (contact page).
  * - avatar: round avatar of 2.75 rem (bylines).
  *
@@ -29,6 +30,7 @@ export function Portrait({
   eager = false,
   className,
   sizes = "(min-width: 640px) 24rem, 90vw",
+  bleed = false,
 }: {
   size?: PortraitSize;
   /** lg only: name and title below the tile. Turn off where a heading next to it names him. */
@@ -38,6 +40,11 @@ export function Portrait({
   className?: string;
   /** lg only: the `sizes` attribute for the responsive image. */
   sizes?: string;
+  /**
+   * lg only: fill the parent edge to edge (no corners, no caption), as the image half of a tile.
+   * The caller sets the size through `className` (an aspect ratio, or the grid row's height).
+   */
+  bleed?: boolean;
 }) {
   if (size !== "lg") {
     const r = square[size];
@@ -58,6 +65,17 @@ export function Portrait({
           className="object-cover"
         />
       </span>
+    );
+  }
+
+  if (bleed) {
+    return (
+      <figure className={cn("relative isolate w-full overflow-hidden bg-[linear-gradient(180deg,#eef0f3_0%,#e2e5ea_55%,#d3d8df_100%)]", className)}>
+        <div className="absolute inset-x-0 bottom-0 top-[7%]">
+          <Image src={founder.portrait} alt={PHOTO_ALT} fill sizes={sizes} loading={eager ? "eager" : "lazy"} className="object-cover object-top" />
+        </div>
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/6 bg-[linear-gradient(to_top,rgb(196_202_211/0.4),rgb(196_202_211/0))]" />
+      </figure>
     );
   }
 

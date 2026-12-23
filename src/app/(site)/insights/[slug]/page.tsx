@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
 import { ArticleBody } from "@/components/article/article-body";
-import { ArticleCard } from "@/components/sections/article-card";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { ArticleTile } from "@/components/sections/article-tiles";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageBanner } from "@/components/sections/page-banner";
-import { ServiceIcon } from "@/components/sections/service-icon";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonChevron, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Section, SectionHeader } from "@/components/ui/section";
+import { TileGrid } from "@/components/ui/tile";
 import { articleHref, articles, getArticle } from "@/content/insights";
 import { getService, serviceHref } from "@/content/services";
 import { articleJsonLd, pageMetadata } from "@/lib/seo";
@@ -40,10 +40,9 @@ export async function generateMetadata({ params }: PageProps<"/insights/[slug]">
 }
 
 /**
- * Article page: light page header with category, title, excerpt and date; the text in a
+ * Article page (v5): the header with category, title, excerpt and date; the text in a calm
  * reading column with a sticky table of contents beside it on large screens; the matching
- * services, further articles and the closing panel. The header also carries the breadcrumb
- * structured data.
+ * services, further articles and the closing call to action.
  */
 export default async function ArticlePage({ params }: PageProps<"/insights/[slug]">) {
   const { slug } = await params;
@@ -54,18 +53,19 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
   const toc = article.blocks.flatMap((b) => (b.type === "h2" ? [b] : []));
   const related = article.relatedServices.flatMap((s) => getService(s) ?? []);
   const more = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
+  const crumbs = [
+    { name: "Start", path: "/" },
+    { name: "Fachartikel", path: "/insights", jsonLdName: "Insights" },
+    { name: article.title, path },
+  ];
 
   return (
     <>
       <article>
         <PageBanner
-          crumbs={[
-            { name: "Start", path: "/" },
-            { name: "Insights", path: "/insights" },
-            { name: article.title, path },
-          ]}
           kicker={article.category}
           title={article.title}
+          size="title"
           lead={
             <>
               <p>{article.excerpt}</p>
@@ -86,80 +86,92 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
           }
         />
 
-        <Container className="grid gap-12 py-16 md:py-24 lg:grid-cols-12 lg:gap-8">
-          {toc.length > 1 ? (
-            <nav aria-labelledby="toc-title" className="hidden self-start lg:sticky lg:top-28 lg:col-span-3 lg:block">
-              <p id="toc-title" className="text-[0.9375rem] font-semibold text-graphite">
-                Inhalt
-              </p>
-              <ol className="mt-4 border-t border-hairline">
-                {toc.map((h) => (
-                  <li key={h.id} className="border-b border-hairline">
-                    <a
-                      href={`#${h.id}`}
-                      className="block py-3 text-[0.9375rem] leading-snug text-muted transition-colors hover:text-blue"
-                    >
-                      {h.text}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          ) : null}
-
-          <div className="min-w-0 max-w-(--container-prose) lg:col-span-8 lg:col-start-5">
-            <ArticleBody blocks={article.blocks} />
-
-            {related.length ? (
-              <aside aria-labelledby="passend-title" className="mt-16 border-t border-hairline pt-12">
-                <h2 id="passend-title" className="text-h3 text-graphite">
-                  Passende Leistungen
-                </h2>
-                <ul className="mt-6 grid gap-3">
-                  {related.map((s) => (
-                    <li
-                      key={s.slug}
-                      className={cn(
-                        "group relative flex items-center gap-4 rounded-2xl border border-hairline bg-white p-5 transition-colors duration-200 hover:border-blue/50",
-                        cardFocus,
-                      )}
-                    >
-                      <ServiceIcon slug={s.slug} className="size-8 shrink-0" />
-                      <Link
-                        href={serviceHref(s.slug)}
-                        className="min-w-0 flex-1 text-balance font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl"
-                      >
-                        {s.name}
-                      </Link>
-                      <ChevronRight aria-hidden strokeWidth={2} className="size-5 shrink-0 text-blue" />
+        <Container>
+          <div className="grid gap-12 border-t border-hairline pb-20 pt-14 md:pb-28 md:pt-20 lg:grid-cols-12 lg:gap-8">
+            {toc.length > 1 ? (
+              <nav aria-labelledby="toc-title" className="hidden self-start lg:sticky lg:top-24 lg:col-span-3 lg:block">
+                <p id="toc-title" className="text-[0.875rem] font-semibold text-graphite">
+                  Inhalt
+                </p>
+                <ol className="mt-3">
+                  {toc.map((h) => (
+                    <li key={h.id}>
+                      <a href={`#${h.id}`} className="block py-1.5 text-[0.875rem] leading-snug text-muted transition-colors hover:text-graphite">
+                        {h.text}
+                      </a>
                     </li>
                   ))}
-                </ul>
-              </aside>
+                </ol>
+              </nav>
             ) : null}
+
+            <div className="min-w-0 max-w-(--container-prose) lg:col-span-8 lg:col-start-5">
+              <ArticleBody blocks={article.blocks} />
+
+              {related.length ? (
+                <aside aria-labelledby="passend-title" className="mt-16 border-t border-hairline pt-10">
+                  <h2 id="passend-title" className="text-h4 font-semibold text-graphite">
+                    Passende Leistungen
+                  </h2>
+                  <ul className="mt-5 grid gap-3">
+                    {related.map((s) => (
+                      <li
+                        key={s.slug}
+                        className={cn(
+                          "group relative flex items-center justify-between gap-6 rounded-2xl bg-canvas px-6 py-5 transition-colors hover:bg-canvas-hover",
+                          cardFocus,
+                        )}
+                      >
+                        <Link
+                          href={serviceHref(s.slug)}
+                          className="min-w-0 text-[1.0625rem] font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl"
+                        >
+                          {s.name}
+                        </Link>
+                        <span
+                          aria-hidden
+                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-blue transition-colors group-hover:bg-blue group-hover:text-white"
+                        >
+                          <ButtonChevron className="ml-0 size-4" />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </aside>
+              ) : null}
+            </div>
           </div>
         </Container>
       </article>
 
       {more.length ? (
         <Section tone="canvas" labelledBy="weitere-title" space="loose">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <SectionHeader id="weitere-title" kicker="Insights" title="Weitere Artikel" />
-            <ButtonLink href="/insights" variant="link" className="shrink-0 self-start md:self-auto">
-              Alle Artikel
-            </ButtonLink>
-          </div>
-          <ul className={cn("mt-12 grid gap-4 md:grid-cols-2", more.length > 2 && "lg:grid-cols-3")}>
-            {more.map((a) => (
-              <li key={a.slug}>
-                <ArticleCard article={a} />
-              </li>
-            ))}
-          </ul>
+          <SectionHeader
+            id="weitere-title"
+            title="Weitere Artikel"
+            action={
+              <ButtonLink href="/insights" variant="link">
+                Alle Artikel
+              </ButtonLink>
+            }
+          />
+          <TileGrid className="mt-12 md:mt-16">
+            <div className="lg:col-span-7">
+              <ArticleTile article={more[0]} large />
+            </div>
+            {more.length > 1 ? (
+              <div className="grid gap-3 md:gap-4 lg:col-span-5">
+                {more.slice(1).map((a, i) => (
+                  <ArticleTile key={a.slug} article={a} delay={0.08 * (i + 1)} />
+                ))}
+              </div>
+            ) : null}
+          </TileGrid>
         </Section>
       ) : null}
 
-      <CtaBand tone="white" />
+      <CtaBand />
+      <Breadcrumbs crumbs={crumbs} />
       <JsonLd data={articleJsonLd(article, path)} />
     </>
   );

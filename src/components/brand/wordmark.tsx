@@ -10,10 +10,10 @@ import { Logo } from "./logo";
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
-      <Logo variant="symbol" tone="light" className="h-6 w-auto shrink-0" />
-      <span className="text-[1.0625rem] font-semibold leading-none tracking-[-0.015em] text-graphite">{site.brand}</span>
+      <Logo variant="symbol" tone="light" className="h-[1.375rem] w-auto shrink-0" />
+      <span className="text-[1rem] font-semibold leading-none tracking-[-0.018em] text-graphite">{site.brand}</span>
       {site.descriptor ? (
-        <span className="text-[1.0625rem] font-normal leading-none tracking-[-0.015em] text-muted">
+        <span className="text-[1rem] font-normal leading-none tracking-[-0.018em] text-muted">
           {/* A space for screen readers and copy-paste: "KOVALI Consulting". */}
           <span className="sr-only"> </span>
           {site.descriptor}

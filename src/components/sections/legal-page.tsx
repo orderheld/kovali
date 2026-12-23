@@ -1,10 +1,10 @@
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { PageBanner } from "@/components/sections/page-banner";
 import { Section } from "@/components/ui/section";
 
 /**
- * Imprint and privacy policy: the light page header with the title, then the text in a calm
- * reading column on white. The date of the current version sits beside the text on wide
- * screens and above it on small ones.
+ * Imprint and privacy policy (v5): the page header with the title and the date of the current
+ * version, then the text in a calm reading column on white.
  */
 export function LegalPage({
   title,
@@ -26,13 +26,13 @@ export function LegalPage({
   ];
   return (
     <>
-      <PageBanner crumbs={crumbs} title={heading ?? title} />
-      <Section tone="white">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-          <p className="text-[0.875rem] text-muted lg:col-span-3">Stand: {updated}</p>
-          <div className="prose-kovali min-w-0 lg:col-span-8 lg:col-start-5">{children}</div>
-        </div>
+      <PageBanner title={heading ?? title}>
+        <p className="text-[0.9375rem] text-muted">Stand: {updated}</p>
+      </PageBanner>
+      <Section tone="white" space="tight" className="pt-0 md:pt-0 lg:pb-32">
+        <div className="prose-kovali min-w-0 border-t border-hairline pt-12 md:pt-14">{children}</div>
       </Section>
+      <Breadcrumbs crumbs={crumbs} />
     </>
   );
 }

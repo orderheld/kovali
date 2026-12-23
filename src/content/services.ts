@@ -1,4 +1,5 @@
 import { site } from "@/config/site";
+import { keepTogether } from "@/lib/utils";
 import type { Service, ServiceSlug, Step } from "./types";
 
 /**
@@ -25,7 +26,7 @@ const startSteps: Step[] = [
   },
   {
     title: "Erstgespräch",
-    text: `${site.contact.person} klärt mit Ihnen Ausgangslage, Ziele und die erwarteten Ergebnisse.`,
+    text: `${keepTogether(site.contact.person)} klärt mit Ihnen Ausgangslage, Ziele und die erwarteten Ergebnisse.`,
   },
   {
     title: "Offerte",
@@ -101,7 +102,7 @@ export const services: Service[] = [
         ],
       },
       results: {
-        title: "Unterlagen, mit denen Ihr Projekt weiterarbeiten kann",
+        title: "Unterlagen, die Ihrem Projekt bleiben",
         text: "Die Ergebnisse gehören Ihnen. Wir legen sie so ab, dass Ihr Team ohne uns weiterarbeiten kann.",
         items: [
           { title: "Stakeholder-Übersicht", text: "Wer betroffen ist, wer entscheidet und wer welches Wissen einbringt." },
@@ -260,7 +261,7 @@ export const services: Service[] = [
       metaTitle: "Testmanagement Beratung Schweiz & Test Engineering",
       metaDescription:
         "Testmanager und Test Engineers für Ihr IT-Projekt: Testkonzept, Testplanung, System- und Integrationstests, Abnahmetests (UAT) und Defect Management.",
-      title: "Testmanagement und Test Engineering für IT-Projekte",
+      title: "Testmanagement und Test\u00A0Engineering für IT\u2011Projekte",
       lead: "Wir planen und steuern die Tests, leiten die Testfälle aus den Anforderungen ab und begleiten die Abnahme. Vor dem Go-live sehen Sie, welche Fehler und Risiken noch offen sind.",
       problem: {
         title: "Wenn der Test zu spät oder ohne Plan beginnt",
@@ -337,7 +338,7 @@ export const services: Service[] = [
       articles: ["externer-testmanager", "testkonzept-erstellen", "akzeptanzkriterien"],
       cta: {
         title: "Steht ein Release oder eine Abnahme an?",
-        text: "Schreiben Sie uns Aufgabe, Start, Dauer, Pensum und Ort. Wir übernehmen das Testmanagement, das Test Engineering oder beides.",
+        text: "Schreiben Sie uns Aufgabe, Start, Dauer, Pensum und Ort. Wir übernehmen das Testmanagement, das Test\u00A0Engineering oder beides.",
       },
     },
   },

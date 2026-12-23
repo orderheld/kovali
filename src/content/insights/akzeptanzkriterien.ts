@@ -86,7 +86,7 @@ export const article: Article = {
     { type: "h3", text: "Kriterien im Format Given-When-Then" },
     {
       type: "p",
-      text: "Das Format Given-When-Then, auf Deutsch Gegeben-Wenn-Dann, stammt aus dem Behavior-Driven Development (BDD). Sie beschreibt ein Szenario in drei Teilen: die Ausgangslage, die Handlung oder das Ereignis und das erwartete Ergebnis. Mit «Und» lassen sich weitere Bedingungen oder Ergebnisse anfügen. Zwei Szenarien zum selben Beispiel:",
+      text: "Das Format Given-When-Then, auf Deutsch Gegeben-Wenn-Dann, stammt aus dem Behavior-Driven Development (BDD). Es beschreibt ein Szenario in drei Teilen: die Ausgangslage, die Handlung oder das Ereignis und das erwartete Ergebnis. Mit «Und» lassen sich weitere Bedingungen oder Ergebnisse anfügen. Zwei Szenarien zum selben Beispiel:",
     },
     {
       type: "ul",
@@ -108,6 +108,7 @@ export const article: Article = {
       type: "table",
       caption: "Beispiele für vage und testbare Formulierungen",
       head: ["Vage formuliert", "Testbar formuliert (Beispiel)", "Was präzisiert wurde"],
+      widths: ["26%", "48%", "26%"],
       rows: [
         [
           "Die Suche soll schnell sein.",
@@ -168,7 +169,7 @@ export const article: Article = {
     { type: "h3", text: "Definition of Ready" },
     {
       type: "p",
-      text: "Die Definition of Ready legt fest, welche Bedingungen ein Item erfüllen muss, bevor das Team es in einen Sprint übernimmt. Typische Punkte sind: Die Akzeptanzkriterien liegen vor und sind mit dem Fachbereich abgestimmt, Abhängigkeiten sind bekannt, und benötigte Testdaten sind beschrieben. Die Definition of Ready ist kein Bestandteil des Scrum Guide, wird aber in vielen Teams genutzt. Sie sollte als Hilfe dienen und nicht zu einer starren Hürde werden.",
+      text: "Die Definition of Ready legt fest, welche Bedingungen ein Item erfüllen muss, bevor das Team es in einen Sprint übernimmt. Typische Punkte sind: Die Akzeptanzkriterien liegen vor und sind mit dem Fachbereich abgestimmt, Abhängigkeiten sind bekannt, und benötigte Testdaten sind beschrieben. Die Definition of Ready ist kein Bestandteil des Scrum Guides, wird aber in vielen Teams genutzt. Sie sollte als Hilfe dienen und nicht zu einer starren Hürde werden.",
     },
     { type: "h3", text: "Definition of Done" },
     {

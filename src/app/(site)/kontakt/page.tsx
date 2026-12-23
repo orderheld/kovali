@@ -1,15 +1,17 @@
 import { Suspense } from "react";
-import { Mail } from "lucide-react";
 import { CopyButton, EmailLink } from "@/components/contact/email";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { PageBanner } from "@/components/sections/page-banner";
 import { Portrait } from "@/components/sections/portrait";
 import { buttonClasses } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
+import { Tile } from "@/components/ui/tile";
 import { responseClause, site } from "@/config/site";
 import { inquiryBody, inquiryDetailList, inquiryDetails, inquirySubject, publicEmail } from "@/content/contact";
 import { isContactFormActive, serverEnv } from "@/lib/env";
 import type { EmailParts } from "@/lib/email-address";
 import { pageMetadata } from "@/lib/seo";
+import { keepTogether } from "@/lib/utils";
 import { ContactForm } from "./contact-form";
 import { PreselectedContactForm } from "./preselected-form";
 
@@ -30,18 +32,20 @@ export const metadata = pageMetadata({
 export default function KontaktPage() {
   const formActive = isContactFormActive();
   const email = publicEmail();
-  const intro = `${site.contact.person} liest jede Anfrage selbst und meldet sich mit einer ersten Einschätzung${responseClause()}.`;
+  const intro = `${keepTogether(site.contact.person)} liest jede Anfrage selbst und meldet sich mit einer ersten Einschätzung${responseClause()}.`;
   return (
     <>
       <PageBanner
-        crumbs={[
-          { name: "Start", path: "/" },
-          { name: "Kontakt", path: "/kontakt" },
-        ]}
         title="Kontakt"
         lead={formActive ? `Beschreiben Sie Ihr Vorhaben im Formular oder per E-Mail. ${intro}` : `Schreiben Sie uns eine E-Mail. ${intro}`}
       />
       {formActive ? <WithForm email={email} /> : <EmailOnly email={email} />}
+      <Breadcrumbs
+        crumbs={[
+          { name: "Start", path: "/" },
+          { name: "Kontakt", path: "/kontakt" },
+        ]}
+      />
     </>
   );
 }
@@ -50,7 +54,7 @@ const linkClass = "transition-colors hover:text-blue-700 hover:underline hover:d
 
 function ContactPerson() {
   return (
-    <div className="flex items-center gap-4 border-b border-hairline py-6">
+    <div className="flex items-center gap-4 py-6">
       <Portrait size="md" />
       <div className="min-w-0">
         <p className="font-semibold leading-snug text-graphite">{site.contact.person}</p>
@@ -63,36 +67,35 @@ function ContactPerson() {
 /** Direct contact on the left, the form on the right (below it on small screens). */
 function WithForm({ email }: { email: EmailParts }) {
   return (
-    <Section labelledBy="kontakt-title">
+    <Section labelledBy="kontakt-title" space="tight" className="pt-0 md:pt-0 lg:pb-32">
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
-          <p className="kicker">Direkter Kontakt</p>
-          <h2 id="kontakt-title" className="mt-3 text-h2 text-graphite">
-            Sprechen wir über Ihr Vorhaben
+        <div className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start lg:pt-4">
+          <h2 id="kontakt-title" className="text-h2s text-graphite">
+            Was wir für eine erste Einschätzung brauchen
           </h2>
-          <p className="mt-5 text-lead text-muted">
-            Nennen Sie uns {inquiryDetailList}. Stichworte genügen, ein Anforderungsprofil können Sie mitsenden.
+          <p className="mt-4 text-muted">
+            Nennen Sie {inquiryDetailList}. Stichworte genügen, ein Anforderungsprofil können Sie mitsenden.
           </p>
 
-          <div className="mt-10 border-t border-hairline">
-            <div className="border-b border-hairline py-6">
-              <p className="text-[0.875rem] text-muted">Lieber per E-Mail?</p>
-              <p className="mt-1 break-words text-h3 font-semibold text-blue">
-                <EmailLink parts={email} subject={inquirySubject()} body={inquiryBody} className={linkClass} />
-              </p>
-              <CopyButton parts={email} label="Adresse kopieren" variant="outline" size="sm" className="mt-4" />
-            </div>
+          <div className="mt-10 border-t border-hairline pt-8">
+            <p className="text-[0.875rem] text-muted">Lieber per E-Mail?</p>
+            <p className="mt-1 break-words text-h4 font-semibold text-blue">
+              <EmailLink parts={email} subject={inquirySubject()} body={inquiryBody} className={linkClass} />
+            </p>
+            <CopyButton parts={email} label="Adresse kopieren" variant="outline" size="sm" className="mt-4" />
+          </div>
+          <div className="mt-8 border-t border-hairline">
             <ContactPerson />
           </div>
         </div>
 
-        <div id="formular" className="scroll-mt-28 lg:col-span-7">
-          <div className="rounded-2xl border border-hairline bg-canvas p-6 sm:p-10">
+        <div id="formular" className="scroll-mt-20 lg:col-span-8">
+          <Tile reveal={false} className="p-6 sm:p-10 lg:p-14">
             <h2 className="sr-only">Kontaktformular</h2>
             <Suspense fallback={<ContactForm email={email} testMode={serverEnv.dryRun} />}>
               <PreselectedContactForm email={email} testMode={serverEnv.dryRun} />
             </Suspense>
-          </div>
+          </Tile>
         </div>
       </div>
     </Section>
@@ -103,12 +106,11 @@ function WithForm({ email }: { email: EmailParts }) {
 function EmailOnly({ email }: { email: EmailParts }) {
   const subject = inquirySubject();
   return (
-    <Section labelledBy="anfrage-title">
+    <Section labelledBy="anfrage-title" space="tight" className="pt-0 md:pt-0 lg:pb-32">
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
-          <div className="rounded-2xl border border-hairline bg-canvas p-7 sm:p-10">
-            <Mail aria-hidden strokeWidth={1.25} className="size-10 text-blue" />
-            <h2 id="anfrage-title" className="mt-8 text-h3 text-graphite">
+          <div className="rounded-[1.375rem] bg-canvas p-7 sm:p-10 md:rounded-tile lg:p-12">
+            <h2 id="anfrage-title" className="text-h3 text-graphite">
               Anfrage per E-Mail
             </h2>
             <p className="mt-3 text-muted">Für Unternehmen, öffentliche Organisationen, Beratungen und IT-Dienstleister.</p>

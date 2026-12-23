@@ -18,15 +18,15 @@ export const about = {
 
   banner: {
     title: "Über uns",
-    lead: "Ein Beratungsunternehmen für IT-Projekte in der Schweiz, mit Analyse und Test in einem Team.",
+    lead: "Ein Beratungsunternehmen für IT\u2011Projekte in der Schweiz, mit Analyse und Test in einem Team.",
   },
 
   intro: {
     kicker: "Unternehmen",
     title: "Wer wir sind",
     paragraphs: [
-      `Zum Team von ${site.brand} gehören Business Analysts, Test Manager und Test Engineers. Wir arbeiten vor Ort, remote oder hybrid.`,
-      `Unternehmen und öffentliche Organisationen beauftragen uns direkt. Für Beratungen und IT-Dienstleister arbeiten wir als Subunternehmen in deren Kundenmandat. Personalverleih und Stellenvermittlung bieten wir nicht an. Unsere Arbeitssprachen sind ${listJoin(site.languages)}.`,
+      `Zum Team von ${site.brand} gehören Business Analysts, Test\u00A0Manager und Test\u00A0Engineers. Wir arbeiten vor Ort, remote oder hybrid.`,
+      `Unternehmen und öffentliche Organisationen beauftragen uns direkt. Für Beratungen und IT\u2011Dienstleister arbeiten wir als Subunternehmen in deren Kundenmandat. Personalverleih und Stellenvermittlung bieten wir nicht an. Unsere Arbeitssprachen sind ${listJoin(site.languages)}.`,
     ],
     /** Label of the name meaning below the paragraphs; shown only while `site.nameMeaning` is set. */
     nameMeaningLabel: "Wofür unser Name steht",
@@ -50,7 +50,7 @@ export const about = {
       },
       {
         title: "Übergeben",
-        text: "Wir übergeben Unterlagen, den Anforderungs- und Teststand sowie offene Punkte so, dass Ihr Team ohne uns weiterarbeiten kann.",
+        text: "Wir übergeben Unterlagen, Teststand und offene Punkte an Ihr Team.",
       },
     ],
   },

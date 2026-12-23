@@ -7,7 +7,7 @@ import { extendTailwindMerge } from "tailwind-merge";
  */
 const twMerge = extendTailwindMerge({
   extend: {
-    theme: { text: ["hero", "h1", "title", "h2", "h2s", "h3", "lead", "body"] },
+    theme: { text: ["display", "hero", "h1", "title", "h2", "h2s", "h3", "h4", "lead", "body"] },
   },
 });
 
@@ -35,4 +35,13 @@ export function formatDate(iso: string): string {
     "Juli", "August", "September", "Oktober", "November", "Dezember",
   ];
   return `${d}. ${months[m - 1]} ${y}`;
+}
+
+/**
+ * Joins the words of a name or fixed term with no-break spaces, so a line never breaks inside it
+ * ("Ferhat Demir", "Test Engineering"). For visible text only, never for titles or descriptions
+ * in metadata.
+ */
+export function keepTogether(text: string): string {
+  return text.replace(/ /g, "\u00A0");
 }
