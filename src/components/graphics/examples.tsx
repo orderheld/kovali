@@ -62,7 +62,7 @@ const variants = [
 
 /** Columns of the variant table: name, benefit, effort (narrower dots on small phones). */
 const variantCols =
-  "grid grid-cols-[minmax(0,1fr)_2.125rem_2.125rem] items-center gap-x-3 sm:grid-cols-[minmax(0,1fr)_2.9375rem_2.9375rem] sm:gap-x-4";
+  "grid grid-cols-[minmax(0,1fr)_2.25rem_3rem] items-center gap-x-1.5 sm:grid-cols-[minmax(0,1fr)_2.9375rem_3.25rem] sm:gap-x-3.5";
 
 /** Three solution variants rated on benefit and effort, the recommended one highlighted. */
 export function DecisionCard({ className }: { className?: string }) {
@@ -70,7 +70,7 @@ export function DecisionCard({ className }: { className?: string }) {
     <Paper className={className}>
       <PaperHead label="Variantenvergleich" id={`E${NBH}03`} />
       <p className="mt-4 text-[1.0625rem] font-semibold leading-snug tracking-[-0.015em] text-graphite">Wie wird freigegeben?</p>
-      <div className={cn(variantCols, "mt-4 text-[0.75rem] font-medium text-muted")}>
+      <div className={cn(variantCols, "mt-4 text-[0.6875rem] font-medium text-muted sm:text-[0.75rem]")}>
         <span>Variante</span>
         <span>Nutzen</span>
         <span>Aufwand</span>
@@ -292,24 +292,24 @@ export function ProcessExample({ className }: { className?: string }) {
               <path data-draw pathLength={1} d="M520 126H539" />
             </g>
             <circle cx="12" cy="126" r="11" className="fill-white stroke-graphite/45" strokeWidth="1.5" />
-            <TaskBox x={38} y={101} label={["Rechnung", "erfassen"]} />
-            <TaskBox x={172} y={101} label={["Teamleitung", "gibt frei"]} />
+            <TaskBox x={38} y={101} size={14.5} label={["Rechnung", "erfassen"]} />
+            <TaskBox x={172} y={101} size={14.5} label={["Teamleitung", "gibt frei"]} />
             <g data-pop style={{ "--pop": 1 } as React.CSSProperties}>
               <Gateway cx={326} cy={126} accent />
             </g>
-            <TaskBox x={366} y={19} label={["Bereichsleitung", "gibt frei"]} />
+            <TaskBox x={366} y={19} size={14.5} label={["Bereichsleitung", "gibt frei"]} />
             <Gateway cx={502} cy={126} mark={false} />
             <circle cx="551" cy="126" r="11" className="fill-white stroke-graphite" strokeWidth="3" />
-            <text x="318" y="78" textAnchor="end" fontSize="12" className="fill-muted">
+            <text x="318" y="78" textAnchor="end" fontSize="13.5" className="fill-muted">
               ja
             </text>
-            <text x="414" y="117" textAnchor="middle" fontSize="12" className="fill-muted">
+            <text x="414" y="117" textAnchor="middle" fontSize="13.5" className="fill-muted">
               nein
             </text>
-            <text x="326" y="168" textAnchor="middle" fontSize="12" className="fill-muted">
+            <text x="326" y="168" textAnchor="middle" fontSize="13.5" className="fill-muted">
               über Limite?
             </text>
-            <text x="572" y="160" textAnchor="end" fontSize="12" className="fill-muted">
+            <text x="572" y="160" textAnchor="end" fontSize="13.5" className="fill-muted">
               freigegeben
             </text>
           </svg>
@@ -423,7 +423,7 @@ export function TraceMatrix({ className }: { className?: string }) {
     <ExampleFigure
       label="Akzeptanzkriterien und ihre Testfälle"
       className={className}
-      caption="Eine Nachverfolgbarkeit: Jedes Akzeptanzkriterium hat einen Testfall, mit Ergebnis bestanden, Fehler oder offen."
+      caption="Eine Nachverfolgbarkeitsmatrix: Jedes Akzeptanzkriterium hat einen Testfall, mit Ergebnis bestanden, Fehler oder offen."
     >
       <Paper>
         <PaperHead label="Nachverfolgbarkeit" />

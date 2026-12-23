@@ -64,7 +64,7 @@ export default function DatenschutzPage() {
       <h2>{section("Kontaktformular und E-Mail")}</h2>
       <p>
         Wenn Sie das Kontaktformular verwenden, werden die von Ihnen eingegebenen Angaben bearbeitet: Unternehmen, Name,
-        E-Mail-Adresse, Art der Anfrage und Beschreibung, optional Telefonnummer, gewünschte Leistungen, Beginn,
+        E&#8209;Mail-Adresse, Art der Anfrage und Beschreibung, optional Telefonnummer, gewünschte Leistungen, Beginn,
         Laufzeit, Pensum, Arbeitsmodell, Einsatzort, Voraussetzungen und Ihre Nachricht sowie ein Anforderungsprofil als
         Datei. Zweck ist die Bearbeitung Ihrer Anfrage und gegebenenfalls die Vorbereitung einer Zusammenarbeit.
       </p>
@@ -89,15 +89,16 @@ export default function DatenschutzPage() {
         </li>
       </ul>
       <p>
-        Wenn Sie eine E-Mail senden, werden Ihre E-Mail-Adresse, Ihr Name, die Angaben in Ihrer Nachricht und allfällige
+        Wenn Sie eine E-Mail senden, werden Ihre E&#8209;Mail-Adresse, Ihr Name, die Angaben in Ihrer Nachricht und allfällige
         Anhänge zur Bearbeitung Ihrer Anfrage verwendet. Das Postfach von {site.brand} liegt beim Schweizer
         Hosting-Anbieter cyon AG.
       </p>
 
       <h2>{section("Zusammenarbeit mit Kunden und Partnern")}</h2>
       <p>
-        Entsteht eine Zusammenarbeit, speichert {site.brand} Name, Funktion, E-Mail-Adresse und Telefonnummer der
-        Kontaktpersonen bei Kunden und Partnern sowie Verträge und Korrespondenz in einer internen Datenbank beim
+        Bei der Anbahnung und Durchführung einer Zusammenarbeit speichert {site.brand} Name, Anrede, Funktion,
+        E&#8209;Mail-Adresse und Telefonnummer der Kontaktpersonen bei Kunden und Partnern, Notizen zur Zusammenarbeit
+        sowie Verträge und Korrespondenz in einer internen Datenbank beim
         Anbieter Neon in Frankfurt am Main (Deutschland). Dokumente werden dort verschlüsselt gespeichert. Zugriff hat
         nur {site.brand}.
       </p>

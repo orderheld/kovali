@@ -36,7 +36,7 @@ const startSteps: Step[] = [
 
 /** How clients engage us; the same on every service page. */
 const engagement =
-  "Unternehmen und öffentliche Organisationen beauftragen uns direkt. Für Beratungen und IT-Dienstleister arbeiten wir als Subunternehmen im Kundenmandat.";
+  "Unternehmen und öffentliche Organisationen können uns direkt beauftragen. Für Beratungen und IT-Dienstleister arbeiten wir als Subunternehmen im Kundenmandat.";
 
 export const services: Service[] = [
   {
@@ -316,7 +316,7 @@ export const services: Service[] = [
           { title: "Testplan", text: "Testphasen, Termine und Verantwortlichkeiten." },
           { title: "Testfälle", text: "Aus den Anforderungen abgeleitet und ihnen zugeordnet." },
           { title: "Fehlerliste", text: "Priorisierte Fehler mit Schweregrad, Status und Verantwortlichen." },
-          { title: "Testberichte", text: "Regelmässig der Stand der Tests mit Fortschritt, offenen Fehlern und Risiken." },
+          { title: "Testberichte", text: "Der Stand der Tests in festen Abständen, mit Fortschritt, offenen Fehlern und Risiken." },
           { title: "Abnahmebericht", text: "Die Grundlage für Ihren Entscheid über den Go-live." },
         ],
       },

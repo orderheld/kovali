@@ -109,7 +109,7 @@ export const article: Article = {
           "Entscheidet bei fachlichen Zielkonflikten über die Priorität",
         ],
         ["Abnahme", "Prüft die Endekriterien und bereitet den Entscheid vor", "Erteilt die Abnahme"],
-        ["Inbetriebnahme", "Stellt Teststand und Restrisiken dar", "Entscheidet über den Go-live"],
+        ["Inbetriebnahme", "Stellt Teststand und Restrisiken dar", "Entscheidet über den Go\u2011live"],
       ],
     },
     {
@@ -149,7 +149,7 @@ export const article: Article = {
       type: "ul",
       items: [
         "Projekt: Ziel, Umfang, betroffene Systeme und Schnittstellen sowie das Vorgehensmodell, zum Beispiel Scrum, SAFe oder HERMES",
-        "Teststufen und Testarten: welche Stufen der Auftrag umfasst, zum Beispiel Systemtest, Systemintegrationstest und Abnahmetest, und ob Regressionstests oder nicht-funktionale Tests wie Last- oder Sicherheitstests dazugehören",
+        "Teststufen und Testarten: welche Stufen der Auftrag umfasst, zum Beispiel Systemtest, Systemintegrationstest und Abnahmetest, und ob Regressionstests oder nichtfunktionale Tests wie Last- oder Sicherheitstests dazugehören",
         "Termine: geplante Releases, Testfenster und feste Daten wie Stichtage oder der Go-live",
         "Testumgebungen: welche Umgebungen es gibt, wer sie betreibt und wann sie verfügbar sind",
         "Testdaten: Herkunft, Aufbereitung und Zugriffsrechte",
@@ -173,7 +173,7 @@ export const article: Article = {
     { type: "h3", text: "Über eine Beratung oder einen IT-Dienstleister" },
     {
       type: "p",
-      text: "Sie beauftragen eine Beratung oder einen IT-Dienstleister, mit dem Sie bereits zusammenarbeiten, etwa über einen Rahmenvertrag. Dieses Unternehmen übernimmt das Mandat und setzt dafür eigene Mitarbeitende oder ein Subunternehmen ein. Ihr Vertragspartner bleibt dieses Unternehmen. Für Organisationen mit zentralem Einkauf ist das oft der einfachere Weg. Mit einem Subunternehmen kann die Beratung eine Lücke im eigenen Team für eine Projektphase schliessen.",
+      text: "Sie beauftragen eine Beratung oder einen IT\u2011Dienstleister, mit dem Sie bereits zusammenarbeiten, etwa über einen Rahmenvertrag. Dieses Unternehmen übernimmt das Mandat und setzt dafür eigene Mitarbeitende oder ein Subunternehmen ein. Ihr Vertragspartner bleibt dieses Unternehmen. Für Organisationen mit zentralem Einkauf ist das oft der einfachere Weg. Mit einem Subunternehmen kann die Beratung eine abgegrenzte Aufgabe im Mandat vergeben, etwa das Testmanagement für eine Projektphase.",
     },
     {
       type: "p",

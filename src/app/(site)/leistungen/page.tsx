@@ -62,11 +62,11 @@ export default function LeistungenPage() {
                   </h2>
                   <p className="mt-4 max-w-[30rem] text-[1.1875rem] leading-[1.45] text-muted">{s.intro}</p>
                   <ButtonLink href={serviceHref(s.slug)} variant="link" className="mt-6">
-                    Mehr zu {s.name}
+                    Mehr erfahren<span className="sr-only"> über {s.name}</span>
                   </ButtonLink>
                 </div>
                 <div className={cn("mt-12 flex flex-1 flex-col justify-end", across && "lg:col-span-7 lg:mt-0")}>
-                  <ServiceGraphic slug={s.slug} className="mx-auto w-full max-w-[34rem]" />
+                  <ServiceGraphic slug={s.slug} className={cn("mx-auto w-full max-w-[34rem]", across && "lg:mr-0")} />
                 </div>
               </Tile>
             );

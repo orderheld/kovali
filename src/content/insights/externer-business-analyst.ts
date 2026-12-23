@@ -98,7 +98,7 @@ export const article: Article = {
     { type: "h2", id: "beauftragung-schweiz", text: "Beauftragung in der Schweiz" },
     {
       type: "p",
-      text: "In der Schweiz gibt es im Wesentlichen zwei Wege, einen externen Business Analyst zu beauftragen. Welcher passt, hängt von Ihrer Organisation, Ihren Einkaufsprozessen und dem Vorhaben ab.",
+      text: "In der Schweiz gibt es im Wesentlichen zwei Wege, einen externen Business Analysten zu beauftragen. Welcher passt, hängt von Ihrer Organisation, Ihren Einkaufsprozessen und dem Vorhaben ab.",
     },
     { type: "h3", text: "Direktes Mandat" },
     {
@@ -108,7 +108,7 @@ export const article: Article = {
     { type: "h3", text: "Über eine Beratung oder einen IT-Dienstleister" },
     {
       type: "p",
-      text: "Sie beauftragen eine Beratung oder einen IT-Dienstleister. Dieses Unternehmen übernimmt das Mandat in eigener Verantwortung und regelt Vertrag und Administration. Für Unternehmen mit zentralem Einkauf oder bestehenden Rahmenverträgen ist das oft der einfachere Weg. Ihr Vertragspartner ist dann dieses Unternehmen.",
+      text: "Sie beauftragen eine Beratung oder einen IT-Dienstleister, mit dem Sie bereits zusammenarbeiten. Dieses Unternehmen übernimmt das Mandat in eigener Verantwortung, setzt dafür eigene Mitarbeitende oder ein Subunternehmen ein und regelt Vertrag und Administration. Für Unternehmen mit zentralem Einkauf oder bestehenden Rahmenverträgen ist das oft der einfachere Weg. Ihr Vertragspartner ist dann dieses Unternehmen.",
     },
     { type: "h3", text: "Auswahl der Fachperson" },
     {

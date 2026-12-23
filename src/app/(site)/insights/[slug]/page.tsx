@@ -13,7 +13,7 @@ import { TileGrid } from "@/components/ui/tile";
 import { articleHref, articles, getArticle } from "@/content/insights";
 import { getService, serviceHref } from "@/content/services";
 import { articleJsonLd, pageMetadata } from "@/lib/seo";
-import { cardFocus, cn, formatDate } from "@/lib/utils";
+import { cardFocus, cn, formatDate, keepTerms } from "@/lib/utils";
 
 /**
  * Every article is prerendered from generateStaticParams. A navigation may wait for the page
@@ -69,17 +69,17 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
           lead={
             <>
               <p>{article.excerpt}</p>
-              <p className="mt-8 flex flex-wrap gap-x-2 gap-y-1 text-[0.9375rem] text-muted">
+              <p className="mt-8 flex flex-col gap-y-1 text-[0.9375rem] text-muted sm:flex-row sm:flex-wrap sm:gap-x-2">
                 <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
                 {article.updatedAt ? (
                   <>
-                    <span aria-hidden>·</span>
+                    <span aria-hidden className="max-sm:hidden">·</span>
                     <span>
                       Aktualisiert am <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
                     </span>
                   </>
                 ) : null}
-                <span aria-hidden>·</span>
+                <span aria-hidden className="max-sm:hidden">·</span>
                 <span>{article.readingMinutes} Min. Lesezeit</span>
               </p>
             </>
@@ -124,9 +124,9 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
                       >
                         <Link
                           href={serviceHref(s.slug)}
-                          className="min-w-0 text-[1.0625rem] font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl"
+                          className="min-w-0 text-balance text-[1.0625rem] font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl"
                         >
-                          {s.name}
+                          {keepTerms(s.name)}
                         </Link>
                         <span
                           aria-hidden

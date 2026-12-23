@@ -22,7 +22,7 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Im Alltag heisst das: Ein Business Analyst klärt zuerst das «Warum» und das «Was», bevor andere über das «Wie» entscheiden. Oft begleitet er ein Vorhaben vom Projektanfang bis zur Einführung. Je nach Organisation heisst die Rolle auch Business Engineer, Fachanalyst oder IT-Business-Analyst.",
+      text: "Im Alltag heisst das: Ein Business Analyst klärt zuerst das «Warum» und das «Was», bevor andere über das «Wie» entscheiden. Oft begleitet er ein Vorhaben vom Projektanfang bis zur Einführung. Je nach Organisation heisst die Rolle auch Business Engineer, Fachanalyst oder IT\u2011Business-Analyst.",
     },
     { type: "h2", id: "zentrale-aufgaben", text: "Die zentralen Aufgaben" },
     {

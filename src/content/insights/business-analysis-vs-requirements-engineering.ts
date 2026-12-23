@@ -103,7 +103,7 @@ export const article: Article = {
     {
       type: "ul",
       items: [
-        "Strategische Vorhaben, Prozessreorganisationen und Make-or-Buy-Entscheide verlangen vor allem Kompetenz in Business Analysis.",
+        "Strategische Vorhaben, Prozessreorganisationen und Make\u2011or\u2011Buy-Entscheide verlangen vor allem Kompetenz in Business Analysis.",
         "Ausschreibungen, Systemablösungen und regulierte Umfelder profitieren besonders von sauberem Requirements Engineering.",
         "In agilen Teams übernehmen Business Analysts oft beides: Sie klären den Bedarf mit dem Product Owner und formulieren Backlog Items samt Akzeptanzkriterien.",
         "Bei grösseren Vorhaben kann eine Aufteilung sinnvoll sein: eine Person mit Blick auf Ziele und Prozesse, eine weitere mit Fokus auf Spezifikation und Nachverfolgbarkeit.",

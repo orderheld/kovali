@@ -26,7 +26,7 @@ export const about = {
     title: "Wer wir sind",
     paragraphs: [
       `Zum Team von ${site.brand} gehören Business Analysts, Test\u00A0Manager und Test\u00A0Engineers. Wir arbeiten vor Ort, remote oder hybrid.`,
-      `Unternehmen und öffentliche Organisationen beauftragen uns direkt. Für Beratungen und IT\u2011Dienstleister arbeiten wir als Subunternehmen in deren Kundenmandat. Personalverleih und Stellenvermittlung bieten wir nicht an. Unsere Arbeitssprachen sind ${listJoin(site.languages)}.`,
+      `Unternehmen und öffentliche Organisationen können uns direkt beauftragen. Für Beratungen und IT\u2011Dienstleister arbeiten wir als Subunternehmen in deren Kundenmandat. Personalverleih und Stellenvermittlung bieten wir nicht an. Unsere Arbeitssprachen sind ${listJoin(site.languages)}.`,
     ],
     /** Label of the name meaning below the paragraphs; shown only while `site.nameMeaning` is set. */
     nameMeaningLabel: "Wofür unser Name steht",
