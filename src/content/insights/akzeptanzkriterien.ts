@@ -11,7 +11,7 @@ export const article: Article = {
   category: "Praxis",
   publishedAt: "2026-12-22",
   excerpt:
-    "Unklare Anforderungen fallen oft erst im Test oder in der Abnahme auf. Der Beitrag zeigt, was eine Anforderung testbar macht und wie Sie Akzeptanzkriterien als Regeln und im Format Given-When-Then formulieren.",
+    "Unklare Anforderungen fallen oft erst im Test oder in der Abnahme auf. Der Beitrag zeigt, was eine Anforderung testbar macht und wie Sie Akzeptanzkriterien als Regeln und im Format Given\u2011When\u2011Then formulieren.",
   relatedServices: ["requirements-engineering", "test-management", "business-analysis"],
   blocks: [
     { type: "h2", id: "was-sind-akzeptanzkriterien", text: "Was Akzeptanzkriterien sind und wozu sie dienen" },
@@ -83,16 +83,16 @@ export const article: Article = {
         "Nach dem erfolgreichen Zurücksetzen werden alle aktiven Sitzungen des Kontos beendet.",
       ],
     },
-    { type: "h3", text: "Kriterien im Format Given-When-Then" },
+    { type: "h3", text: "Kriterien im Format Given\u2011When\u2011Then" },
     {
       type: "p",
-      text: "Das Format Given-When-Then, auf Deutsch Gegeben-Wenn-Dann, stammt aus dem Behavior-Driven Development (BDD). Es beschreibt ein Szenario in drei Teilen: die Ausgangslage, die Handlung oder das Ereignis und das erwartete Ergebnis. Mit «Und» lassen sich weitere Bedingungen oder Ergebnisse anfügen. Zwei Szenarien zum selben Beispiel:",
+      text: "Das Format Given\u2011When\u2011Then, auf Deutsch Gegeben-Wenn-Dann, stammt aus dem Behavior-Driven Development (BDD). Es beschreibt ein Szenario in drei Teilen: die Ausgangslage, die Handlung oder das Ereignis und das erwartete Ergebnis. Mit «Und» lassen sich weitere Bedingungen oder Ergebnisse anfügen. Zwei Szenarien zum selben Beispiel:",
     },
     {
       type: "ul",
       items: [
-        "Szenario «Gültiger Link»: Gegeben ist ein Link zum Zurücksetzen, der vor 10 Minuten angefordert wurde. Wenn die Kundin den Link öffnet und ein neues Passwort eingibt, das die Regeln erfüllt, dann wird das Passwort geändert. Und die Kundin kann sich mit dem neuen Passwort anmelden.",
-        "Szenario «Abgelaufener Link»: Gegeben ist ein Link zum Zurücksetzen, der vor 45 Minuten angefordert wurde. Wenn die Kundin den Link öffnet, dann erscheint die Meldung, dass der Link abgelaufen ist. Und das bisherige Passwort bleibt unverändert.",
+        "Szenario «Gültiger Link»: Gegeben ist ein Link zum Zurücksetzen, der vor 10\u00A0Minuten angefordert wurde. Wenn die Kundin den Link öffnet und ein neues Passwort eingibt, das die Regeln erfüllt, dann wird das Passwort geändert. Und die Kundin kann sich mit dem neuen Passwort anmelden.",
+        "Szenario «Abgelaufener Link»: Gegeben ist ein Link zum Zurücksetzen, der vor 45\u00A0Minuten angefordert wurde. Wenn die Kundin den Link öffnet, dann erscheint die Meldung, dass der Link abgelaufen ist. Und das bisherige Passwort bleibt unverändert.",
       ],
     },
     {
@@ -108,11 +108,11 @@ export const article: Article = {
       type: "table",
       caption: "Beispiele für vage und testbare Formulierungen",
       head: ["Vage formuliert", "Testbar formuliert (Beispiel)", "Was präzisiert wurde"],
-      widths: ["26%", "48%", "26%"],
+      widths: ["26%", "42%", "32%"],
       rows: [
         [
           "Die Suche soll schnell sein.",
-          "Die Trefferliste der Kundensuche erscheint bei 95 Prozent der Anfragen innerhalb von 2 Sekunden, gemessen mit 100 gleichzeitig angemeldeten Nutzerinnen und Nutzern.",
+          "Die Trefferliste der Kundensuche erscheint bei 95 Prozent der Anfragen innerhalb von 2\u00A0Sekunden, gemessen mit 100 gleichzeitig angemeldeten Nutzerinnen und Nutzern.",
           "Messgrösse, Zielwert und Messbedingung",
         ],
         [
@@ -132,8 +132,8 @@ export const article: Article = {
         ],
         [
           "Die Daten werden regelmässig gesichert.",
-          "Eine vollständige Datensicherung läuft täglich. Nach einem Ausfall ist das System innerhalb von 4 Stunden wiederhergestellt, und es gehen höchstens die Daten der letzten 24 Stunden verloren.",
-          "Häufigkeit und Wiederherstellungsziele",
+          "Eine vollständige Datensicherung läuft täglich. Nach einem Ausfall ist das System innerhalb von 4 Stunden wiederhergestellt, und es gehen höchstens die Daten der letzten 24\u00A0Stunden verloren.",
+          "Häufigkeit und Wiederherstellungs\u00ADziele",
         ],
       ],
     },
@@ -161,7 +161,7 @@ export const article: Article = {
       type: "p",
       text: "Die Zielwerte sollten aus dem fachlichen Bedarf stammen. Fragen Sie, was geschieht, wenn ein Wert nicht erreicht wird, und wer davon betroffen ist. Ein Qualitätsmodell wie ISO/IEC 25010 kann als Checkliste dienen, damit keine wichtige Qualitätseigenschaft vergessen geht. Gelten Qualitätsanforderungen für viele Stories, führen Sie sie besser einmal zentral, zum Beispiel in der Definition of Done, statt sie in jeder Story zu wiederholen.",
     },
-    { type: "h2", id: "abgrenzung", text: "Definition of Ready, Definition of Done und Abnahmekriterien" },
+    { type: "h2", id: "abgrenzung", text: "Definition\u00A0of\u00A0Ready, Definition\u00A0of\u00A0Done und Abnahmekriterien" },
     {
       type: "p",
       text: "Akzeptanzkriterien gelten für ein einzelnes Backlog Item. Zwei weitere Vereinbarungen gelten für alle Items eines Teams und ergänzen sie. Hinzu kommt der Begriff der Abnahmekriterien.",

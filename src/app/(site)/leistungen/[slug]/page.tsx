@@ -17,7 +17,7 @@ import { getArticle } from "@/content/insights";
 import { getService, serviceHref, services } from "@/content/services";
 import { isContactFormActive } from "@/lib/env";
 import { pageMetadata, serviceJsonLd } from "@/lib/seo";
-import { cardFocus, cn } from "@/lib/utils";
+import { cardFocus, cn, keepTerms } from "@/lib/utils";
 
 /** Every service page is prerendered from generateStaticParams; unknown slugs get the 404 page. */
 export const instant = false;
@@ -157,8 +157,8 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
           <ul className="mt-5 grid gap-3 md:grid-cols-2 md:gap-4">
             {others.map((s) => (
               <li key={s.slug} className={cn("group relative flex items-center justify-between gap-6 rounded-2xl bg-canvas px-6 py-5 transition-colors hover:bg-canvas-hover", cardFocus)}>
-                <Link href={serviceHref(s.slug)} className="min-w-0 text-[1.0625rem] font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl">
-                  {s.name}
+                <Link href={serviceHref(s.slug)} className="min-w-0 text-balance text-[1.0625rem] font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl">
+                  {keepTerms(s.name)}
                 </Link>
                 <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-blue transition-colors group-hover:bg-blue group-hover:text-white">
                   <ButtonChevron className="ml-0 size-4" />

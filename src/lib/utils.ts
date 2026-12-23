@@ -45,3 +45,11 @@ export function formatDate(iso: string): string {
 export function keepTogether(text: string): string {
   return text.replace(/ /g, "\u00A0");
 }
+
+/** Two-word terms of the site that must not break inside ("Testmanagement und Test / Engineering"). */
+const fixedTerms = ["Business Analysis", "Requirements Engineering", "Test Engineering"];
+
+/** Keeps the fixed terms of a visible text together; for visible text only, like keepTogether. */
+export function keepTerms(text: string): string {
+  return fixedTerms.reduce((t, term) => t.replaceAll(term, keepTogether(term)), text);
+}

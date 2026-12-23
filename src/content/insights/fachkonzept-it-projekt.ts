@@ -38,7 +38,7 @@ export const article: Article = {
     },
     {
       type: "p",
-      text: "Für die Begriffe Lastenheft und Pflichtenheft wird oft die deutsche Norm DIN 69901-5 herangezogen. Danach legt der Auftraggeber im Lastenheft seine Forderungen an die Lieferungen und Leistungen fest. Das Pflichtenheft erarbeitet der Auftragnehmer. Es beschreibt, wie er die Forderungen aus dem Lastenheft umsetzen will.",
+      text: "Für die Begriffe Lastenheft und Pflichtenheft wird oft die deutsche Norm DIN\u00A069901\u20115 herangezogen. Danach legt der Auftraggeber im Lastenheft seine Forderungen an die Lieferungen und Leistungen fest. Das Pflichtenheft erarbeitet der Auftragnehmer. Es beschreibt, wie er die Forderungen aus dem Lastenheft umsetzen will.",
     },
     {
       type: "p",
@@ -67,7 +67,7 @@ export const article: Article = {
         ],
         [
           "Pflichtenheft",
-          "Nach DIN 69901-5 die Umsetzung durch den Auftragnehmer, in Schweizer Ausschreibungen oft die Anforderungen der ausschreibenden Stelle",
+          "Nach DIN\u00A069901\u20115 die Umsetzung durch den Auftragnehmer, in Schweizer Ausschreibungen oft die Anforderungen der ausschreibenden Stelle",
           "Auftragnehmer oder ausschreibende Stelle",
           "Umsetzungsvorgaben oder Teil der Ausschreibungsunterlagen",
         ],

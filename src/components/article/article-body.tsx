@@ -38,11 +38,11 @@ function ArticleTable({ block }: { block: TableBlock }) {
               <tr key={row.join("|")} className="border-b border-hairline align-top last:border-b-0">
                 {row.map((cell, c) =>
                   c === 0 ? (
-                    <th key={c} scope="row" className="px-5 py-4 font-medium text-graphite">
+                    <th key={c} scope="row" className="break-words px-5 py-4 font-medium text-graphite">
                       {cell}
                     </th>
                   ) : (
-                    <td key={c} className="px-5 py-4">
+                    <td key={c} className="break-words px-5 py-4">
                       {cell}
                     </td>
                   ),
