@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDaysIso, addMonthsIso, daysBetweenIso, displayNo, formatBytes, formatDate, formatRate, todayIso } from "./format";
+import { addDaysIso, addMonthsIso, daysBetweenIso, displayNo, formatBytes, formatChf, formatDate, formatNumber, formatPercent, formatRate, todayIso } from "./format";
 
 describe("date helpers", () => {
   it("adds days across months and years", () => {
@@ -54,5 +54,15 @@ describe("rates", () => {
     expect(formatRate(127.5, "stunde", true)).toBe("CHF 127.50 / h");
     expect(formatRate(1100, "tag", true)).toBe("CHF 1’100 / Tag");
     expect(formatRate(null, "tag")).toBe("–");
+  });
+});
+
+describe("numbers", () => {
+  it("separates thousands with ’ whatever the ICU version writes", () => {
+    expect(formatChf(1234567.5)).toBe("CHF 1’234’567.50");
+    expect(formatChf(-60500, { round: true })).toBe("CHF -60’500");
+    expect(formatNumber(1898.4, 1)).toBe("1’898.4");
+    expect(formatNumber(12345, 0)).toBe("12’345");
+    expect(formatPercent(1250)).toBe("1’250 %");
   });
 });

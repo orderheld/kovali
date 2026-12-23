@@ -24,7 +24,7 @@ import {
   snippets,
 } from "@/lib/admin/db/schema";
 import { adminConfigStatus } from "@/lib/admin/env";
-import { formatDateTime } from "@/lib/admin/format";
+import { formatDateTime, formatNumber } from "@/lib/admin/format";
 import { SettingsHeader } from "../tabs";
 import { deleteDormantCandidates } from "./actions";
 
@@ -190,7 +190,7 @@ export default async function SystemPage({ searchParams }: PageProps<"/admin/ein
                   <Td>
                     {t.label} <Mono className="ml-1">{t.name}</Mono>
                   </Td>
-                  <Td align="right">{t.rows.toLocaleString("de-CH")}</Td>
+                  <Td align="right">{formatNumber(t.rows, 0)}</Td>
                 </tr>
               ))}
             </tbody>

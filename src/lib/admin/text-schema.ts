@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatNumber } from "./format";
 import { normalizeText } from "./texts";
 
 /** Zod fields for longer texts from a textarea (snippets, application text, notes). */
@@ -9,7 +10,7 @@ const blankToNullText = (v: unknown) => {
   return t === "" ? null : t;
 };
 
-const tooLong = (max: number) => `Höchstens ${new Intl.NumberFormat("de-CH").format(max)} Zeichen.`;
+const tooLong = (max: number) => `Höchstens ${formatNumber(max, 0)} Zeichen.`;
 
 /** Form field for a longer, required text (textarea); line breaks are kept as LF. */
 export function multilineText(max: number, message = "Bitte ausfüllen.") {
