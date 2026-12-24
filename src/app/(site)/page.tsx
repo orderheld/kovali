@@ -1,16 +1,14 @@
 import Link from "next/link";
 import { EmailLink } from "@/components/contact/email";
-import { ConceptOutline, TraceMatrix, WorkFlowExample } from "@/components/graphics/examples";
+import { WorkFlowExample } from "@/components/graphics/examples";
 import { ServiceGraphic } from "@/components/graphics/service-graphic";
 import { ArticleTile } from "@/components/sections/article-tiles";
 import { CtaBand } from "@/components/sections/cta-band";
-import { Portrait } from "@/components/sections/portrait";
-import { Steps } from "@/components/sections/steps";
+import { indexLabel } from "@/components/sections/steps";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { Tile, TileGrid } from "@/components/ui/tile";
-import { about } from "@/content/about";
 import { contactFormHref, inquiryBody, inquirySubject, publicEmail } from "@/content/contact";
 import { home } from "@/content/home";
 import { articles } from "@/content/insights";
@@ -55,16 +53,17 @@ function ServiceTile({ service, wide = false, delay }: { service: Service; wide?
 }
 
 /**
- * Home (v5, 23.12.2026): what KOVALI does in one sentence with the main button and the work as an
- * example graphic, then the three services as tiles of different sizes, how we work, what the
- * client receives, about KOVALI, the articles and the closing call to action.
+ * Home: what KOVALI does in one sentence with the main button and the work as an example graphic,
+ * a short intro, three principles, the three services as tiles of different sizes, two articles
+ * and the closing call to action. Since 24.12.2026 kept short (Ferhat Demir: "reduziere
+ * inhalte"); how we work and the contact person are on /unternehmen.
  */
 export default function HomePage() {
-  const { hero } = home;
+  const { hero, intro, principles } = home;
   const formActive = isContactFormActive();
   const email = publicEmail();
   const [ba, re, test] = services;
-  const [featured, ...moreArticles] = articles;
+  const [first, second] = articles;
 
   return (
     <>
@@ -95,12 +94,50 @@ export default function HomePage() {
         </Container>
       </section>
 
+      {/* Short intro. */}
+      <Section labelledBy="intro-title" space="loose">
+        <div data-reveal className="grid gap-6 lg:grid-cols-12 lg:gap-16">
+          <h2 id="intro-title" className="text-h2 text-graphite lg:col-span-5">
+            {intro.title}
+          </h2>
+          <p className="max-w-[40rem] text-lead text-muted lg:col-span-7 lg:pt-2">{intro.text}</p>
+        </div>
+      </Section>
+
+      {/* Three principles. */}
+      <Section tone="canvas" labelledBy="grundsaetze-title" space="loose">
+        <SectionHeader
+          id="grundsaetze-title"
+          title={principles.title}
+          action={
+            <ButtonLink href={principles.link.href} variant="link">
+              {principles.link.label}
+            </ButtonLink>
+          }
+        />
+        <ul className="mt-12 grid gap-x-10 md:mt-16 lg:grid-cols-3">
+          {principles.items.map((item, i) => (
+            <li
+              key={item.title}
+              data-reveal
+              style={{ "--reveal-delay": `${i * 0.08}s` } as React.CSSProperties}
+              className="border-t border-graphite/10 py-7 md:py-8"
+            >
+              <span aria-hidden className="text-[0.875rem] font-semibold text-blue">
+                {indexLabel(i)}
+              </span>
+              <h3 className="mt-3 text-h4 font-semibold text-graphite">{item.title}</h3>
+              <p className="mt-2 max-w-[24rem] text-muted">{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
       {/* The three services. */}
       <Section labelledBy="leistungen-title" space="loose">
         <SectionHeader
           id="leistungen-title"
           title={home.services.title}
-          text={home.services.text}
           action={
             <ButtonLink href={home.services.link.href} variant="link">
               {home.services.link.label}
@@ -118,64 +155,6 @@ export default function HomePage() {
         </TileGrid>
       </Section>
 
-      {/* How we work. */}
-      <Section tone="canvas" labelledBy="vorgehen-title" space="loose">
-        <SectionHeader id="vorgehen-title" title={home.approach.title} text={home.approach.text} />
-        <Steps steps={about.approach.steps} className="mt-14 md:mt-20" />
-      </Section>
-
-      {/* What the client receives. */}
-      <Section labelledBy="ergebnisse-title" space="loose">
-        <SectionHeader id="ergebnisse-title" title={home.deliverables.title} text={home.deliverables.text} />
-        <TileGrid className="mt-12 md:mt-16">
-          <Tile className="flex flex-col lg:col-span-7">
-            <h3 className="text-h3 text-graphite">{home.deliverables.concept.title}</h3>
-            <p className="mt-3 max-w-[30rem] text-muted">{home.deliverables.concept.text}</p>
-            <ConceptOutline className="mx-auto mt-10 w-full max-w-[30rem] lg:mt-auto lg:pt-10" />
-          </Tile>
-          <div className="grid gap-3 md:gap-4 lg:col-span-5">
-            <Tile delay={0.08} className="flex flex-col justify-end">
-              <h3 className="text-h3 text-graphite">{home.deliverables.requirements.title}</h3>
-              <p className="mt-3 text-muted">{home.deliverables.requirements.text}</p>
-            </Tile>
-            <Tile delay={0.16} className="flex flex-col justify-end">
-              <h3 className="text-h3 text-graphite">{home.deliverables.testing.title}</h3>
-              <p className="mt-3 text-muted">{home.deliverables.testing.text}</p>
-            </Tile>
-          </div>
-          <Tile className="lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12">
-            <div className="lg:col-span-5">
-              <h3 className="text-h3 text-graphite">{home.deliverables.trace.title}</h3>
-              <p className="mt-3 max-w-[28rem] text-muted">{home.deliverables.trace.text}</p>
-            </div>
-            <TraceMatrix className="mt-10 w-full lg:col-span-7 lg:mt-0 lg:max-w-[34rem] lg:justify-self-end" />
-          </Tile>
-        </TileGrid>
-      </Section>
-
-      {/* About KOVALI. */}
-      <Section labelledBy="ueber-title" space="default" className="pt-0 md:pt-0 lg:pt-0">
-        <Tile padded={false} className="grid md:grid-cols-12">
-          <Portrait
-            size="lg"
-            bleed
-            caption={false}
-            className="aspect-square sm:aspect-[16/10] md:col-span-5 md:aspect-auto md:min-h-[28rem]"
-            sizes="(min-width: 1280px) 32rem, (min-width: 768px) 40vw, 100vw"
-          />
-          <div className="flex flex-col justify-center px-7 pb-10 pt-8 sm:px-10 sm:pb-12 md:col-span-7 md:py-12 lg:px-16 lg:py-16">
-            <h2 id="ueber-title" className="text-h2 text-graphite">
-              {home.about.title}
-            </h2>
-            <p className="mt-5 max-w-[34rem] text-lead text-muted">{home.about.text}</p>
-            <p className="mt-4 max-w-[34rem] text-lead text-muted">{home.about.contact}</p>
-            <ButtonLink href={home.about.link.href} variant="link" className="mt-5 self-start">
-              {home.about.link.label}
-            </ButtonLink>
-          </div>
-        </Tile>
-      </Section>
-
       {/* Articles. */}
       <Section tone="canvas" labelledBy="insights-title" space="loose">
         <SectionHeader
@@ -189,16 +168,16 @@ export default function HomePage() {
           }
         />
         <TileGrid className="mt-12 md:mt-16">
-          {featured ? (
+          {first ? (
             <div className="lg:col-span-7">
-              <ArticleTile article={featured} large />
+              <ArticleTile article={first} large />
             </div>
           ) : null}
-          <div className="grid gap-3 md:gap-4 lg:col-span-5">
-            {moreArticles.slice(0, 2).map((a, i) => (
-              <ArticleTile key={a.slug} article={a} delay={0.08 * (i + 1)} />
-            ))}
-          </div>
+          {second ? (
+            <div className="lg:col-span-5">
+              <ArticleTile article={second} large delay={0.08} />
+            </div>
+          ) : null}
         </TileGrid>
       </Section>
 

@@ -24,8 +24,8 @@ export interface TitledText {
 
 /**
  * The page of a service (/leistungen/<slug>, since 22.12.2026 again: Ferhat Demir wants one
- * strong page per service for Google). Each page answers four questions in this order: which
- * problem the service solves, what we do, what the client receives, how a mandate runs.
+ * strong page per service for Google). Short since 24.12.2026: typical situations, what we do,
+ * what the client receives, related articles.
  */
 export interface ServicePage {
   /** <title> without the " | <site.brand>" suffix; at most about 50 characters. */
@@ -36,18 +36,16 @@ export interface ServicePage {
   title: string;
   /** Lead below the H1: two sentences at most. */
   lead: string;
-  /** Which problem the service solves. */
-  problem: { title: string; text: string; points: string[] };
-  /** What we do (the tasks, with one or two sentences each). */
-  work: { title: string; text?: string; items: TitledText[] };
-  /** What the client receives. */
-  results: { title: string; text?: string; items: TitledText[] };
-  /** How a mandate runs, in steps. */
-  process: { title: string; text?: string; steps: Step[] };
+  /** Typical situations in which the service helps, one sentence each (four). */
+  problem: { title: string; points: string[] };
+  /** What we do (the tasks, with one sentence each). */
+  work: { title: string; items: TitledText[] };
+  /** What the client receives: the names of the documents. */
+  results: { title: string; items: string[] };
   /** Slugs of the articles that go deeper, shown on the page. */
   articles: string[];
-  /** Heading and sentence of the closing band; the e-mail subject names the service. */
-  cta: { title: string; text: string };
+  /** Heading of the closing band; the e-mail subject names the service. */
+  cta: { title: string };
 }
 
 /**

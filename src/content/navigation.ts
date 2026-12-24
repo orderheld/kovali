@@ -4,14 +4,14 @@ export interface NavItem {
 }
 
 /**
- * Main navigation (v5, 23.12.2026): the services first, then the company, the articles and the
- * contact page. No menus. "Über uns" lives at /unternehmen (/warum-kovali, /ueber-uns, /branchen
+ * Main navigation (v5; order since 24.12.2026): the company first, then the services, the
+ * articles and the contact page. No menus. "Über uns" lives at /unternehmen (/warum-kovali, /ueber-uns, /branchen
  * and /zusammenarbeit redirect there); "Fachartikel" at /insights, an address Google already
  * knows.
  */
 export const mainNav: NavItem[] = [
-  { label: "Leistungen", href: "/leistungen" },
   { label: "Über uns", href: "/unternehmen" },
+  { label: "Leistungen", href: "/leistungen" },
   { label: "Fachartikel", href: "/insights" },
   { label: "Kontakt", href: "/kontakt" },
 ];
