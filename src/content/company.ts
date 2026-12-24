@@ -33,16 +33,9 @@ export const founder: {
   portrait: StaticImageData;
   /** Square head crop of the same cutout, for round avatars. */
   avatar: StaticImageData;
-  /**
-   * His experience in running text, shown on the company page after "Ferhat Demir arbeitet".
-   * Hard-coded so prerendered pages need no `new Date()`: in IT since 2016-08, in Business
-   * Analysis and Requirements Engineering since 2020-03.
-   */
-  experienceLine: string;
 } = {
   name: "Ferhat Demir",
   role: site.contact.title,
   portrait: portraitImage,
   avatar: avatarImage,
-  experienceLine: "seit über 10\u00a0Jahren in der IT, seit über 5\u00a0Jahren in Business Analysis und Requirements Engineering",
 };

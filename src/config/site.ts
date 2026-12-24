@@ -109,7 +109,6 @@ export const site = {
   contact: {
     person: "Ferhat Demir",
     title: contactTitle,
-    role: `${contactTitle} und fachlicher Ansprechpartner`,
     email: {
       value: "info@kovali.ch",
       confirmed: true,
@@ -140,7 +139,7 @@ export const site = {
    * The site shows no prices (Ferhat Demir, 14.10.2026).
    */
   offer: {
-    /** Named in the closing band and on the contact page (responseClause). */
+    /** Named on the contact page (responseClause). */
     responseWorkingDays: {
       value: 2,
       confirmed: false,

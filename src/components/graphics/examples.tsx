@@ -5,9 +5,8 @@ import { Dots, ExampleFigure, Mark, Paper, PaperHead } from "./primitives";
  * The example graphics of the site. They all tell one invented, generic case, so the pieces fit
  * together: an organisation wants to approve invoices digitally. The requirement (a user story
  * with acceptance criteria), the decision (a comparison of solution variants), the test result
- * (an acceptance test run whose cases trace back to the criteria), the process model, the outline
- * of the business concept and the traceability matrix. Every graphic carries the «Beispiel»
- * caption; none names a client, a tool or a real figure.
+ * (an acceptance test run whose cases trace back to the criteria) and the process model. Every
+ * graphic carries the «Beispiel» caption; none names a client, a tool or a real figure.
  *
  * Line breaks: amounts, ids and short terms are tied with a no-break space (NB) or a
  * non-breaking hyphen (NBH), so «Variante B», «F-27» or «E-Mail» never break apart. The drawing
@@ -355,94 +354,6 @@ export function ProcessExample({ className }: { className?: string }) {
             freigegeben
           </text>
         </svg>
-      </Paper>
-    </ExampleFigure>
-  );
-}
-
-/* ------------------------------------------------------------------------------------------ */
-/* Business concept outline                                                                   */
-/* ------------------------------------------------------------------------------------------ */
-
-const outline = [
-  { n: "1", t: "Ausgangslage und Ziele", lines: [86, 64] },
-  { n: "2", t: "Soll-Prozesse", lines: [92, 40] },
-  { n: "3", t: "Fachliche Anforderungen", lines: [78, 88, 52] },
-  { n: "4", t: "Daten und Rollen", lines: [70] },
-  { n: "5", t: "Offene Punkte und Entscheide", lines: [60] },
-];
-
-/** The table of contents of a business concept, with faint text lines under each chapter. */
-export function ConceptOutline({ className }: { className?: string }) {
-  return (
-    <ExampleFigure
-      label="Inhaltsverzeichnis eines Fachkonzepts"
-      className={className}
-      caption="Das Inhaltsverzeichnis eines Fachkonzepts: Ausgangslage und Ziele, Soll-Prozesse, fachliche Anforderungen, Daten und Rollen, offene Punkte und Entscheide."
-    >
-      <Paper>
-        <PaperHead label="Fachkonzept" id="Version 1.2" />
-        <p className="mt-4 text-[1.0625rem] font-semibold leading-snug tracking-[-0.015em] text-graphite">Digitale Rechnungsfreigabe</p>
-        <ol className="mt-4 space-y-3.5">
-          {outline.map((o) => (
-            <li key={o.n}>
-              <p className="flex gap-2.5 text-[0.875rem] font-medium leading-snug text-graphite">
-                <span className="w-3 tabular-nums text-muted">{o.n}</span>
-                {o.t}
-              </p>
-              <div className="ml-[1.375rem] mt-2 space-y-1.5">
-                {o.lines.map((w, i) => (
-                  <span key={i} className="block h-[5px] rounded-full bg-graphite/[0.08]" style={{ width: `${w}%` }} />
-                ))}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Paper>
-    </ExampleFigure>
-  );
-}
-
-/* ------------------------------------------------------------------------------------------ */
-/* Traceability                                                                                */
-/* ------------------------------------------------------------------------------------------ */
-
-const trace = [
-  { req: `US${NBH}14 / AK${NB}1`, test: `TF${NBH}14.1`, kind: "done" as const },
-  { req: `US${NBH}14 / AK${NB}2`, test: `TF${NBH}14.2`, kind: "done" as const },
-  { req: `US${NBH}14 / AK${NB}3`, test: `TF${NBH}14.3`, kind: "defect" as const },
-  { req: `US${NBH}15 / AK${NB}1`, test: `TF${NBH}15.1`, kind: "open" as const },
-];
-
-/** Header and rows share these columns, so every label stands over its values. */
-const traceCols = "grid grid-cols-[minmax(0,1fr)_4rem_3.5rem] items-center gap-x-3 sm:grid-cols-[minmax(0,1fr)_4.5rem_4rem] sm:gap-x-5";
-
-/** Requirements against test cases with their result: every criterion has a test. */
-export function TraceMatrix({ className }: { className?: string }) {
-  return (
-    <ExampleFigure
-      label="Akzeptanzkriterien und ihre Testfälle"
-      className={className}
-      caption="Eine Nachverfolgbarkeitsmatrix: Jedes Akzeptanzkriterium hat einen Testfall, mit Ergebnis bestanden, Fehler oder offen."
-    >
-      <Paper>
-        <PaperHead label="Nachverfolgbarkeit" />
-        <div className={cn(traceCols, "mt-4 text-[0.75rem] font-medium text-muted")}>
-          <span>Anforderung</span>
-          <span>Testfall</span>
-          <span className="text-center">Ergebnis</span>
-        </div>
-        <ul className="mt-2 divide-y divide-hairline/80 border-t border-hairline/80">
-          {trace.map((t, i) => (
-            <li key={t.test} className={cn(traceCols, "py-2.5 text-[0.875rem] text-graphite")}>
-              <span className="whitespace-nowrap">{t.req}</span>
-              <span className="whitespace-nowrap text-muted">{t.test}</span>
-              <span className="flex justify-center">
-                <Mark kind={t.kind} order={i} />
-              </span>
-            </li>
-          ))}
-        </ul>
       </Paper>
     </ExampleFigure>
   );

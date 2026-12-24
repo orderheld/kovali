@@ -1,6 +1,4 @@
-import { site } from "@/config/site";
-import { keepTogether } from "@/lib/utils";
-import type { Service, ServiceSlug, Step } from "./types";
+import type { Service, ServiceSlug } from "./types";
 
 /**
  * The three services, in the order shown everywhere (/leistungen, home tiles, e-mail subjects):
@@ -9,34 +7,15 @@ import type { Service, ServiceSlug, Step } from "./types";
  * management/engineering. das ist es"). Application Management is no longer offered.
  *
  * Since 22.12.2026 each service has its own page again (/leistungen/<slug>, Ferhat Demir: one
- * strong page per service for Google). Each page answers in order: which problem the service
- * solves, what we do, what the client receives, how a mandate runs. Titles follow service terms
+ * strong page per service for Google). Since 24.12.2026 the pages are short (Ferhat Demir:
+ * "reduziere inhalte", "nicht zu sehr auf rollen eingehen"): typical situations, what we do,
+ * what the client receives, related articles. How a mandate runs is told once, on /unternehmen. Titles follow service terms
  * with hiring intent (research 22.12.2026, /mnt/project-files/kovali-seo/: "Business Analyse
  * Beratung Schweiz", "Requirements Engineering Beratung Schweiz", "Testmanagement Beratung
  * Schweiz"). Role words alone ("Business Analyst", "externer Testmanager") mostly lead to job
  * boards, so they appear in the text, not as the core of a title. No tool names as claims (Ferhat Demir, 17.12.2026:
  * "keine Unwahrheiten wie Tools"), no prices, no references.
  */
-
-/** The first three steps of every mandate; each service adds its own working and closing steps. */
-const startSteps: Step[] = [
-  {
-    title: "Anfrage",
-    text: "Sie beschreiben Aufgabe, Start, Dauer, Pensum und Ort. Stichworte genügen.",
-  },
-  {
-    title: "Erstgespräch",
-    text: `${keepTogether(site.contact.person)} klärt mit Ihnen Ausgangslage, Ziele und die erwarteten Ergebnisse.`,
-  },
-  {
-    title: "Offerte",
-    text: "Sie erhalten eine Offerte mit Leistung, Ergebnissen, Pensum und den Personen, die im Mandat arbeiten.",
-  },
-];
-
-/** How clients engage us; the same on every service page. */
-const engagement =
-  "Unternehmen und öffentliche Organisationen können uns direkt beauftragen. Für Beratungen und IT-Dienstleister arbeiten wir als Subunternehmen im Kundenmandat.";
 
 export const services: Service[] = [
   {
@@ -58,22 +37,18 @@ export const services: Service[] = [
       metaDescription:
         "Externe Business Analysts für Ihr IT-Projekt: Ist- und Soll-Analyse, Prozesse in BPMN, Fachkonzept und Lösungsvarianten. Direkt oder als Subunternehmen.",
       title: "Business Analyse für IT-Projekte",
-      lead: "Wir klären mit Ihren Fachbereichen, welches Problem ein Vorhaben lösen soll, und beschreiben die Lösung im Fachkonzept. Unsere Business Analysts arbeiten vor Ort, remote oder hybrid.",
+      lead: "Wir klären mit Ihren Fachbereichen, welches Problem ein Vorhaben lösen soll, und beschreiben die Lösung im Fachkonzept.",
       problem: {
-        title: "Wenn unklar ist, was die IT bauen soll",
-        text: "Viele Vorhaben starten mit einem Ziel, aber ohne gemeinsames Bild der Abläufe. Das zeigt sich spät: in Änderungswünschen während der Entwicklung, in Diskussionen bei der Abnahme und in Lösungen, die den Alltag der Fachbereiche nicht abbilden.",
+        title: "Was die IT bauen soll, ist noch offen",
         points: [
           "Fachbereiche und IT beschreiben dasselbe Vorhaben unterschiedlich.",
-          "Die heutigen Abläufe sind nicht dokumentiert oder nur einzelnen Personen bekannt.",
           "Für eine Ausschreibung, eine Evaluation oder einen Lösungsentscheid fehlt eine belastbare Grundlage.",
-          "Intern hat niemand die Zeit, die Analyse neben dem Tagesgeschäft zu leisten.",
           "Ein laufendes Projekt stockt, weil Anforderungen offen oder umstritten sind.",
           "Mehrere Lösungen stehen im Raum, aber niemand hat sie vergleichbar bewertet.",
         ],
       },
       work: {
         title: "Wir analysieren, modellieren und beschreiben die Lösung",
-        text: "Wir übernehmen die Business Analyse ganz oder in Teilen und koordinieren zwischen Fachbereichen und IT. Sie entscheiden, wir bereiten die Entscheide vor.",
         items: [
           {
             title: "Stakeholder-Analyse",
@@ -103,41 +78,11 @@ export const services: Service[] = [
       },
       results: {
         title: "Unterlagen, die Ihrem Projekt bleiben",
-        text: "Die Ergebnisse gehören Ihnen. Wir legen sie so ab, dass Ihr Team ohne uns weiterarbeiten kann.",
-        items: [
-          { title: "Stakeholder-Übersicht", text: "Wer betroffen ist, wer entscheidet und wer welches Wissen einbringt." },
-          { title: "Prozessmodelle", text: "Ist- und Soll-Abläufe in BPMN, abgestimmt mit den Fachbereichen." },
-          {
-            title: "Fachkonzept",
-            text: "Der Soll-Zustand aus fachlicher Sicht, als Grundlage für Lösungsentscheid, Ausschreibung oder Entwicklung.",
-          },
-          {
-            title: "Fachliche Anforderungen",
-            text: "Als Dokument oder als priorisiertes Backlog mit Epics und User Stories.",
-          },
-          { title: "Variantenvergleich", text: "Bewertete Lösungsvarianten mit einer begründeten Empfehlung." },
-          { title: "Entscheidungsgrundlagen", text: "Offene Punkte, Annahmen und Entscheide, nachvollziehbar festgehalten." },
-        ],
-      },
-      process: {
-        title: "So läuft ein Mandat ab",
-        text: engagement,
-        steps: [
-          ...startSteps,
-          {
-            title: "Analyse",
-            text: "Wir arbeiten mit Ihren Fachbereichen, zeigen Zwischenstände früh und passen das Vorgehen bei Bedarf an.",
-          },
-          {
-            title: "Übergabe",
-            text: "Wir übergeben Modelle, Fachkonzept und offene Punkte an Ihr Team oder an die Umsetzung.",
-          },
-        ],
+        items: ["Stakeholder-Übersicht", "Prozessmodelle", "Fachkonzept", "Fachliche Anforderungen", "Variantenvergleich", "Entscheidungsgrundlagen"],
       },
       articles: ["fachkonzept-it-projekt", "externer-business-analyst", "was-macht-ein-business-analyst"],
       cta: {
         title: "Braucht Ihr Vorhaben eine Business Analyse?",
-        text: "Schreiben Sie uns Aufgabe, Start, Dauer, Pensum und Ort. Sie erhalten eine erste Einschätzung, ob und wie wir unterstützen können.",
       },
     },
   },
@@ -163,19 +108,15 @@ export const services: Service[] = [
       lead: "Wir erheben Anforderungen, formulieren sie prüfbar und stimmen sie mit allen Beteiligten ab. So wissen Entwicklung und Test, was gebaut und geprüft wird.",
       problem: {
         title: "Unklare Anforderungen zeigen sich spät",
-        text: "Missverständnisse in den Anforderungen fallen oft erst im Test oder in der Abnahme auf. Dann sind sie aufwendig zu beheben, und Termine geraten unter Druck.",
         points: [
           "User Stories ohne Akzeptanzkriterien, die jeder anders versteht.",
           "Ein Lastenheft oder Pflichtenheft, das für Offerten oder die Entwicklung zu vage ist.",
           "Es fehlen nichtfunktionale Anforderungen wie Antwortzeiten, Sicherheit oder Verfügbarkeit.",
-          "Änderungen werden mündlich vereinbart und nirgends nachgeführt.",
           "Niemand weiss, welche Anforderung mit welchem Testfall geprüft wird.",
-          "Für eine Ausschreibung müssen die Anforderungen vollständig und neutral formuliert sein.",
         ],
       },
       work: {
         title: "Wir erheben, formulieren und pflegen Ihre Anforderungen",
-        text: "Wir passen das Vorgehen an Ihr Projekt an, agil oder phasenorientiert. Wir übernehmen das Requirements Engineering ganz oder prüfen, was schon vorliegt.",
         items: [
           {
             title: "Anforderungen erheben",
@@ -205,41 +146,11 @@ export const services: Service[] = [
       },
       results: {
         title: "Eine Anforderungsbasis für Entwicklung, Test und Abnahme",
-        text: "Sie erhalten Anforderungen, die Entwicklung, Test und Fachbereich gleich verstehen.",
-        items: [
-          {
-            title: "Spezifikation oder Backlog",
-            text: "Je nach Vorgehen ein Anforderungsdokument wie ein Lastenheft oder ein priorisiertes Backlog mit Epics und User Stories.",
-          },
-          { title: "Akzeptanzkriterien", text: "Für jede User Story, abgestimmt mit Fachbereich und Test." },
-          { title: "Nichtfunktionale Anforderungen", text: "Messbar formuliert, damit sie geprüft werden können." },
-          {
-            title: "Review-Bericht",
-            text: "Bei einem Review die gefundenen Lücken und Widersprüche, mit Vorschlägen zur Korrektur.",
-          },
-          { title: "Nachverfolgbarkeit", text: "Eine Übersicht, welche Anforderung mit welchem Testfall geprüft wird." },
-          { title: "Änderungsnachweis", text: "Änderungen und Entscheide, nachvollziehbar dokumentiert." },
-        ],
-      },
-      process: {
-        title: "So läuft ein Mandat ab",
-        text: engagement,
-        steps: [
-          ...startSteps,
-          {
-            title: "Erheben und abstimmen",
-            text: "Wir erheben die Anforderungen, stimmen sie in kurzen Runden ab und zeigen Zwischenstände früh.",
-          },
-          {
-            title: "Übergabe",
-            text: "Wir übergeben Anforderungen, Nachverfolgbarkeit und offene Punkte an Ihr Team oder an den Test.",
-          },
-        ],
+        items: ["Spezifikation oder Backlog", "Akzeptanzkriterien", "Nichtfunktionale Anforderungen", "Review-Bericht", "Nachverfolgbarkeit", "Änderungsnachweis"],
       },
       articles: ["akzeptanzkriterien", "business-analysis-vs-requirements-engineering", "fachkonzept-it-projekt"],
       cta: {
         title: "Brauchen Ihre Anforderungen eine klare Basis?",
-        text: "Schreiben Sie uns Aufgabe, Start, Dauer, Pensum und Ort. Auch ein Review eines bestehenden Lastenhefts oder Backlogs ist möglich.",
       },
     },
   },
@@ -264,20 +175,16 @@ export const services: Service[] = [
       title: "Testmanagement und Test\u00A0Engineering für IT\u2011Projekte",
       lead: "Wir planen und steuern die Tests, leiten die Testfälle aus den Anforderungen ab und begleiten die Abnahme. Vor dem Go-live sehen Sie, welche Fehler und Risiken noch offen sind.",
       problem: {
-        title: "Wenn der Test zu spät oder ohne Plan beginnt",
-        text: "Oft beginnt der Test erst, wenn die Entwicklung fertig ist, und es bleibt wenig Zeit. Ohne Testkonzept und klare Abnahmekriterien fehlt dann die Grundlage für den Entscheid über den Go-live.",
+        title: "Der Test beginnt zu spät oder ohne Plan",
         points: [
           "Es gibt kein Testkonzept, und niemand hat die Teststufen festgelegt.",
           "Die Fachbereiche sollen abnehmen, wissen aber nicht, was und wie sie testen.",
-          "Fehler werden über verschiedene Kanäle gemeldet und nicht priorisiert.",
-          "Testfälle fehlen oder lassen sich keiner Anforderung zuordnen.",
           "Nach einem Release treten Fehler in Funktionen auf, die vorher liefen.",
           "Der Projektleitung fehlt ein verlässlicher Teststatus für den Entscheid über den Go-live.",
         ],
       },
       work: {
         title: "Wir planen, steuern und führen die Tests durch",
-        text: "Testmanagement legt fest, was vor einem Release getestet wird. Test Engineering leitet die Testfälle ab und führt sie durch. Wir übernehmen beides oder einen Teil davon.",
         items: [
           {
             title: "Teststrategie und Testkonzept",
@@ -307,38 +214,11 @@ export const services: Service[] = [
       },
       results: {
         title: "Grundlagen für die Abnahme und den Go-live",
-        text: "Sie sehen jederzeit, was getestet ist, was noch fehlt und welche Fehler offen sind.",
-        items: [
-          {
-            title: "Testkonzept",
-            text: "Teststufen, Testarten, Umgebungen und Rollen sowie die Kriterien für Start und Ende der Tests.",
-          },
-          { title: "Testplan", text: "Testphasen, Termine und Verantwortlichkeiten." },
-          { title: "Testfälle", text: "Aus den Anforderungen abgeleitet und ihnen zugeordnet." },
-          { title: "Fehlerliste", text: "Priorisierte Fehler mit Schweregrad, Status und Verantwortlichen." },
-          { title: "Testberichte", text: "Der Stand der Tests in festen Abständen, mit Fortschritt, offenen Fehlern und Risiken." },
-          { title: "Abnahmebericht", text: "Die Grundlage für Ihren Entscheid über den Go-live." },
-        ],
-      },
-      process: {
-        title: "So läuft ein Mandat ab",
-        text: engagement,
-        steps: [
-          ...startSteps,
-          {
-            title: "Testen und steuern",
-            text: "Wir setzen das Testkonzept um, testen in den vereinbarten Stufen und berichten laufend über den Stand.",
-          },
-          {
-            title: "Abnahme und Übergabe",
-            text: "Wir begleiten die Abnahme und übergeben Testfälle, Ergebnisse und offene Fehler an Ihr Team.",
-          },
-        ],
+        items: ["Testkonzept", "Testplan", "Testfälle", "Fehlerliste", "Testberichte", "Abnahmebericht"],
       },
       articles: ["externer-testmanager", "testkonzept-erstellen", "akzeptanzkriterien"],
       cta: {
         title: "Steht ein Release oder eine Abnahme an?",
-        text: "Schreiben Sie uns Aufgabe, Start, Dauer, Pensum und Ort. Wir übernehmen das Testmanagement, das Test\u00A0Engineering oder beides.",
       },
     },
   },

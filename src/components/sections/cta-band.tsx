@@ -21,14 +21,15 @@ interface CtaBandProps {
 }
 
 /**
- * Closing call to action before the footer (v5): one calm, centred statement on white with lots
- * of air, the main button «Anfrage senden» and the e-mail address as a quiet alternative. The
+ * Closing call to action before the footer (v5): one calm, centred heading on white with lots of
+ * air, the main button «Anfrage senden» and the e-mail address as a quiet alternative (an
+ * optional sentence below the heading, unused since 24.12.2026). The
  * button opens the contact form when it is switched on (isContactFormActive), otherwise the mail
  * program with the inquiry template. No image, no person card.
  */
 export function CtaBand({
   title = contactCta.title,
-  text = contactCta.text,
+  text,
   subject = inquirySubject(),
   service,
   headingId = "cta-title",

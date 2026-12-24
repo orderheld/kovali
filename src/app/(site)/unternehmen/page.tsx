@@ -8,7 +8,7 @@ import { Section, SectionHeader } from "@/components/ui/section";
 import { span, Tile, TileGrid } from "@/components/ui/tile";
 import { site } from "@/config/site";
 import { about } from "@/content/about";
-import { certifications, founder } from "@/content/company";
+import { certifications } from "@/content/company";
 import { pageMetadata, personJsonLd } from "@/lib/seo";
 import { cn, keepTogether } from "@/lib/utils";
 
@@ -30,9 +30,10 @@ const crumbs = [
 const nameSpans = [span[5], span[7], span[12]];
 
 /**
- * Company page "Über uns" (v5): who we are, what the name stands for (while the name has a
- * meaning, `site.nameMeaning`), how we work in four steps, the contact person (anchor
- * #ferhat-demir) and the closing call to action.
+ * Company page "Über uns" (v5, short since 24.12.2026): who we are, what the name stands for
+ * (while the name has a meaning, `site.nameMeaning`), how we work in four steps, the contact
+ * person with the whole photo, name and title (anchor #ferhat-demir) and the closing call to
+ * action.
  */
 export default function UnternehmenPage() {
   const { intro, approach, contact } = about;
@@ -46,7 +47,7 @@ export default function UnternehmenPage() {
           <h2 id="wer-wir-sind-title" className="text-h2 text-graphite lg:col-span-5">
             {intro.title}
           </h2>
-          <div className="space-y-5 lg:col-span-7 lg:pt-2">
+          <div className="max-w-[38rem] space-y-5 lg:col-span-7 lg:pt-2">
             {intro.paragraphs.map((p) => (
               <p key={p} className="text-muted first:text-lead first:text-graphite">
                 {p}
@@ -88,44 +89,22 @@ export default function UnternehmenPage() {
         <Steps steps={approach.steps} className="mt-14 md:mt-20" />
       </Section>
 
-      <Section labelledBy={contact.headingId} space="loose">
-        <Tile padded={false} className="grid md:grid-cols-12">
+      <Section labelledBy="ansprechpartner-title" space="loose">
+        <SectionHeader id="ansprechpartner-title" title={contact.title} />
+        <div id={contact.headingId} className="mt-12 grid scroll-mt-24 items-end gap-8 md:mt-16 md:grid-cols-12 md:gap-12 lg:gap-16">
           <Portrait
-            size="lg"
-            bleed
             caption={false}
-            className="aspect-square sm:aspect-[16/10] md:col-span-5 md:aspect-auto md:min-h-[28rem]"
-            sizes="(min-width: 1280px) 32rem, (min-width: 768px) 40vw, 100vw"
+            className="max-w-[22rem] md:col-span-5 md:max-w-none lg:col-span-4"
+            sizes="(min-width: 1024px) 24rem, (min-width: 768px) 40vw, 22rem"
           />
-          <div className="px-7 pb-10 pt-8 sm:px-10 sm:pb-12 md:col-span-7 md:py-12 lg:px-16 lg:py-16">
-            <p className="kicker">{contact.kicker}</p>
-            <h2 id={contact.headingId} className="mt-3 scroll-mt-24 text-h2 text-graphite">
-              {site.contact.person}
-            </h2>
+          <div data-reveal className="md:col-span-7 md:pb-6 lg:col-span-8">
+            <h3 className="text-h2s text-graphite">
+              {keepTogether(site.contact.person)}
+            </h3>
             <p className="mt-2 text-lead text-muted">{site.contact.title}</p>
-            <p className="mt-6 max-w-[34rem] text-muted">
-              {keepTogether(founder.name)} arbeitet {founder.experienceLine}. Er ist nach {certificateNames} zertifiziert. {contact.text}
-            </p>
-            <dl className="mt-8 max-w-[34rem] border-b border-graphite/10">
-              {certifications.map((c) => (
-                <div key={c.id} className="grid gap-1 border-t border-graphite/10 py-4 sm:grid-cols-[8rem_1fr] sm:gap-x-6">
-                  <dt className="font-semibold text-graphite">{c.short}</dt>
-                  <dd className="text-[0.9375rem] text-muted">{c.credential}</dd>
-                </div>
-              ))}
-              <div className="grid gap-1 border-t border-graphite/10 py-4 sm:grid-cols-[8rem_1fr] sm:gap-x-6">
-                <dt className="font-semibold text-graphite">Branchen</dt>
-                <dd className="text-[0.9375rem] text-muted">
-                  <ul className="space-y-1.5">
-                    {contact.sectors.map((sector) => (
-                      <li key={sector}>{sector}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            </dl>
+            <p className="mt-6 text-muted">Zertifiziert nach {certificateNames}.</p>
           </div>
-        </Tile>
+        </div>
       </Section>
 
       <CtaBand />
