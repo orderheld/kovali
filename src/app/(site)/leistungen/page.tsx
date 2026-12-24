@@ -47,11 +47,11 @@ export default function LeistungenPage() {
               id={s.slug}
               aria-labelledby={`${s.slug}-title`}
               data-reveal
-              className="grid scroll-mt-24 gap-6 border-t border-hairline py-12 md:py-16 lg:grid-cols-12 lg:gap-16"
+              className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-6 border-t border-hairline py-12 md:py-16 lg:grid-cols-12 lg:gap-16"
             >
               <h2 id={`${s.slug}-title`} className="text-h2s text-graphite lg:col-span-5">
                 <Link href={serviceHref(s.slug)} className="hover:text-blue">
-                  {keepTerms(s.name)}
+                  {s.name}
                 </Link>
               </h2>
               <div className="lg:col-span-7">

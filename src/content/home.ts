@@ -20,8 +20,8 @@ export const home = {
     secondary: { label: "Leistungen ansehen", href: "/leistungen" },
   },
   intro: {
-    title: "Analyse und Test aus einer Hand",
-    text: "Wer die Anforderungen mit Ihnen erarbeitet hat, weiss auch, wie sie zu prüfen sind. Unternehmen und öffentliche Organisationen können uns direkt beauftragen, Beratungen und IT\u2011Dienstleister als Subunternehmen.",
+    title: "Analyse und Test in einem Team",
+    text: "Wer die Anforderungen mit Ihnen erarbeitet hat, weiss auch, wie sie zu prüfen sind. Unternehmen und öffentliche Organisationen können uns direkt beauftragen. Für Beratungen und IT\u2011Dienstleister arbeiten wir als Subunternehmen.",
   },
   principles: {
     title: "Unsere Grundsätze",
@@ -40,6 +40,8 @@ export const home = {
     title: "Fachartikel",
     text: "Grundlagen und Praxis zu Analyse, Anforderungen und Test.",
     link: { label: "Alle Fachartikel", href: "/insights" },
+    /** The two articles on the home page: one on analysis, one on requirements and test. */
+    featured: ["fachkonzept-it-projekt", "akzeptanzkriterien"],
   },
 } as const;
 

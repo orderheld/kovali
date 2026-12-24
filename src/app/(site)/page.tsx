@@ -11,7 +11,7 @@ import { Section, SectionHeader } from "@/components/ui/section";
 import { Tile, TileGrid } from "@/components/ui/tile";
 import { contactFormHref, inquiryBody, inquirySubject, publicEmail } from "@/content/contact";
 import { home } from "@/content/home";
-import { articles } from "@/content/insights";
+import { getArticle } from "@/content/insights";
 import { serviceHref, services } from "@/content/services";
 import type { Service } from "@/content/types";
 import { isContactFormActive } from "@/lib/env";
@@ -63,7 +63,7 @@ export default function HomePage() {
   const formActive = isContactFormActive();
   const email = publicEmail();
   const [ba, re, test] = services;
-  const [first, second] = articles;
+  const [first, second] = home.insights.featured.map((slug) => getArticle(slug)).filter((a) => a !== undefined);
 
   return (
     <>

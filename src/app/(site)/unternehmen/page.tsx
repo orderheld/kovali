@@ -91,14 +91,14 @@ export default function UnternehmenPage() {
 
       <Section labelledBy="ansprechpartner-title" space="loose">
         <SectionHeader id="ansprechpartner-title" title={contact.title} />
-        <div className="mt-12 grid items-end gap-8 md:mt-16 md:grid-cols-12 md:gap-12 lg:gap-16">
+        <div id={contact.headingId} className="mt-12 grid scroll-mt-24 items-end gap-8 md:mt-16 md:grid-cols-12 md:gap-12 lg:gap-16">
           <Portrait
             caption={false}
             className="max-w-[22rem] md:col-span-5 md:max-w-none lg:col-span-4"
             sizes="(min-width: 1024px) 24rem, (min-width: 768px) 40vw, 22rem"
           />
           <div data-reveal className="md:col-span-7 md:pb-6 lg:col-span-8">
-            <h3 id={contact.headingId} className="scroll-mt-24 text-h2s text-graphite">
+            <h3 className="text-h2s text-graphite">
               {keepTogether(site.contact.person)}
             </h3>
             <p className="mt-2 text-lead text-muted">{site.contact.title}</p>

@@ -24,7 +24,7 @@ export const about = {
     title: "Wer wir sind",
     paragraphs: [
       `${site.brand} übernimmt in IT\u2011Projekten die Business Analyse, das Requirements Engineering und den Test.`,
-      "Unternehmen und öffentliche Organisationen können uns direkt beauftragen, Beratungen und IT\u2011Dienstleister als Subunternehmen. Personalverleih und Stellenvermittlung bieten wir nicht an.",
+      "Unternehmen und öffentliche Organisationen können uns direkt beauftragen. Für Beratungen und IT\u2011Dienstleister arbeiten wir als Subunternehmen. Personalverleih und Stellenvermittlung bieten wir nicht an.",
       `Wir arbeiten vor Ort, remote oder hybrid, auf ${listJoin(site.languages)}.`,
     ],
     /** Heading of the name meaning below the paragraphs; shown only while `site.nameMeaning` is set. */
@@ -43,7 +43,7 @@ export const about = {
 
   contact: {
     title: "Ihr Ansprechpartner",
-    /** Id of the person's name (H3), the anchor of the Person JSON-LD (/unternehmen#ferhat-demir). */
+    /** Id of the person block (photo, name, title), the anchor of the Person JSON-LD (/unternehmen#ferhat-demir). */
     headingId: "ferhat-demir",
   },
 } as const;

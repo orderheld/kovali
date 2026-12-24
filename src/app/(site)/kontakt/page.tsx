@@ -35,7 +35,7 @@ export default function KontaktPage() {
     <>
       <PageBanner
         title="Kontakt"
-        lead={formActive ? `Beschreiben Sie kurz Ihr Vorhaben. ${intro}` : `Schreiben Sie uns eine E-Mail. ${intro}`}
+        lead={formActive ? `Beschreiben Sie kurz Ihr Vorhaben: ${intro}` : `Schreiben Sie uns eine E-Mail: ${intro}`}
       />
       {formActive ? <WithForm email={email} /> : <EmailOnly email={email} />}
       <Breadcrumbs

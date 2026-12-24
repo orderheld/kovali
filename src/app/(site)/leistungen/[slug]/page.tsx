@@ -17,7 +17,10 @@ import { getArticle } from "@/content/insights";
 import { getService, serviceHref, services } from "@/content/services";
 import { isContactFormActive } from "@/lib/env";
 import { pageMetadata, serviceJsonLd } from "@/lib/seo";
-import { cardFocus, cn, keepTerms } from "@/lib/utils";
+import { cardFocus, cn } from "@/lib/utils";
+
+/** One sentence in the closing band of every service page: who can engage us, and how. */
+const engagement = "Direkt für Ihr Unternehmen oder als Subunternehmen für Beratungen und IT\u2011Dienstleister.";
 
 /** Every service page is prerendered from generateStaticParams; unknown slugs get the 404 page. */
 export const instant = false;
@@ -38,9 +41,10 @@ export async function generateMetadata({ params }: PageProps<"/leistungen/[slug]
 }
 
 /**
- * Service page (v5): the header with the inquiry button, two example graphics of the work, then
- * the client's questions in order (the situation, what we do, what you receive, how it runs),
- * matching articles, the other services and the closing call to action.
+ * Service page (v5, short since 24.12.2026): the header with the inquiry button, two example
+ * graphics of the work, then the client's questions in order (the situation, what we do, what
+ * you receive), matching articles, the other services and the closing call to action, which
+ * says that we work directly or as a subcontractor.
  */
 export default async function ServicePage({ params }: PageProps<"/leistungen/[slug]">) {
   const { slug } = await params;
@@ -143,9 +147,9 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
           <h3 className="text-h4 font-semibold text-graphite">Weitere Leistungen</h3>
           <ul className="mt-5 grid gap-3 md:grid-cols-2 md:gap-4">
             {others.map((s) => (
-              <li key={s.slug} className={cn("group relative flex items-center justify-between gap-6 rounded-2xl bg-white px-6 py-5 transition-colors hover:bg-white/70", cardFocus)}>
-                <Link href={serviceHref(s.slug)} className="min-w-0 text-balance text-[1.0625rem] font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl">
-                  {keepTerms(s.name)}
+              <li key={s.slug} className={cn("group relative flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-5 sm:gap-6 sm:px-6 transition-colors hover:bg-white/70", cardFocus)}>
+                <Link href={serviceHref(s.slug)} className="min-w-0 break-words text-balance text-[1.0625rem] font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl">
+                  {s.name}
                 </Link>
                 <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-canvas text-blue transition-colors group-hover:bg-blue group-hover:text-white">
                   <ButtonChevron className="ml-0 size-4" />
@@ -156,7 +160,7 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
         </div>
       </Section>
 
-      <CtaBand title={page.cta.title} subject={subject} service={service.slug} />
+      <CtaBand title={page.cta.title} text={engagement} subject={subject} service={service.slug} />
       <Breadcrumbs crumbs={crumbs} />
       <JsonLd data={serviceJsonLd(service, path)} />
     </>

@@ -66,7 +66,7 @@ export function Portrait({
   return (
     <figure className={cn("w-full max-w-[24rem]", className)}>
       {/* Light behind the head, a little darker towards the bottom so the white shirt keeps its edge. */}
-      <div className="relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#f1f2f5_0%,#e3e6eb_55%,#d3d8df_100%)] pt-[7%]">
+      <div className="relative isolate overflow-hidden rounded-[1.375rem] md:rounded-tile bg-[linear-gradient(180deg,#f1f2f5_0%,#e3e6eb_55%,#d3d8df_100%)] pt-[7%]">
         <Image src={founder.portrait} alt={PHOTO_ALT} sizes={sizes} loading={eager ? "eager" : "lazy"} className="block h-auto w-full" />
         {/* The white shirt runs to the bottom edge: a soft grey fade keeps the tile's edge visible on white. */}
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/6 bg-[linear-gradient(to_top,rgb(196_202_211/0.7),rgb(196_202_211/0))]" />
