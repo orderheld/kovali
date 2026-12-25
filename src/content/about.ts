@@ -34,10 +34,10 @@ export const about = {
   approach: {
     title: "Wie wir arbeiten",
     steps: [
-      { title: "Klären", text: "Wir klären Anforderungen und Akzeptanzkriterien mit Ihren Fachbereichen." },
+      { title: "Klären", text: "Wir klären mit Ihren Fachbereichen, was das Vorhaben erreichen soll." },
       { title: "Priorisieren", text: "Wir legen mit Ihnen fest, was zuerst umgesetzt wird." },
-      { title: "Prüfen", text: "Wir testen gegen die vereinbarten Kriterien, bis zur Abnahme." },
-      { title: "Übergeben", text: "Unterlagen, Teststand und offene Punkte gehen an Ihr Team." },
+      { title: "Prüfen", text: "Wir testen die Lösung bis zur Abnahme." },
+      { title: "Übergeben", text: "Wir übergeben Unterlagen und offene Punkte an Ihr Team." },
     ],
   },
 

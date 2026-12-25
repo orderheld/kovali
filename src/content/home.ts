@@ -1,11 +1,14 @@
 import { site } from "@/config/site";
+import { keepTogether } from "@/lib/utils";
 
 /**
  * Copy of the home page. Since 24.12.2026 its structure and scope follow the brief Ferhat Demir
  * gave ("reduziere inhalte", "nicht zu sehr auf rollen eingehen"), in our own words and look:
  * what KOVALI does with the main button, a short intro, three principles, the three services,
- * two articles, the closing band. No prices, no tools, no figures, no clients. The example
- * graphics carry the «Beispiel» badge (src/components/graphics).
+ * two articles, the closing band. Since 25.12.2026 plain and on the client's level (Ferhat
+ * Demir: no "Schwachsinn wie Anforderungen und User Stories" on the home page, no "billiger
+ * Spruch" as the headline): no example graphics, no method jargon, no slogans. No prices, no
+ * tools, no figures, no clients.
  */
 export const home = {
   meta: {
@@ -13,22 +16,22 @@ export const home = {
     description: "Business Analyse, Requirements Engineering und Testmanagement für IT-Projekte in der Schweiz. Für Unternehmen, öffentliche Organisationen und IT-Dienstleister.",
   },
   hero: {
-    /** H1: in one sentence, what KOVALI does for companies. */
-    title: "Wir klären, was Ihre Software leisten muss, und prüfen, ob sie es tut.",
-    lead: "Business Analyse, Requirements Engineering und Test für IT\u2011Projekte in der Schweiz.",
+    /** H1: what KOVALI is, plainly; the lead names the three services and who they are for. */
+    title: "Beratung für IT\u2011Projekte",
+    lead: "Business Analyse, Requirements Engineering und Testmanagement für Unternehmen und öffentliche Organisationen in der Schweiz.",
     primary: { label: "Anfrage senden" },
     secondary: { label: "Leistungen ansehen", href: "/leistungen" },
   },
   intro: {
-    title: "Analyse und Test in einem Team",
-    text: "Wer die Anforderungen mit Ihnen erarbeitet hat, weiss auch, wie sie zu prüfen sind. Unternehmen und öffentliche Organisationen können uns direkt beauftragen. Für Beratungen und IT\u2011Dienstleister arbeiten wir als Subunternehmen.",
+    title: `Über ${site.brand}`,
+    text: `${site.brand} unterstützt IT\u2011Projekte in der ganzen Schweiz, vor Ort, remote oder hybrid. Unternehmen und öffentliche Organisationen können uns direkt beauftragen. Für Beratungen und IT\u2011Dienstleister arbeiten wir als Subunternehmen.`,
   },
   principles: {
     title: "Unsere Grundsätze",
     items: [
-      { title: "Erst klären, dann bauen", text: "Ziele, Abläufe und Anforderungen sind geklärt, bevor entwickelt wird." },
-      { title: "Prüfbar formuliert", text: "Jede Anforderung hat Kriterien, an denen der Test sie messen kann." },
-      { title: "Ergebnisse, die bleiben", text: "Unterlagen und Teststand gehören Ihnen. Ihr Team arbeitet damit weiter." },
+      { title: "Ein Ansprechpartner", text: `${keepTogether(site.contact.person)} begleitet Ihr Vorhaben vom ersten Gespräch bis zur Übergabe.` },
+      { title: "Sie entscheiden", text: "Wir legen Varianten mit einer begründeten Empfehlung vor. Die Entscheidung treffen Sie." },
+      { title: "Ihre Unterlagen", text: "Konzepte und Testergebnisse gehören Ihnen. Ihr Team arbeitet damit weiter." },
     ],
     link: { label: "Mehr über uns", href: "/unternehmen" },
   },
@@ -38,10 +41,10 @@ export const home = {
   },
   insights: {
     title: "Fachartikel",
-    text: "Grundlagen und Praxis zu Analyse, Anforderungen und Test.",
+    text: "Grundlagen und Praxis aus IT\u2011Projekten.",
     link: { label: "Alle Fachartikel", href: "/insights" },
-    /** The two articles on the home page: one on analysis, one on requirements and test. */
-    featured: ["fachkonzept-it-projekt", "akzeptanzkriterien"],
+    /** The two articles on the home page: the business concept and the test concept. */
+    featured: ["fachkonzept-it-projekt", "testkonzept-erstellen"],
   },
 } as const;
 

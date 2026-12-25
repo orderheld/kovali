@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmailLink } from "@/components/contact/email";
-import { ServiceGraphicPair } from "@/components/graphics/service-pair";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ArticleTile } from "@/components/sections/article-tiles";
 import { CtaBand } from "@/components/sections/cta-band";
@@ -9,9 +8,8 @@ import { PageBanner } from "@/components/sections/page-banner";
 import { indexLabel } from "@/components/sections/steps";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonClasses, ButtonChevron, ButtonLink } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
 import { Section, SectionHeader } from "@/components/ui/section";
-import { Tile, TileGrid } from "@/components/ui/tile";
+import { TileGrid } from "@/components/ui/tile";
 import { contactFormHref, inquiryBody, inquirySubject, publicEmail } from "@/content/contact";
 import { getArticle } from "@/content/insights";
 import { getService, serviceHref, services } from "@/content/services";
@@ -41,10 +39,10 @@ export async function generateMetadata({ params }: PageProps<"/leistungen/[slug]
 }
 
 /**
- * Service page (v5, short since 24.12.2026): the header with the inquiry button, two example
- * graphics of the work, then the client's questions in order (the situation, what we do, what
- * you receive), matching articles, the other services and the closing call to action, which
- * says that we work directly or as a subcontractor.
+ * Service page (v5, short since 24.12.2026, without example graphics since 25.12.2026): the
+ * header with the inquiry button, then the client's questions in order (the situation, what we
+ * do, what you receive), matching articles, the other services and the closing call to action,
+ * which says that we work directly or as a subcontractor.
  */
 export default async function ServicePage({ params }: PageProps<"/leistungen/[slug]">) {
   const { slug } = await params;
@@ -79,13 +77,7 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
         </div>
       </PageBanner>
 
-      <Container className="pb-6">
-        <Tile reveal={false} className="kv-rise px-5 pb-8 pt-6 sm:px-10 sm:pb-12 sm:pt-9 lg:px-14 lg:pb-14 lg:pt-12 [--kv-delay:0.18s]">
-          <ServiceGraphicPair slug={service.slug} />
-        </Tile>
-      </Container>
-
-      <Section labelledBy="ausgangslage-title" space="loose">
+      <Section labelledBy="ausgangslage-title" space="loose" className="pt-6 md:pt-10 lg:pt-12">
         <SectionHeader id="ausgangslage-title" kicker="Ausgangslage" title={page.problem.title} />
         <ul data-reveal className="mt-12 grid gap-x-12 md:mt-16 md:grid-cols-2">
           {page.problem.points.map((point) => (
@@ -160,7 +152,7 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
         </div>
       </Section>
 
-      <CtaBand title={page.cta.title} text={engagement} subject={subject} service={service.slug} />
+      <CtaBand text={engagement} subject={subject} service={service.slug} />
       <Breadcrumbs crumbs={crumbs} />
       <JsonLd data={serviceJsonLd(service, path)} />
     </>

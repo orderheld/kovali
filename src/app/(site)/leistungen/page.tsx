@@ -92,7 +92,7 @@ export default function LeistungenPage() {
         </ul>
       </Section>
 
-      <CtaBand title="Welche Aufgabe ist in Ihrem Projekt offen?" />
+      <CtaBand />
       <Breadcrumbs crumbs={crumbs} />
       <JsonLd data={services.map((s) => serviceJsonLd(s, serviceHref(s.slug)))} />
     </>

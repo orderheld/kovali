@@ -63,7 +63,7 @@ docs/                     Go-live-Anleitung, Redaktionsplan
 - **Umfang** (Ferhat Demir, 17.12.2026, gekürzt am 24.12.2026): knapp und ruhig, eine Aussage pro Abschnitt, Rollen nur kurz. Seiten: Start, Leistungen mit je einer eigenen Seite pro Leistung (seit 22.12.2026), Über uns, Insights, Kontakt, Impressum, Datenschutz. Keine Seite «Zusammenarbeit», kein Menü mit Unterpunkten, keine Werkzeuge oder Tool-Logos.
 - **Leistungen**: `src/content/services.ts`, genau drei: Business Analysis, Requirements Engineering, Testmanagement und Test Engineering. Jede hat Name, einen Satz für die Kachel auf der Startseite (`summary`), eine Einleitung und höchstens sechs Aufgaben für `/leistungen` sowie unter `page` den Inhalt ihrer eigenen Seite `/leistungen/<slug>`: Meta-Titel und -Beschreibung, Ausgangslage, was KOVALI übernimmt, was der Kunde erhält, passende Artikel und Schlussaufruf.
 - **Startseite und Über uns**: `src/content/home.ts` und `src/content/about.ts`.
-- **Bilder**: Keine Beispiel- oder Use-Case-Bilder als Titelbilder (Ferhat Demir, 17.12.2026). Ausser dem Porträt des Geschäftsführers nur Text und Linien-Icons.
+- **Bilder**: Keine Beispiel- oder Use-Case-Bilder und seit 25.12.2026 auch keine Beispielgrafiken (Ferhat Demir). Ausser dem Porträt des Geschäftsführers nur Text.
 - **Insights**: neue Datei in `src/content/insights/` nach dem Muster der bestehenden Artikel anlegen und in `src/content/insights/index.ts` eintragen. Sitemap, Übersicht und strukturierte Daten folgen automatisch.
 - **Links im Text**: `[Linktext](/pfad)`.
 - **Sprache**: Schweizer Hochdeutsch, immer «ss» statt «ß».

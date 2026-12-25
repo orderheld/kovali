@@ -300,7 +300,6 @@
  *               (src/components/layout/reveal.tsx) marks what is already on screen as revealed
  *               first and only then sets .kv-motion on <html>, so nothing visible ever flickers.
  *               Without JavaScript, in print and with reduced motion everything stays in place.
- *   data-draw   lines of the example graphics draw themselves when their figure is revealed.
  *   data-line   straight lines (an element with a background) grow from their start instead:
  *               data-line from the left, data-line="y" from the top.
  */
@@ -335,14 +334,6 @@
     transform: none;
   }
 
-  /* Lines of the example graphics: drawn from start to end once the figure is revealed. */
-  .kv-motion [data-reveal]:not([data-revealed]) [data-draw] {
-    stroke-dashoffset: 1;
-  }
-  .kv-motion [data-reveal] [data-draw] {
-    stroke-dasharray: 1;
-    transition: stroke-dashoffset 1.4s var(--ease-out-soft) 0.25s;
-  }
   .kv-motion [data-reveal]:not([data-revealed]) [data-line] {
     transform: scaleX(0);
   }
@@ -378,9 +369,6 @@
   [data-line] {
     opacity: 1 !important;
     transform: none !important;
-  }
-  [data-draw] {
-    stroke-dashoffset: 0 !important;
   }
 }
 

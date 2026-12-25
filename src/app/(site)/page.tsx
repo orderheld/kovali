@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { EmailLink } from "@/components/contact/email";
-import { WorkFlowExample } from "@/components/graphics/examples";
-import { ServiceGraphic } from "@/components/graphics/service-graphic";
 import { ArticleTile } from "@/components/sections/article-tiles";
 import { CtaBand } from "@/components/sections/cta-band";
 import { indexLabel } from "@/components/sections/steps";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Section, SectionHeader } from "@/components/ui/section";
-import { Tile, TileGrid } from "@/components/ui/tile";
+import { TileGrid } from "@/components/ui/tile";
 import { contactFormHref, inquiryBody, inquirySubject, publicEmail } from "@/content/contact";
 import { home } from "@/content/home";
 import { getArticle } from "@/content/insights";
@@ -16,7 +14,7 @@ import { serviceHref, services } from "@/content/services";
 import type { Service } from "@/content/types";
 import { isContactFormActive } from "@/lib/env";
 import { pageMetadata } from "@/lib/seo";
-import { cn, keepTerms } from "@/lib/utils";
+import { keepTerms } from "@/lib/utils";
 
 export const metadata = pageMetadata({
   title: home.meta.title,
@@ -25,55 +23,46 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
-/** A service tile: name, one sentence, the link to its page and its example graphic. */
-function ServiceTile({ service, wide = false, delay }: { service: Service; wide?: boolean; delay?: number }) {
+/** A service row: the name on the left, one sentence and the link to its page on the right. */
+function ServiceRow({ service }: { service: Service }) {
   return (
-    <Tile
-      as="article"
-      delay={delay}
-      className={cn("flex h-full flex-col", wide ? "lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12" : undefined)}
-    >
-      <div className={cn(wide && "lg:col-span-5")}>
-        <h3 className="text-h3 text-graphite">
-          <Link href={serviceHref(service.slug)} className="hover:text-blue">
-            {service.name}
-          </Link>
-        </h3>
-        <p className="mt-3 max-w-[30rem] text-muted">{service.summary}</p>
+    <li data-reveal className="grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-hairline py-9 md:py-11 lg:grid-cols-12 lg:gap-16">
+      <h3 className="text-h3 text-graphite lg:col-span-5">
+        <Link href={serviceHref(service.slug)} className="hover:text-blue">
+          {service.name}
+        </Link>
+      </h3>
+      <div className="lg:col-span-7">
+        <p className="max-w-[36rem] text-[1.1875rem] leading-[1.45] text-muted">{service.summary}</p>
         <ButtonLink href={serviceHref(service.slug)} variant="link" className="mt-3">
           Mehr erfahren<span className="sr-only"> über {service.name}</span>
         </ButtonLink>
       </div>
-      <ServiceGraphic
-        slug={service.slug}
-        className={cn("mt-10 w-full", wide ? "lg:col-span-7 lg:mt-0 lg:max-w-[34rem] lg:justify-self-end" : "mx-auto max-w-[34rem] lg:mt-auto lg:pt-10")}
-      />
-    </Tile>
+    </li>
   );
 }
 
 /**
- * Home: what KOVALI does in one sentence with the main button and the work as an example graphic,
- * a short intro, three principles, the three services as tiles of different sizes, two articles
- * and the closing call to action. Since 24.12.2026 kept short (Ferhat Demir: "reduziere
- * inhalte"); how we work and the contact person are on /unternehmen.
+ * Home: what KOVALI is, with the main button, a short intro, three principles, the three
+ * services as rows, two articles and the closing call to action. Since 24.12.2026 kept short
+ * (Ferhat Demir: "reduziere inhalte"), since 25.12.2026 without example graphics; how we work
+ * and the contact person are on /unternehmen.
  */
 export default function HomePage() {
   const { hero, intro, principles } = home;
   const formActive = isContactFormActive();
   const email = publicEmail();
-  const [ba, re, test] = services;
   const [first, second] = home.insights.featured.map((slug) => getArticle(slug)).filter((a) => a !== undefined);
 
   return (
     <>
       {/* What KOVALI does, in one sentence. */}
       <section aria-labelledby="hero-title" className="bg-white">
-        <Container className="pt-16 text-center md:pt-24 lg:pt-28">
+        <Container className="pb-20 pt-20 text-center md:pb-28 md:pt-28 lg:pb-32 lg:pt-36">
           <h1 id="hero-title" className="kv-rise mx-auto max-w-[56rem] text-display text-graphite">
             {hero.title}
           </h1>
-          <p className="kv-rise mx-auto mt-6 max-w-[38rem] text-lead text-muted [--kv-delay:0.06s]">{keepTerms(hero.lead)}</p>
+          <p className="kv-rise mx-auto mt-6 max-w-[42rem] text-lead text-muted [--kv-delay:0.06s]">{keepTerms(hero.lead)}</p>
           <div className="kv-rise mt-10 flex flex-col items-center justify-center gap-x-8 gap-y-3 sm:flex-row [--kv-delay:0.12s]">
             {formActive ? (
               <ButtonLink href={contactFormHref()}>{hero.primary.label}</ButtonLink>
@@ -86,11 +75,6 @@ export default function HomePage() {
               {hero.secondary.label}
             </ButtonLink>
           </div>
-        </Container>
-        <Container className="pb-6 pt-14 md:pt-20">
-          <Tile className="kv-rise px-5 pb-8 pt-6 sm:px-10 sm:pb-12 sm:pt-9 lg:px-14 lg:pb-14 lg:pt-12 [--kv-delay:0.18s]" reveal={false}>
-            <WorkFlowExample />
-          </Tile>
         </Container>
       </section>
 
@@ -144,15 +128,11 @@ export default function HomePage() {
             </ButtonLink>
           }
         />
-        <TileGrid className="mt-12 md:mt-16">
-          <div className="lg:col-span-7">
-            <ServiceTile service={ba} />
-          </div>
-          <div className="lg:col-span-5">
-            <ServiceTile service={re} delay={0.08} />
-          </div>
-          <ServiceTile service={test} wide />
-        </TileGrid>
+        <ul className="mt-10 border-b border-hairline md:mt-14">
+          {services.map((service) => (
+            <ServiceRow key={service.slug} service={service} />
+          ))}
+        </ul>
       </Section>
 
       {/* Articles. */}
