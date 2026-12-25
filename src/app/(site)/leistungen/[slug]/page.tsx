@@ -20,7 +20,7 @@ import { pageMetadata, serviceJsonLd } from "@/lib/seo";
 import { cardFocus, cn } from "@/lib/utils";
 
 /** One sentence in the closing band of every service page: who can engage us, and how. */
-const engagement = "Direkt für Ihr Unternehmen oder als Subunternehmen für Beratungen und IT\u2011Dienstleister.";
+const engagement = "Wir arbeiten direkt für Ihr Unternehmen oder als Subunternehmen für Beratungen und IT\u2011Dienstleister.";
 
 /** Every service page is prerendered from generateStaticParams; unknown slugs get the 404 page. */
 export const instant = false;
@@ -87,9 +87,9 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
 
       <Section labelledBy="ausgangslage-title" space="loose">
         <SectionHeader id="ausgangslage-title" kicker="Ausgangslage" title={page.problem.title} />
-        <ul data-reveal className="mt-12 grid gap-x-12 border-t border-hairline md:mt-16 md:grid-cols-2">
+        <ul data-reveal className="mt-12 grid gap-x-12 md:mt-16 md:grid-cols-2">
           {page.problem.points.map((point) => (
-            <li key={point} className="flex gap-4 border-b border-hairline py-5 text-[1.0625rem] leading-snug text-graphite">
+            <li key={point} className="flex gap-4 border-b border-hairline py-5 first:border-t md:nth-2:border-t text-[1.0625rem] leading-snug text-graphite">
               <span aria-hidden className="mt-[0.5em] size-1.5 shrink-0 rounded-full bg-blue" />
               {point}
             </li>
@@ -117,9 +117,9 @@ export default async function ServicePage({ params }: PageProps<"/leistungen/[sl
       <Section labelledBy="ergebnis-title" space="loose">
         <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
           <SectionHeader id="ergebnis-title" kicker="Was Sie erhalten" title={page.results.title} titleClassName="text-h2s" className="lg:col-span-5" />
-          <ul data-reveal className="grid gap-x-10 border-b border-hairline sm:grid-cols-2 lg:col-span-7 lg:self-end">
+          <ul data-reveal className="grid gap-x-10 sm:grid-cols-2 lg:col-span-7 lg:self-end">
             {page.results.items.map((item) => (
-              <li key={item} className="border-t border-hairline py-4 text-[1.0625rem] font-semibold leading-snug text-graphite">
+              <li key={item} className="border-b border-hairline py-4 first:border-t sm:nth-2:border-t text-[1.0625rem] font-semibold leading-snug text-graphite">
                 {item}
               </li>
             ))}

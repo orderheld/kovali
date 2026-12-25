@@ -38,7 +38,7 @@ export const article: Article = {
     { type: "h2", id: "aufgaben", text: "Was ein externer Testmanager übernimmt" },
     {
       type: "p",
-      text: "Testmanagement legt fest, was vor einem Release getestet wird, und steuert die Durchführung. Test Engineering leitet die Testfälle aus den Anforderungen ab und führt sie durch. In kleineren Vorhaben kann eine Person beides übernehmen. Wie die beiden Teile zusammenhängen, beschreibt die Seite [Testmanagement und Test Engineering](/leistungen/test-management).",
+      text: "Testmanagement legt fest, was vor einem Release getestet wird, und steuert die Durchführung. Test Engineering leitet die Testfälle aus den Anforderungen ab und führt sie durch. In kleineren Vorhaben kann eine Person beides übernehmen.",
     },
     { type: "h3", text: "Teststrategie und Testkonzept" },
     {
