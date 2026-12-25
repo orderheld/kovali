@@ -44,8 +44,6 @@ export interface ServicePage {
   results: { title: string; items: string[] };
   /** Slugs of the articles that go deeper, shown on the page. */
   articles: string[];
-  /** Heading of the closing band; the e-mail subject names the service. */
-  cta: { title: string };
 }
 
 /**

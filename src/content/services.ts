@@ -81,15 +81,12 @@ export const services: Service[] = [
         items: ["Stakeholder-Übersicht", "Prozessmodelle", "Fachkonzept", "Fachliche Anforderungen", "Variantenvergleich", "Entscheidungsgrundlagen"],
       },
       articles: ["fachkonzept-it-projekt", "externer-business-analyst", "was-macht-ein-business-analyst"],
-      cta: {
-        title: "Braucht Ihr Vorhaben eine Business Analyse?",
-      },
     },
   },
   {
     slug: "requirements-engineering",
     name: "Requirements Engineering",
-    summary: "Wir schreiben prüfbare Anforderungen, mit denen Entwicklung und Test arbeiten können.",
+    summary: "Wir beschreiben verständlich, was eine Software leisten muss, als Grundlage für Entwicklung und Test.",
     intro:
       "Requirements Engineering beschreibt in prüfbaren Anforderungen, was eine Software leisten muss. Wir erheben die Anforderungen, stimmen sie mit allen Beteiligten ab und halten sie bis zum Projektende aktuell.",
     tasks: [
@@ -149,15 +146,12 @@ export const services: Service[] = [
         items: ["Spezifikation oder Backlog", "Akzeptanzkriterien", "Nichtfunktionale Anforderungen", "Review-Bericht", "Nachverfolgbarkeit", "Änderungsnachweis"],
       },
       articles: ["akzeptanzkriterien", "business-analysis-vs-requirements-engineering", "fachkonzept-it-projekt"],
-      cta: {
-        title: "Brauchen Ihre Anforderungen eine klare Basis?",
-      },
     },
   },
   {
     slug: "test-management",
     name: "Testmanagement und Test Engineering",
-    summary: "Wir planen und steuern die Tests, leiten Testfälle aus den Anforderungen ab und begleiten die Abnahme.",
+    summary: "Wir planen und steuern die Tests und begleiten die Abnahme bis zum Go\u2011live.",
     intro:
       "Testmanagement legt fest, was vor einem Release getestet wird. Test Engineering leitet die Testfälle aus den Anforderungen ab und führt sie durch. Wir übernehmen beides oder einen Teil davon.",
     tasks: [
@@ -217,9 +211,6 @@ export const services: Service[] = [
         items: ["Testkonzept", "Testplan", "Testfälle", "Fehlerliste", "Testberichte", "Abnahmebericht"],
       },
       articles: ["externer-testmanager", "testkonzept-erstellen", "akzeptanzkriterien"],
-      cta: {
-        title: "Steht ein Release oder eine Abnahme an?",
-      },
     },
   },
 ];
