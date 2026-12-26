@@ -1,7 +1,7 @@
 import type { Service, ServiceSlug } from "./types";
 
 /**
- * The three services, in the order shown everywhere (/leistungen, home tiles, e-mail subjects):
+ * The three services, in the order shown everywhere (/leistungen, home rows, e-mail subjects):
  * Business Analysis, Requirements Engineering, Testmanagement und Test Engineering
  * (Ferhat Demir, 17.12.2026: "business analyse, requirements engineering, test
  * management/engineering. das ist es"). Application Management is no longer offered.
@@ -48,7 +48,7 @@ export const services: Service[] = [
         ],
       },
       work: {
-        title: "Wir analysieren, modellieren und beschreiben die Lösung",
+        title: "Wir analysieren die Abläufe und beschreiben die Lösung",
         items: [
           {
             title: "Stakeholder-Analyse",
@@ -113,7 +113,7 @@ export const services: Service[] = [
         ],
       },
       work: {
-        title: "Wir erheben, formulieren und pflegen Ihre Anforderungen",
+        title: "Wir erheben Ihre Anforderungen und halten sie aktuell",
         items: [
           {
             title: "Anforderungen erheben",
@@ -142,7 +142,7 @@ export const services: Service[] = [
         ],
       },
       results: {
-        title: "Eine Anforderungsbasis für Entwicklung, Test und Abnahme",
+        title: "Eine Anforderungsbasis für Entwicklung und Test",
         items: ["Spezifikation oder Backlog", "Akzeptanzkriterien", "Nichtfunktionale Anforderungen", "Review-Bericht", "Nachverfolgbarkeit", "Änderungsnachweis"],
       },
       articles: ["akzeptanzkriterien", "business-analysis-vs-requirements-engineering", "fachkonzept-it-projekt"],
@@ -151,7 +151,7 @@ export const services: Service[] = [
   {
     slug: "test-management",
     name: "Testmanagement und Test Engineering",
-    summary: "Wir planen und steuern die Tests und begleiten die Abnahme bis zum Go\u2011live.",
+    summary: "Wir planen die Tests und führen sie durch. Die Abnahme begleiten wir bis zum Go\u2011live.",
     intro:
       "Testmanagement legt fest, was vor einem Release getestet wird. Test Engineering leitet die Testfälle aus den Anforderungen ab und führt sie durch. Wir übernehmen beides oder einen Teil davon.",
     tasks: [
@@ -174,11 +174,11 @@ export const services: Service[] = [
           "Es gibt kein Testkonzept, und niemand hat die Teststufen festgelegt.",
           "Die Fachbereiche sollen abnehmen, wissen aber nicht, was und wie sie testen.",
           "Nach einem Release treten Fehler in Funktionen auf, die vorher liefen.",
-          "Der Projektleitung fehlt ein verlässlicher Teststatus für den Entscheid über den Go-live.",
+          "Der Projektleitung fehlt ein verlässlicher Teststatus für den Entscheid über den\u00A0Go-live.",
         ],
       },
       work: {
-        title: "Wir planen, steuern und führen die Tests durch",
+        title: "Wir planen die Tests und führen sie durch",
         items: [
           {
             title: "Teststrategie und Testkonzept",

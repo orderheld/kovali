@@ -25,14 +25,13 @@
    * Public site (v5, 23.12.2026, «Apple-Niveau»): white and a very light cool grey (canvas) as the
    * only surfaces, near-black text, a cool grey for secondary text (5.35:1 on canvas, 5.78:1 on
    * white), hairlines only where a list needs them. Corporate Blue is the one accent: links,
-   * buttons and a few marks in the example graphics.
+   * buttons and a few small marks (numbers, dots).
    */
   --color-canvas: #f5f6f8;
   --color-canvas-hover: #eceef1;
   --color-graphite: #14161a;
   --color-muted: #5f6672;
   --color-hairline: #dfe2e7;
-  --color-tint: #e9f0fb; /* light blue wash behind a highlighted example row, never behind text alone */
 
   /* Admin only (warm surfaces of the previous site design). The public site does not use them. */
   --color-paper: #f7f5f0;
@@ -344,7 +343,7 @@
     transform-origin: left top;
     transition: transform 1.2s var(--ease-out-soft) 0.2s;
   }
-  /* Marks (checks, status dots) of the example graphics appear one after the other. */
+  /* The dots of the steps (src/components/sections/steps.tsx) appear one after the other. */
   .kv-motion [data-reveal]:not([data-revealed]) [data-pop] {
     opacity: 0;
     transform: scale(0.6);

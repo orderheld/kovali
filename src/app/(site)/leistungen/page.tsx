@@ -55,7 +55,7 @@ export default function LeistungenPage() {
                 </Link>
               </h2>
               <div className="lg:col-span-7">
-                <p className="max-w-[38rem] text-[1.1875rem] leading-[1.45] text-muted">{s.intro}</p>
+                <p className="max-w-[38rem] text-[1.1875rem] leading-[1.45] text-muted">{keepTerms(s.intro)}</p>
                 <ul className="mt-7 grid max-w-[40rem] gap-x-10 gap-y-3 sm:grid-cols-2">
                   {s.tasks.map((task) => (
                     <li key={task} className="flex gap-3 text-graphite">

@@ -13,7 +13,7 @@ import { TileGrid } from "@/components/ui/tile";
 import { articleHref, articles, getArticle } from "@/content/insights";
 import { getService, serviceHref } from "@/content/services";
 import { articleJsonLd, pageMetadata } from "@/lib/seo";
-import { cardFocus, cn, formatDate, keepTerms } from "@/lib/utils";
+import { cardFocus, cn, formatDate } from "@/lib/utils";
 
 /**
  * Every article is prerendered from generateStaticParams. A navigation may wait for the page
@@ -126,7 +126,7 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
                           href={serviceHref(s.slug)}
                           className="min-w-0 text-balance text-[1.0625rem] font-semibold leading-snug text-graphite after:absolute after:inset-0 after:rounded-2xl"
                         >
-                          {keepTerms(s.name)}
+                          {s.name}
                         </Link>
                         <span
                           aria-hidden

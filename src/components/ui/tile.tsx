@@ -35,7 +35,7 @@ export function Tile({
 }: {
   tone?: TileTone;
   as?: "div" | "article" | "li" | "section" | "figure";
-  /** Inner padding; off for tiles whose content (a graphic) runs to the edge. */
+  /** Inner padding; on by default. */
   padded?: boolean;
   /** Fade in when scrolled into view. */
   reveal?: boolean;
