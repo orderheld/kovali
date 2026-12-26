@@ -24,7 +24,7 @@ export const home = {
   },
   intro: {
     title: `Über ${site.brand}`,
-    text: `${site.brand} unterstützt IT\u2011Projekte in der ganzen Schweiz, vor Ort, remote oder hybrid. Unternehmen und öffentliche Organisationen können uns direkt beauftragen. Für Beratungen und IT\u2011Dienstleister arbeiten wir als Subunternehmen.`,
+    text: `${site.brand} unterstützt IT\u2011Projekte in der ganzen Schweiz, vor\u00A0Ort, remote oder hybrid. Unternehmen und öffentliche Organisationen können uns direkt beauftragen. Für Beratungen und IT\u2011Dienstleister arbeiten wir als Subunternehmen.`,
   },
   principles: {
     title: "Unsere Grundsätze",
@@ -49,7 +49,7 @@ export const home = {
 } as const;
 
 /**
- * Default heading of the closing band (`CtaBand`) on every page without its own. It leads to the
+ * Heading of the closing band (`CtaBand`) on every page. It leads to the
  * contact form, or straight to an e-mail while the form is switched off.
  */
 export const contactCta = {

@@ -13,6 +13,7 @@ import { getArticle } from "@/content/insights";
 import { serviceHref, services } from "@/content/services";
 import type { Service } from "@/content/types";
 import { isContactFormActive } from "@/lib/env";
+import { keepHyphenated } from "@/lib/hyphens";
 import { pageMetadata } from "@/lib/seo";
 import { keepTerms } from "@/lib/utils";
 
@@ -60,7 +61,7 @@ export default function HomePage() {
       <section aria-labelledby="hero-title" className="bg-white">
         <Container className="pb-20 pt-20 text-center md:pb-28 md:pt-28 lg:pb-32 lg:pt-36">
           <h1 id="hero-title" className="kv-rise mx-auto max-w-[56rem] text-display text-graphite">
-            {hero.title}
+            {keepHyphenated(hero.title)}
           </h1>
           <p className="kv-rise mx-auto mt-6 max-w-[42rem] text-lead text-muted [--kv-delay:0.06s]">{keepTerms(hero.lead)}</p>
           <div className="kv-rise mt-10 flex flex-col items-center justify-center gap-x-8 gap-y-3 sm:flex-row [--kv-delay:0.12s]">

@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/container";
+import { keepHyphenated } from "@/lib/hyphens";
 import { cn } from "@/lib/utils";
 
 export type { Crumb } from "@/components/layout/breadcrumbs";
@@ -39,9 +40,9 @@ export function PageBanner({
             id={PAGE_TITLE_ID}
             className={cn("kv-rise text-graphite [--kv-delay:0.04s]", size === "title" ? "text-title" : "text-h1", kicker && "mt-4")}
           >
-            {title}
+            {typeof title === "string" ? keepHyphenated(title) : title}
           </h1>
-          {lead ? <div className="kv-rise mt-6 max-w-[44rem] text-lead text-muted [--kv-delay:0.08s]">{lead}</div> : null}
+          {lead ? <div className="kv-rise mt-6 max-w-[44rem] text-pretty text-lead text-muted [--kv-delay:0.08s]">{lead}</div> : null}
           {children ? <div className="kv-rise mt-9 [--kv-delay:0.12s]">{children}</div> : null}
         </div>
       </Container>

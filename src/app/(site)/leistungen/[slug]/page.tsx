@@ -18,7 +18,7 @@ import { pageMetadata, serviceJsonLd } from "@/lib/seo";
 import { cardFocus, cn } from "@/lib/utils";
 
 /** One sentence in the closing band of every service page: who can engage us, and how. */
-const engagement = "Wir arbeiten direkt für Ihr Unternehmen oder als Subunternehmen für Beratungen und IT\u2011Dienstleister.";
+const engagement = "Wir arbeiten direkt für Unternehmen und öffentliche Organisationen oder als Subunternehmen für Beratungen und IT\u2011Dienstleister.";
 
 /** Every service page is prerendered from generateStaticParams; unknown slugs get the 404 page. */
 export const instant = false;

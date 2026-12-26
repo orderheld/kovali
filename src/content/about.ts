@@ -23,7 +23,7 @@ export const about = {
   intro: {
     title: "Wer wir sind",
     paragraphs: [
-      `${site.brand} übernimmt in IT\u2011Projekten die Business Analyse, das Requirements Engineering und den Test. Bei uns arbeiten Business Analysts, Test\u00A0Manager und Test\u00A0Engineers.`,
+      `${site.brand} übernimmt in IT\u2011Projekten die Business\u00A0Analyse, das Requirements Engineering und den Test. Bei uns arbeiten Business Analysts, Test\u00A0Manager und Test\u00A0Engineers.`,
       "Unternehmen und öffentliche Organisationen können uns direkt beauftragen. Für Beratungen und IT\u2011Dienstleister arbeiten wir als Subunternehmen. Personalverleih und Stellenvermittlung bieten wir nicht an.",
       `Wir arbeiten vor Ort, remote oder hybrid, auf ${listJoin(site.languages)}.`,
     ],

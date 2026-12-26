@@ -47,14 +47,14 @@ export interface ServicePage {
 }
 
 /**
- * One service: a tile on the home page, a row on /leistungen and its own page. The three
+ * One service: a row on the home page and on /leistungen, and its own page. The three
  * services are Business Analysis, Requirements Engineering, Testmanagement und Test Engineering.
  */
 export interface Service {
   slug: ServiceSlug;
   /** Visible name of the service, e.g. "Business Analysis". */
   name: string;
-  /** One sentence for the tile on the home page and the Service JSON-LD. */
+  /** One sentence for its row on the home page. */
   summary: string;
   /** Intro on /leistungen: what the discipline does and what we do, two or three sentences. */
   intro: string;
