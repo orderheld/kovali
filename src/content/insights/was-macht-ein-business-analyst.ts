@@ -70,6 +70,7 @@ export const article: Article = {
         "Problem- und Zielbeschreibung mit Abgrenzung des Umfangs",
         "Stakeholder-Analyse und Kommunikationsplan",
         "Ist- und Soll-Prozessmodelle, etwa in BPMN",
+        "[Fachkonzept](/insights/fachkonzept-it-projekt) mit dem fachlichen Soll-Zustand",
         "Fachliches Glossar und Datenmodell",
         "Anforderungsspezifikation oder strukturiertes Product Backlog mit Akzeptanzkriterien",
         "Bewertung von Lösungsoptionen als Entscheidungsgrundlage",

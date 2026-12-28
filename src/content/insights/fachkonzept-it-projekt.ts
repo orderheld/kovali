@@ -4,9 +4,9 @@ import type { Article } from "../types";
 export const article: Article = {
   slug: "fachkonzept-it-projekt",
   title: "Fachkonzept im IT-Projekt: Inhalt, Aufbau und Vorgehen",
-  metaTitle: "Fachkonzept im IT-Projekt: Inhalt und Aufbau",
+  metaTitle: "Fachkonzept im IT-Projekt erstellen: Inhalt, Aufbau",
   description:
-    "Was gehört in ein Fachkonzept für ein IT-Projekt? Inhalt, typischer Aufbau, Abgrenzung zu Lastenheft und Pflichtenheft und das Vorgehen beim Erstellen.",
+    "Was gehört in ein Fachkonzept für ein IT-Projekt? Inhalt und Aufbau, die Abgrenzung zum IT-Konzept und zum Pflichtenheft und das Vorgehen beim Erstellen.",
   keyword: "Fachkonzept IT-Projekt",
   category: "Grundlagen",
   publishedAt: "2026-12-22",
@@ -190,7 +190,7 @@ export const article: Article = {
         "Keine Pflege: Nach der Freigabe wird das Fachkonzept nicht mehr nachgeführt und stimmt bald nicht mehr mit der Lösung überein.",
       ],
     },
-    { type: "h2", id: "unterstuetzung", text: `Fachkonzept mit ${site.brand}` },
+    { type: "h2", id: "unterstuetzung", text: "Fachkonzept erstellen lassen" },
     {
       type: "p",
       text: `${site.brand} übernimmt die [Business Analysis](/leistungen/business-analysis) für Ihr Vorhaben ganz oder in Teilen, von der Klärung der Ziele bis zum freigegebenen Fachkonzept. Die Ergebnisse legen wir so ab, dass Ihr Team das Fachkonzept danach selbst nachführen kann. Ihre Anfrage senden Sie über die [Kontaktseite](/kontakt). Nennen Sie darin Aufgabe, Start, Dauer, Pensum und Ort.`,
