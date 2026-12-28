@@ -21,6 +21,10 @@ Grundlage der Themen: Suchbegriff-Recherche vom 22.12.2026 in `/mnt/project-file
 
 Artikel 11 berührt Vertragsformen und Personalverleih und wird erst nach rechtlicher Prüfung veröffentlicht.
 
+## Auswertungen
+
+- 28.12.2026: Artikel 7 erscheint bei «it konzept» und «fachkonzept it erstellen lassen» (Position 6,4), Artikel 5 bei «testorganisation» und «testplanung». Beide Artikel geschärft: Meta-Titel bzw. Zwischentitel, Abschnitt «… erstellen lassen» mit Weg zur Anfrage. Kein neuer Artikel, weil die Artikel vom 22.12. noch indexiert werden. Teststrategie als möglicher nächster Artikel beobachten.
+
 ## Regeln für neue Artikel
 
 - Nur fachlich korrekte Inhalte, keine erfundenen Zahlen, Studien, Zitate oder Kundenbeispiele.

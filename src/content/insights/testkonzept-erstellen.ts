@@ -91,10 +91,10 @@ export const article: Article = {
       type: "p",
       text: "Wenn Testdaten Personendaten enthalten, zum Beispiel Kopien aus der Produktion, klären Sie mit Ihrer Rechts- oder Datenschutzstelle, ob und unter welchen Bedingungen das zulässig ist. Prüfen Sie als Alternative anonymisierte oder synthetisch erzeugte Testdaten.",
     },
-    { type: "h3", text: "6. Rollen und Verantwortlichkeiten" },
+    { type: "h3", text: "6. Testorganisation und Verantwortlichkeiten" },
     {
       type: "p",
-      text: "Halten Sie fest, wer das Testkonzept verantwortet, wer Testfälle erstellt und durchführt, wer Fehler behebt und wer über die Freigabe entscheidet. Fachpersonen für den Abnahmetest sollten Sie früh verbindlich einplanen, weil sie meist parallel im Tagesgeschäft arbeiten. Wie eine externe Fachperson die Rolle der Testleitung übernehmen kann, beschreibt der Beitrag «[Externer Testmanager](/insights/externer-testmanager)».",
+      text: "Halten Sie fest, wie der Test organisiert ist: wer das Testkonzept verantwortet, wer Testfälle erstellt und durchführt, wer Fehler behebt und wer über die Freigabe entscheidet. Fachpersonen für den Abnahmetest sollten Sie früh verbindlich einplanen, weil sie meist parallel im Tagesgeschäft arbeiten. Wie eine externe Fachperson die Rolle der Testleitung übernehmen kann, beschreibt der Beitrag «[Externer Testmanager](/insights/externer-testmanager)».",
     },
     { type: "h3", text: "7. Fehlerprozess und Schweregrade" },
     {
@@ -129,7 +129,7 @@ export const article: Article = {
       type: "p",
       text: "Halten Sie fest, welche Risiken den Test selbst gefährden, etwa eine verspätete Testumgebung oder Fachpersonen, die nicht verfügbar sind. Nennen Sie zu jedem Risiko eine Massnahme und die zuständige Person. Dokumentieren Sie auch die Annahmen, auf denen die Planung beruht. Die Risiken des Produkts selbst fliessen dagegen in die Priorisierung der Tests ein (Punkt 4).",
     },
-    { type: "h3", text: "11. Terminplan" },
+    { type: "h3", text: "11. Testplanung und Terminplan" },
     {
       type: "p",
       text: "Der Terminplan zeigt die Testphasen, Testzyklen und Meilensteine sowie ihre Abhängigkeiten zu Entwicklung, Datenmigration und Einführung. Die genaue Planung einzelner Testzyklen kann in einem separaten Testplan stehen, der häufiger angepasst wird. Planen Sie genügend Zeit für Nachtests und Regressionstests nach Fehlerkorrekturen ein. Dieser Aufwand wird oft unterschätzt.",
@@ -209,7 +209,7 @@ export const article: Article = {
         "Das Testkonzept wird nach der Freigabe nicht mehr nachgeführt und beschreibt bald ein Vorhaben, das es so nicht mehr gibt.",
       ],
     },
-    { type: "h2", id: "unterstuetzung", text: `Testkonzept mit ${site.brand}` },
+    { type: "h2", id: "unterstuetzung", text: "Testkonzept erstellen lassen" },
     {
       type: "p",
       text: `${site.brand} unterstützt Sie beim Erstellen eines Testkonzepts und übernimmt auf Wunsch auch die Testplanung, die Testkoordination und die Begleitung der Abnahme. Einen Überblick gibt die Seite [Testmanagement und Test Engineering](/leistungen/test-management). Ihre Anfrage senden Sie über die [Kontaktseite](/kontakt). Nennen Sie darin Aufgabe, Start, Dauer, Pensum und Ort.`,
