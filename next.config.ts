@@ -44,7 +44,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   env: {
-    // Copyright year in the footer, fixed at build time so pages stay static.
+    // Copyright year in the footer, fixed at build time so pages stay static (the browser shows the
+    // current year, see src/components/layout/copyright-year.tsx).
     NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()),
   },
   experimental: {

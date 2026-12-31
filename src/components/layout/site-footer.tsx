@@ -2,13 +2,14 @@ import Link from "next/link";
 import { EmailLink } from "@/components/contact/email";
 import { Wordmark } from "@/components/brand/wordmark";
 import { Container } from "@/components/ui/container";
+import { CopyrightYear } from "@/components/layout/copyright-year";
 import { site } from "@/config/site";
 import { publicEmail } from "@/content/contact";
 import { footerNav, legalNav } from "@/content/navigation";
 import { serviceHref, services } from "@/content/services";
 
-/** Year of the build, injected in next.config.ts, so pages stay static. */
-const year = process.env.NEXT_PUBLIC_BUILD_YEAR;
+/** Year of the build, injected in next.config.ts, so pages stay static; the browser shows the current year. */
+const buildYear = Number(process.env.NEXT_PUBLIC_BUILD_YEAR);
 
 const linkClass = "inline-flex min-h-8 items-center text-graphite/75 transition-colors hover:text-graphite hover:underline hover:underline-offset-4";
 
@@ -68,7 +69,7 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-hairline pt-5 md:flex-row md:items-center md:justify-between">
           <p>
-            © {year} {site.brand}. Ein Angebot von <span className="whitespace-nowrap">{site.legal.entityName.value}.</span>
+            © <CopyrightYear buildYear={buildYear} /> {site.brand}. Ein Angebot von <span className="whitespace-nowrap">{site.legal.entityName.value}.</span>
           </p>
           <ul className="-my-1 flex flex-wrap gap-x-5">
             {legalNav.map((item) => (
